@@ -13,6 +13,8 @@ Butuh internet untuk memuat three.js r128 dan huruf dari Google Fonts.
 
 Ponsel: tuas di layar dan tombol. Komputer: tombol panah atau tombol di layar.
 
+Tombol **Layar penuh** menyembunyikan bilah browser. Di iPhone, pakai **Bagikan > Tambahkan ke Layar Utama**, lalu buka dari ikonnya.
+
 ## Berkas
 
 | Berkas | Isi |
@@ -25,5 +27,7 @@ Ponsel: tuas di layar dan tombol. Komputer: tombol panah atau tombol di layar.
 | `hero.js` | Tokoh dan gerakannya |
 | `kebun.js` | Panen, ikan, dan masakan |
 | `danau.js` | Perahu dan dunia bawah air |
+| `layar.js` | Tombol layar penuh |
+| `manifest.webmanifest`, `ikon-*.png` | Ikon dan tampilan saat dipasang di layar utama |
 
 Waktu sholat dan arah kiblat di dalam game hanya perkiraan, jangan dipakai sebagai rujukan.
