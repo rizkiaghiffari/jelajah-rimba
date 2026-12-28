@@ -6,7 +6,8 @@ const Kebun = (() => {
     wortel: { n: 'wortel', j: 'sayur', c: '#ee7a22', kerja: 'Cabut wortel' }, jagung: { n: 'jagung', j: 'sayur', c: '#f0c63a', kerja: 'Petik jagung' },
     terong: { n: 'terong', j: 'sayur', c: '#5b2f6e', kerja: 'Petik terong' }, bayam: { n: 'bayam', j: 'sayur', c: '#3f7d35', kerja: 'Panen bayam' },
     pisang: { n: 'pisang', j: 'buah', c: '#f2d343', kerja: 'Petik pisang' }, jeruk: { n: 'jeruk', j: 'buah', c: '#f08c1e', kerja: 'Petik jeruk' }, mangga: { n: 'mangga', j: 'buah', c: '#e0a83a', kerja: 'Petik mangga' },
-    ikan: { n: 'ikan', j: 'ikan', c: '#8fa3a8' } }
+    ikan: { n: 'ikan', j: 'ikan', c: '#8fa3a8' },
+    ayam: { n: 'ayam', j: 'ayam', c: '#e8b9a0' }, telur: { n: 'telur', j: 'telur', c: '#d9a878' }, tempe: { n: 'tempe', j: 'tempe', c: '#e0cfa2' }, roti: { n: 'roti', j: 'roti', c: '#c98a45' }, susu: { n: 'susu', j: 'susu', c: '#f6f6f2' }, jus: { n: 'jus jambu', j: 'jus', c: '#e0607a' } }
   const TANAM = { 250: ['tomat', 'kangkung', 'pisang'], 436: ['wortel', 'jagung', 'jeruk'], 690: ['terong', 'bayam', 'mangga'] }
   const kucur = [], tas = {}, kulkas = {}, items = [], groups = []
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
@@ -37,18 +38,20 @@ const Kebun = (() => {
     mesh(s, g, x, y, z); for (const [l, a, b, c] of buah) { const m = mesh(l, g, x + a, y + b, z + c); items.push({ k, x: x + a, z: z + c, m, ada: true, h: b, cx: x, cz: z }) }
   }
   function build(scene) {
+    const keran = (x, z, g0, y0, ka = 0) => { const y1 = y0 ?? World.base(x, z), g = new THREE.Group(), X = x, Z = z, y = 0; g.position.set(x, y1, z); g.rotation.y = ka; g0.add(g); x = z = 0; mesh([[cyl(.05, .06, .95, 8), '#6d4f30', M(0, .47, 0)], [cyl(.016, .016, .8, 8), '#8d9196', M(.055, .42, 0)], [cyl(.013, .013, .17, 8), '#a9adb0', M(.12, .8, 0, 1, 1, 1, 0, 0, Q)], [cyl(.013, .011, .06, 8), '#a9adb0', M(.2, .775, 0)], [box(.07, .014, .018), '#c2412c', M(.13, .845, 0)], [cyl(.2, .16, .13, 16), '#77766c', M(.24, .06, 0)], [cyl(.17, .17, .012, 16), '#4f7f8c', M(.24, .115, 0)]], g, x, y, z); const w = new THREE.Mesh(cyl(.008, .011, .63, 8), new THREE.MeshLambertMaterial({ color: '#bfe6f0', transparent: true, opacity: .8 })); w.position.set(x + .2, y + .435, z); w.visible = false; g.add(w); kucur.push(w); World.solids.push({ x: X, z: Z, r: .1, s: 1 }) }
     for (const c of World.CAMPS) {
       const g = new THREE.Group(), y0 = World.base(-8.4, c.z - 7), [a, b, t] = TANAM[c.z]; scene.add(g); groups.push([g, c.z])
       for (const [k, x] of [[a, -7.6], [b, -9.3]]) {
         const s = [[box(.95, .2, 4.1), '#4a3423', M(0, .06, 0)]]; for (let i = 0; i < 40; i++) s.push([new THREE.IcosahedronGeometry(.05 + rnd() * .05, 0), hue('#3d2a1c', '#5f4630'), M((rnd() - .5) * .85, .15, (rnd() - .5) * 3.9)]); for (const q of [-1, 1]) s.push([cyl(.07, .07, 4.3, 7), '#7a5a3a', M(q * .52, .08, 0, 1, 1, 1, 0, Q, 0)], [cyl(.07, .07, 1.05, 7), '#6d4f30', M(0, .08, q * 2.1, 1, 1, 1, 0, 0, Q)]); mesh(s, g, x, y0, c.z - 7)
         for (let i = 0; i < 5; i++) { const [diam, petik, h] = RUPA[k](), z = c.z - 7 + (i - 2) * .78 + (rnd() - .5) * .08, r = rnd() * 6; if (diam.length) mesh(diam, g, x, y0 + .14, z).rotation.y = r; const m = mesh(petik, g, x, y0 + .16, z); m.rotation.y = r; items.push({ k, x, z, m, ada: true, h, cx: x, cz: z }) }
       }
-      { const x = -5.6, z = c.z - 10.2, y = World.base(x, z); mesh([[cyl(.05, .06, .95, 8), '#6d4f30', M(0, .47, 0)], [cyl(.016, .016, .8, 8), '#8d9196', M(.055, .42, 0)], [cyl(.013, .013, .17, 8), '#a9adb0', M(.12, .8, 0, 1, 1, 1, 0, 0, Q)], [cyl(.013, .011, .06, 8), '#a9adb0', M(.2, .775, 0)], [box(.07, .014, .018), '#c2412c', M(.13, .845, 0)], [cyl(.2, .16, .13, 16), '#77766c', M(.24, .06, 0)], [cyl(.17, .17, .012, 16), '#4f7f8c', M(.24, .115, 0)]], g, x, y, z); const w = new THREE.Mesh(cyl(.008, .011, .63, 8), new THREE.MeshLambertMaterial({ color: '#bfe6f0', transparent: true, opacity: .8 })); w.position.set(x + .2, y + .435, z); w.visible = false; g.add(w); kucur.push(w); World.solids.push({ x, z, r: .1, s: 1 }) }
+      keran(-5.6, c.z - 10.2, g)
       pohon(t, -9.6, c.z - 2.9, World.base(-9.6, c.z - 2.9), g); const S = World.solids; S.push({ x: -9.6, z: c.z - 2.9, r: .14, s: 1 })
       // Papan kecil.
       const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96; const q = cv.getContext('2d'); q.fillStyle = '#8a6238'; q.fillRect(0, 0, 256, 96); q.fillStyle = '#fbf1da'; q.font = '700 58px "Barlow Condensed","Arial Narrow",sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('KEBUN', 128, 52)
       const p = new THREE.Mesh(new THREE.PlaneGeometry(.8, .3), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(cv), side: THREE.DoubleSide })); p.position.set(-6.75, y0 + .78, c.z - 4.7); p.rotation.y = 1.2; g.add(p); mesh([[cyl(.035, .04, .95), '#5d4329', M(0, .42, 0)]], g, -6.78, y0, c.z - 4.71)
     }
+    for (const c of World.PARKIR) { const g = new THREE.Group(); scene.add(g); groups.push([g, c.z]); keran(...c.keran, g, Tempat.lantai(...c.keran), c.ka) }
   }
   const layar = z => groups.forEach(([g, c]) => g.visible = Math.abs(c - z) < 95)
   const dekat = (x, z) => { let b = null, d0 = 1.25; for (const q of items) if (q.ada) { const pj = q.h > .9 && q.cx != q.x || q.k == 'pisang', d = Math.hypot(q.x - x, q.z - z) - (pj ? .6 : 0); if (d < d0) { d0 = d; b = q } } return b }
@@ -65,7 +68,9 @@ const Kebun = (() => {
   const ikanList = (l, a, b, { t: tb = 1, h: tg = 1, kumis } = {}) => { const e = (r, x, y, z) => sph(1, 14, 10).scale(x * r, y * r, z * r), r = l / 2, s = [[e(r, .16 * tb, .82, .36 * tg), a, M(0, -r * .82, 0)], [e(r, .135 * tb, .6, .28 * tg), b, M(0, -r * .84, r * .1 * tg)]]; const sirip = (pts, k) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flat().map(q => q * r), 3)); return [g, k, null] }; s.push(sirip([[0, -1.5, 0], [0, -2.1, .42], [0, -1.85, 0], [0, -1.5, 0], [0, -1.85, 0], [0, -2.1, -.42]], b), sirip([[0, -.45, -.3 * tg], [0, -1.2, -.27 * tg], [0, -.8, -.36 * tg - .2]], b), sirip([[.12, -.7, .1], [.3, -1, .25], [.12, -.95, .1]], b), sirip([[-.12, -.7, .1], [-.3, -1, .25], [-.12, -.95, .1]], b)); for (const x of [-1, 1]) s.push([sph(r * .045, 8, 6), '#14181a', M(x * r * .125 * tb, -r * .28, r * .02)]); if (kumis) for (const x of [-1, 1]) s.push([cyl(r * .004, r * .012, r * .4, 5), a, M(x * r * .16, -r * .06, r * .1, 1, 1, 1, 0, .9, x * .9)]); return s }
   const IKAN = [['nila', 18, 27, '#7f8f92', '#c9cfc8'], ['ikan mas', 22, 34, '#d9832f', '#f0c27a'], ['gabus', 25, 38, '#4e5540', '#b9b28e'], ['mujair', 14, 22, '#6d7468', '#b7b79e'],
     // Ikan besar, hanya di tengah danau.
-    ['patin', 52, 72, '#6f7f8c', '#dfe3e0', { t: 1.15, h: .8, kumis: 1 }], ['gurame', 38, 50, '#8a7f63', '#d8cba0', { h: 1.5 }], ['toman', 55, 75, '#3f4a44', '#c7a878', { t: 1.3, h: .66 }], ['baung', 45, 60, '#5b5648', '#cbbf9a', { t: 1.35, h: .68, kumis: 1 }], ['jelawat', 40, 58, '#7d8f86', '#d98a5a', { h: .95 }]]
+    ['patin', 52, 72, '#6f7f8c', '#dfe3e0', { t: 1.15, h: .8, kumis: 1 }], ['gurame', 38, 50, '#8a7f63', '#d8cba0', { h: 1.5 }], ['toman', 55, 75, '#3f4a44', '#c7a878', { t: 1.3, h: .66 }], ['baung', 45, 60, '#5b5648', '#cbbf9a', { t: 1.35, h: .68, kumis: 1 }], ['jelawat', 40, 58, '#7d8f86', '#d98a5a', { h: .95 }],
+    // Ikan laut, dari pelabuhan. Dua terakhir berukuran besar.
+    ['kembung', 18, 26, '#4f7f8c', '#d9dfd8'], ['baronang', 20, 30, '#6d7048', '#c9bd84', { h: 1.3 }], ['kakap merah', 26, 38, '#c24a3a', '#f0b8a0', { h: 1.2 }], ['tongkol', 45, 62, '#33506a', '#cfd6da', { t: 1.3, h: .85 }], ['kerapu', 42, 58, '#7a5a42', '#c9a888', { t: 1.3, h: 1.1 }]]
   const pancing = new THREE.Group(), joran = new THREE.Group(), ujung = new THREE.Object3D(); pancing.add(joran); pancing.visible = false
   { const m = new THREE.Mesh(World.merge([[cyl(.013, .016, .34, 8), '#3a2a1c', M(0, .1, 0)], [cyl(.004, .011, 1.45, 7), '#c9702c', M(0, .95, 0)], [cyl(.032, .032, .03, 12), '#33383a', M(.035, .2, 0, 1, 1, 1, 0, 0, Q)]]), mat); m.castShadow = true; joran.add(m); ujung.position.y = 1.66; joran.add(ujung) }
   const tali = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(48), 3)), new THREE.LineBasicMaterial({ color: '#f2f2ea', transparent: true, opacity: .8 })); tali.frustumCulled = false; tali.visible = false

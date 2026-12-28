@@ -5,7 +5,7 @@ const Nature = (() => {
   const time = { value: 0 }, SUN = new THREE.Vector3(20, 33, 18).normalize()
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h || w; return c }
 
-  // ---- Atlas 1024: daun lebar, dahan pinus, kulit kayu, rumput. Baris pertama = v 0.
+  // ---- Atlas 1024: daun lebar, daun kayu putih, kulit kayu, rumput. Baris pertama = v 0.
   const N = 1024, H = 512, RECT = { leaf: [6, 6, 506, 506], pine: [518, 6, 1018, 506], bark: [4, 516, 252, 1020], red: [260, 516, 508, 1020], grass: [518, 518, 1018, 1016] }
   function atlas() {
     const cv = canvas(N), g = cv.getContext('2d'); g.lineCap = 'round'
@@ -20,17 +20,17 @@ const Nature = (() => {
         g.strokeStyle = 'rgba(225,235,170,.28)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-l * .8, 0); g.lineTo(l * .8, 0); g.stroke(); g.restore()
       }
     })
-    clip(H, 0, () => { // dahan pinus, pangkal di kiri
-      const twig = (x, y, a, len, w) => {
-        const n = Math.round(len / 5), nx = Math.cos(a), ny = Math.sin(a); g.strokeStyle = '#5b4631'; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x + nx * len, y + ny * len); g.stroke()
-        for (let i = 0; i < n * 2; i++) { const t = rnd(), s = i % 2 ? 1 : -1, l = R(20, 34) * (1 - t * .45), b = a + s * R(.45, 1.05), px = x + nx * len * t, py = y + ny * len * t; g.strokeStyle = `hsl(${R(98, 138)},${R(24, 38)}%,${R(17, 38)}%)`; g.lineWidth = R(2, 3.4); g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(b) * l, py + Math.sin(b) * l); g.stroke() }
+    clip(H, 0, () => { // rumpun daun kayu putih: daun sempit hijau keabuan pada ranting halus
+      for (let i = 0; i < 46; i++) {
+        const a = R(0, 6.28), r = 175 * Math.sqrt(rnd()), x = 256 + Math.cos(a) * r, y = 256 + Math.sin(a) * r, b = a + R(-.8, .8), l = R(60, 105), nx = Math.cos(b), ny = Math.sin(b), q = i / 46
+        g.strokeStyle = '#8a7a62'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(x - nx * l * .4, y - ny * l * .4); g.lineTo(x + nx * l * .6, y + ny * l * .6); g.stroke()
+        for (let k = 0; k < 13; k++) { const t = k / 13 - .4, s = k % 2 ? 1 : -1; g.save(); g.translate(x + nx * l * t, y + ny * l * t); g.rotate(b + s * R(.35, .95)); const m = R(24, 40), w = R(4, 6.4); g.fillStyle = `hsl(${R(82, 112)},${R(17, 30)}%,${24 + q * 24 + R(-4, 6)}%)`; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(m * .5, -w, m, 0); g.quadraticCurveTo(m * .5, w, 0, 0); g.fill(); g.restore() }
       }
-      for (let i = 0; i < 11; i++) for (const s of [-1, 1]) { const t = .08 + i * .083; twig(490 * t, 256, s * R(.75, 1), (1 - t) * 235 + 26, 3) }
-      twig(4, 256, 0, 478, 7)
     })
-    for (const [k, h, s, l] of [[0, 30, 16, 36], [1, 20, 28, 33]]) { // kulit kayu
+    for (const [k, h, s, l] of [[0, 30, 16, 36], [1, 36, 15, 74]]) { // kulit kayu
       g.save(); g.beginPath(); g.rect(k * 256, H, 256, H); g.clip(); g.fillStyle = `hsl(${h},${s}%,${l}%)`; g.fillRect(k * 256, H, 256, H)
       for (let i = 0; i < 420; i++) { const x = k * 256 + R(0, 256), y = H + R(-30, 512), n = R(18, 90); g.strokeStyle = `hsla(${h},${s}%,${rnd() < .6 ? l - R(10, 20) : l + R(6, 16)}%,${R(.35, .8)})`; g.lineWidth = R(1.5, 6); g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + R(-8, 8), y + n * .3, x + R(-8, 8), y + n * .7, x + R(-5, 5), y + n); g.stroke() }
+      if (k) for (let i = 0; i < 70; i++) { g.fillStyle = `hsla(${R(22, 40)},${R(14, 30)}%,${rnd() < .5 ? R(84, 92) : R(46, 60)}%,.55)`; g.beginPath(); g.ellipse(256 + R(0, 256), H + R(0, 512), R(8, 34), R(5, 20), R(-.3, .3), 0, 7); g.fill() } // kulit tipis berlapis yang mengelupas
       if (!k) for (let i = 0; i < 26; i++) { g.fillStyle = 'hsla(85,28%,38%,.35)'; g.beginPath(); g.ellipse(R(0, 256), H + R(280, 512), R(8, 26), R(8, 30), 0, 0, 7); g.fill() }
       g.restore()
     }
@@ -88,21 +88,20 @@ const Nature = (() => {
     }
     return s.done()
   }
-  // Pinus: batang lurus dan dahan bertingkat yang merunduk.
-  function conifer(tiers, per, big, sd) {
-    seed = sd; const s = shape(), T = 9.6
-    s.limb('red', V(0, -.3, 0), V(.05, 4.6, 0), .3, .19, 8, grey(.95)); s.limb('red', V(.05, 4.6, 0), V(0, T - .5, 0), .19, .03, 6, grey(.85), .3)
-    for (let i = 0; i < tiers; i++) {
-      const t = i / (tiers - 1), y = 1.9 + (T - 2.7) * t, len = (2.75 * (1 - t) ** .82 + .5) * (i % 2 ? .93 : 1.04)
-      for (let j = 0; j < per; j++) {
-        const a = (j + (i % 2) * .5) / per * 6.2832 + R(-.22, .22), l = len * R(.86, 1.1), dr = -.34 + .5 * t + R(-.1, .1)
-        // u bergerak sepanjang dahan, jadi lembar diputar 90 derajat.
-        const m = new THREE.Matrix4().compose(V(0, y + R(-.16, .16), 0), E(0, -a, dr, 'YZX').multiply(E(-Math.PI / 2 + (j % 3 == 1 ? R(.7, 1) : R(-.42, .42)), 0, 0)), V(l, l * .92 * big, l)); m.multiply(new THREE.Matrix4().makeTranslation(.5, -.5, 0))
-        s.card('pine', m, p => V(p.x, .55 + .12 * (p.y - y), p.z).normalize().add(V(0, .45, 0)).normalize(), p => grey(.5 + .62 * sm(.1, .9, Math.hypot(p.x, p.z) / len)), p => Math.min(1, Math.hypot(p.x, p.z) / 2.4))
-      }
+  // Kayu putih: beberapa batang pucat dari satu pangkal, tajuk tinggi, ramping, dan renggang.
+  function kayuPutih(n, big, sd) {
+    seed = sd; const s = shape(), lobes = [], mid = V(0, 6.2, 0)
+    for (let b = 0; b < 3; b++) {
+      const a = b * 2.1 + R(-.3, .3), r = b ? R(.7, 1.1) : .2, h = b ? R(4.6, 5.6) : 6.6, w = b ? .13 : .19, p = [V(Math.cos(a) * .1, -.3, Math.sin(a) * .1), V(Math.cos(a) * r * .55 + R(-.12, .12), h * .34, Math.sin(a) * r * .55), V(Math.cos(a) * r * .75, h * .68, Math.sin(a) * r * .75 + R(-.15, .15)), V(Math.cos(a) * r * 1.15, h, Math.sin(a) * r * 1.15)]
+      for (let i = 0; i < 3; i++) s.limb('red', p[i], p[i + 1], w * (1 - i * .24), w * (.76 - i * .24), 7, grey(1.06), i == 2 ? .3 : 0)
+      for (let i = 0; i < (b ? 2 : 4); i++) { const q = p[2].clone().lerp(p[3], R(.1, 1)), e = a + i * 1.7, l = R(.5, 1.15), o = V(q.x + Math.cos(e) * l, q.y + R(.3, 1), q.z + Math.sin(e) * l); s.limb('red', q, o, .05, .018, 5, grey(.98), .4); lobes.push([o, R(.72, 1.05)]) }
+      lobes.push([p[3].clone().add(V(0, .55, 0)), R(.75, 1.05)])
     }
-    s.card('pine', new THREE.Matrix4().compose(V(0, T - 1.5, 0), E(0, 0, Math.PI / 2), V(2, 1.1, 1)).multiply(new THREE.Matrix4().makeTranslation(.5, -.5, 0)), () => V(0, 1, .3).normalize(), () => grey(1), () => .6)
-    s.card('pine', new THREE.Matrix4().compose(V(0, T - 1.5, 0), E(0, 1.57, 0).multiply(E(0, 0, Math.PI / 2)), V(2, 1.1, 1)).multiply(new THREE.Matrix4().makeTranslation(.5, -.5, 0)), () => V(.3, 1, 0).normalize(), () => grey(1), () => .6)
+    for (let i = 0; i < n; i++) {
+      const [q, r] = lobes[i % lobes.length], d = V(R(-1, 1), R(-.7, 1), R(-1, 1)).normalize(), at = q.clone().addScaledVector(d, r * R(.3, .95)), w = R(1.15, 1.7) * big
+      const m = new THREE.Matrix4().compose(at, new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), d.clone().add(V(R(-.6, .6), R(-.4, .6), R(-.6, .6))).normalize()).multiply(E(0, 0, R(0, 6.28))), V(w, w, w)); m.multiply(new THREE.Matrix4().makeTranslation(0, -.5, 0))
+      s.card('pine', m, p => p.clone().sub(mid).multiply(V(1, .8, 1)).normalize().add(V(0, .35, 0)).normalize(), p => grey(.6 + .5 * sm(.3, 2.2, Math.hypot(p.x, p.z)) * (.7 + .3 * sm(4, 7.6, p.y))), p => sm(3, 7, p.y))
+    }
     return s.done()
   }
   // Rumput: lembar bersilang. Semak: rumpun daun rendah di antara rumput.
@@ -232,5 +231,5 @@ void main(){
  float x=abs(u.x-.5+(n-.5)*.7*u.y)*2.,h=1.-u.y,e=h*(1.-x*x*1.6)+(n-.5)*1.5*u.y;e=smoothstep(.12,.62,e)*smoothstep(0.,.08,u.y+.05)*smoothstep(1.,.6,u.y);
  vec3 c=mix(vec3(.9,.16,.02),vec3(1.,.72,.25),smoothstep(.25,.9,e*h*1.3));gl_FragColor=vec4(c*e*.62,e);}` })
 
-  return { flame, flameShape, time, atlas, broad, conifer, grass, bush, leafy, depth, soil, ripple, ground, rock, water, tile, SUN, rnd, set seed(v) { seed = v } }
+  return { flame, flameShape, time, atlas, broad, kayuPutih, grass, bush, leafy, depth, soil, ripple, ground, rock, water, tile, SUN, rnd, set seed(v) { seed = v } }
 })()

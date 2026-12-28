@@ -66,9 +66,10 @@ const Danau = (() => {
   const gagang = (i, ayun, celup) => { const s = i ? 1 : -1, r = GAGANG, c = Math.cos(celup); return { p: [s * (KUNCI.x - r * c * Math.cos(ayun)), KUNCI.y + r * Math.sin(celup), KUNCI.z - r * c * Math.sin(ayun)], d: [-s * c * Math.cos(ayun), Math.sin(celup), -c * Math.sin(ayun)], ujung: [s * (KUNCI.x + LUAR * c * Math.cos(ayun)), KUNCI.y - LUAR * Math.sin(celup), KUNCI.z + LUAR * c * Math.sin(ayun)] } }
 
   // ---- Riak dan cipratan di permukaan.
+  let atas = AIR; const muka = y => { atas = y }
   const cincin = [], titik = []; let ic = 0, it = 0, tetes; const o3 = new THREE.Object3D()
-  const riak = (x, z, r = .5, a = .5) => { const m = cincin[ic++ % cincin.length]; m.position.set(x, AIR + .012 + .001 * (ic % 5), z); m.userData = { t: 0, r, a }; m.visible = true }
-  const ciprat = (x, z, n, k = 1) => { for (let i = 0; i < n; i++) { const q = titik[it++ % titik.length], a = rnd() * 6.28, v = (.4 + rnd()) * k; q.t = .9; q.p.set(x, AIR, z); q.v.set(Math.cos(a) * v, (1.2 + rnd() * 1.6) * k, Math.sin(a) * v) } }
+  const riak = (x, z, r = .5, a = .5) => { const m = cincin[ic++ % cincin.length]; m.position.set(x, atas + .012 + .001 * (ic % 5), z); m.userData = { t: 0, r, a }; m.visible = true }
+  const ciprat = (x, z, n, k = 1) => { for (let i = 0; i < n; i++) { const q = titik[it++ % titik.length], a = rnd() * 6.28, v = (.4 + rnd()) * k; q.t = .9; q.p.set(x, atas, z); q.v.set(Math.cos(a) * v, (1.2 + rnd() * 1.6) * k, Math.sin(a) * v) } }
 
   // ---- Di bawah air: tumbuhan, batu, ikan, gelembung, dan cahaya.
   const dalam = new THREE.Group(), ikan = [], gelembung = [], helai = []; const pus = { x: CX, z: CZ }; let kubah, langit2, sinar = [], debu, basah = false
@@ -116,5 +117,5 @@ vec3 q=mix(c*1.15,vec3(.62,.86,.84),jendela*.75)+vec3(.75,.95,.85)*k*.42;gl_Frag
     if (on != basah) { basah = on; dalam.visible = on; W.sky.visible = W.stars.visible = W.farM.visible = !on; W.water.visible = !on; scene.fog.near = on ? .4 : 60; scene.fog.far = on ? 13 : 260 }
     if (on) { const c = C('#2a7f80').lerp(C('#071a26'), gelap * .9); scene.fog.color.copy(c); kubah.material.uniforms.c.value.copy(c); langit2.material.uniforms.c.value.copy(c); langit2.material.uniforms.uL.value = 1 - .85 * gelap }
   }
-  return { AIR, SANDAR, TANGGA, LANTAI, BANGKU, DUDUK, perahu, build, tick, suasana, jauh, ikan, tambat, setDayung, gagang, riak, ciprat, buih, CX, CZ, get basah() { return basah } }
+  return { muka, AIR, SANDAR, TANGGA, LANTAI, BANGKU, DUDUK, perahu, build, tick, suasana, jauh, ikan, tambat, setDayung, gagang, riak, ciprat, buih, CX, CZ, get basah() { return basah } }
 })()

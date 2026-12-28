@@ -33,7 +33,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 12px max(12px,env(safe-area-inset-left,0px));display:grid;grid-template:auto 1fr auto/minmax(0,1fr) auto;gap:8px}
 #hud button{pointer-events:auto}
-#goal{background:var(--panel);border-radius:14px;padding:9px 13px;max-width:min(330px,calc(100vw - 132px));justify-self:start;align-self:start}
+#goal{background:var(--panel);border-radius:14px;padding:9px 13px;max-width:min(330px,calc(100vw - 186px));justify-self:start;align-self:start}
 #goal small{display:flex;justify-content:space-between;gap:14px;font-size:13px}
 #goal small b,#goal small span{font-weight:600;white-space:nowrap}
 #goal i{display:block;height:5px;border-radius:3px;background:rgba(246,239,223,.2);margin-top:7px;overflow:hidden}
@@ -42,15 +42,20 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 #gauge b{font-size:32px;display:inline-block;min-width:1.2em}
 #gauge span{font-size:13px;display:block}
 #gauge .bad{color:#ffb07c;font-weight:600}
-#say{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(124px + env(safe-area-inset-top,0px));background:rgba(16,32,24,.9);padding:9px 16px;border-radius:12px;max-width:min(420px,calc(100vw - 145px));opacity:0;transition:opacity .25s;pointer-events:none}
+#kiri{display:grid;gap:8px;justify-items:start;align-content:start;grid-row:1/-1}
+#hud #peta{width:156px;height:104px;min-height:0;padding:0;border-radius:14px;overflow:hidden;border:3px solid rgba(20,34,25,.92);box-shadow:0 0 0 1.5px rgba(246,239,223,.55);background:#4e6440}
+#mini{position:static;width:100%;height:100%;display:block;pointer-events:none}
+#say{align-self:start;background:rgba(16,32,24,.9);padding:9px 16px;border-radius:12px;max-width:min(420px,calc(100vw - 145px));opacity:0;transition:opacity .25s;pointer-events:none}
+@media (max-height:500px){#kiri{grid-template-columns:auto auto}#goal{grid-column:1/-1}#hud #peta{width:138px;height:92px}}
+body.fitur #say{max-width:calc(100vw - 232px)}
 #say.on{opacity:1}
 </style>
 <div id="hud" hidden>
-  <div id="goal"><small><span id="gnum"></span><b id="jam"></b></small><span id="gtext"></span><i><u id="gbar"></u></i></div>
+  <div id="kiri"><div id="goal"><small><span id="gnum"></span><b id="jam"></b></small><span id="gtext"></span><i><u id="gbar"></u></i></div>
+    <button id="peta" aria-label="Buka peta penuh"><canvas id="mini" width="312" height="208"></canvas></button>
+    <div id="say" role="status"></div></div>
   <div id="gauge"><b class="n" id="kmh">0</b> km/jam<span id="tilt">Miring 0°</span></div>
 </div>
-<div id="say" role="status"></div>
-
 <style>
 #pads{position:fixed;inset:auto 0 0 0;padding:0 max(14px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)*.6) max(14px,env(safe-area-inset-left,0px));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
 #stick{width:138px;height:138px;border-radius:50%;background:radial-gradient(circle,rgba(16,32,24,.35) 40%,rgba(16,32,24,.7));border:1.5px solid rgba(246,239,223,.35);position:relative;pointer-events:auto;touch-action:none;flex:none}
@@ -60,18 +65,23 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 #right{display:grid;grid-template-columns:auto auto;gap:9px;pointer-events:none;justify-items:end}
 #right button{pointer-events:auto}
 #brake{grid-row:span 2;width:92px;height:105px;background:#7b2a1c;border-color:#e39a83;font-size:19px}
-#cut[aria-pressed=true]{background:var(--hot);color:#1c0d03}
 #park{grid-column:1/-1;width:100%}
 #pads #sapa,#pads #act,#pads #act2,#pads #solat{display:none}
-#pads.foot #brake,#pads.foot #cut,#pads.foot #lvl,#pads.foot #park{display:none}
+#pads.foot #brake,#pads.foot #park{display:none}
 #pads.foot #right{grid-template-columns:auto}
 #pads.foot #sapa,#pads.foot #act:not([hidden]),#pads.foot #act2:not([hidden]),#pads.foot #solat:not([hidden]){display:block}
 #pads.foot #sapa[hidden]{display:none}
 #bag{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(166px + env(safe-area-inset-bottom,0px)*.6);max-width:min(300px,62vw);background:var(--panel);border-radius:12px;padding:7px 12px;font-size:14px;pointer-events:none}
 @media (max-height:500px){#bag{left:166px;bottom:18px;max-width:34vw}}
 #tools{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(84px + env(safe-area-inset-top,0px));display:grid;gap:8px}
-#tools button{min-height:44px;padding:6px 11px;font-size:14px}
-@media (max-height:500px){#tools{grid-template-columns:auto auto}}
+#tools{grid-auto-flow:column}
+#tools button{width:48px;height:48px;min-height:48px;padding:0;display:grid;place-items:center;border-radius:50%}
+#tools button[aria-expanded=true]{background:var(--hot);color:#1c0d03}
+#fitur{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(140px + env(safe-area-inset-top,0px));z-index:2;width:190px;display:grid;gap:6px;padding:8px;background:rgba(16,32,24,.9);border:1.5px solid rgba(246,239,223,.28);border-radius:16px}
+#fitur button{min-height:44px;padding:6px 12px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:rgba(246,239,223,.08);touch-action:manipulation}
+#fitur button::after{content:attr(data-s);font-size:13px;opacity:.85;font-weight:500}
+#fitur button[aria-pressed=true]{background:#2f6b45;border-color:#8fd0a4}
+@media (max-height:500px){#fitur{width:330px;grid-template-columns:1fr 1fr}}
 #camp{position:fixed;left:0;right:0;bottom:0;padding:26px 14px calc(16px + env(safe-area-inset-bottom,0px)*.6);background:linear-gradient(transparent,rgba(12,24,18,.88) 34%);display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
 #camp p{flex:1 0 100%;margin:0;text-align:center;font-size:15px}
 #camp button{flex:0 1 auto}
@@ -84,29 +94,59 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 #map{position:fixed;inset:0;z-index:4;background:rgba(14,28,20,.94);padding:calc(22px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));overflow:auto;display:grid;align-content:start;grid-auto-rows:max-content;justify-content:center;grid-template-columns:minmax(0,460px);gap:12px}
 #map h2{font-size:38px}
 #map p{margin:0}
-#map svg{width:100%;height:auto;aspect-ratio:320/66;background:#20382a;border-radius:14px;display:block}
+#map{grid-template-columns:minmax(0,1fr) auto}
+#map>*{grid-column:1/-1}#map>h2{grid-column:1}#map>#mapy{grid-column:2;grid-row:1}
+#map h3{margin:4px 0 0;font-size:20px}
+#map svg{width:100%;height:auto;border-radius:14px;display:block}
+#petabox{position:relative;height:min(58vh,520px);border-radius:16px;overflow:hidden;border:2px solid rgba(246,239,223,.3)}
+#petabox canvas{position:absolute;inset:0;cursor:grab}
+#zum{position:absolute;right:10px;bottom:10px;display:grid;gap:8px;justify-items:end}
+#zum button{min-width:48px}
+#zp,#zm{font-size:24px}
+@media (min-width:720px){#map{grid-template-columns:minmax(0,640px) auto}}
+#atur{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(10,20,15,.66);overflow:auto}
+#atur .kotak{background:#183024;border:1.5px solid rgba(246,239,223,.28);border-radius:20px;padding:18px;width:min(100%,400px);display:grid;gap:12px}
+#atur h2{font-size:34px}
+#atur button,#map button{touch-action:manipulation}
+#mapy{justify-self:end}
+#atur p{margin:0}
+#atur .kecil{font-size:14px;opacity:.88}
+#atur .brs{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#atur .brs>:only-child,#atur .lebar{grid-column:1/-1}
+#atur label{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+#atur input,#atur select{accent-color:var(--hot);min-height:44px;width:100%;font:600 16px Barlow,"Segoe UI",sans-serif;color:var(--ink)}
+#atur select{background:var(--deep);border:1.5px solid rgba(246,239,223,.28);border-radius:12px;padding:0 10px}
+#atur #snd[aria-pressed=true]{background:#2f6b45;border-color:#8fd0a4}
+#atur .bahaya{border-color:#e39a83}
+#atur hr{width:100%;border:0;border-top:1px solid rgba(246,239,223,.2);margin:0}
+#map #denah{aspect-ratio:344/250;background:#2f6474}
 #stops{display:grid;gap:8px}
 #stops button{text-align:left;display:grid;gap:3px;touch-action:auto}
+#stops h3{margin:8px 0 0;font-size:20px}
 #stops small{font-weight:500;font-size:14px;opacity:.85}
 </style>
 <div id="tools" hidden>
-  <button id="cam">Kamera</button>
-  <button id="peta">Peta</button>
-  <button id="snd" aria-pressed="false">Suara mati</button>
-  <button id="again">Ulang</button>
-  <button id="penuh" aria-pressed="false" hidden>Layar penuh</button>
+  <button id="mobil" aria-label="Fitur truk" aria-expanded="false" aria-controls="fitur"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 5.5h11.500v3h3.600l3.9 4V17h-1.700a2.5 2.5 0 0 1-4.9 0H9.200a2.5 2.5 0 0 1-4.9 0H2zM15 10v2.700h4.100L16.5 10zM4 7.500v2.700h2.800V7.500zm4.5 0v2.700h3V7.500zM6.750 15.300a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.400zm10.1 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.400z"/></svg></button>
+  <button id="cam" aria-label="Ganti kamera"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M4 6h9.500a2 2 0 0 1 2 2v2.300l4.6-2.900a.9.9 0 0 1 1.4.8v7.600a.9.9 0 0 1-1.4.8l-4.6-2.900V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg></button>
+  <button id="gir" aria-label="Pengaturan"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.2 2h3.6l.5 2.6 1.7.7 2.2-1.5 2.5 2.5-1.5 2.2.7 1.7 2.6.5v3.6l-2.6.5-.7 1.7 1.5 2.2-2.5 2.5-2.2-1.5-1.7.7-.5 2.6h-3.6l-.5-2.6-1.7-.7-2.2 1.5-2.5-2.5 1.5-2.2-.7-1.7L2 14.3v-3.6l2.6-.5.7-1.7-1.5-2.2 2.5-2.5 2.2 1.5 1.7-.7zM12 8.6a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8z" transform="translate(0 -.5)"/></svg></button>
+</div>
+<div id="fitur" role="group" aria-label="Fitur truk" hidden>
+  <button id="cut" aria-pressed="false">Pemotong semak</button>
+  <button id="lampu" aria-pressed="false">Lampu</button>
+  <button id="wiper" aria-pressed="false">Wiper depan</button>
+  <button id="awning" aria-pressed="false">Awning</button>
+  <button id="serep" aria-pressed="false">Ban serep</button>
+  <button id="pintusamping" aria-pressed="false">Pintu samping</button>
 </div>
 <div id="pads" hidden>
   <div id="stick" aria-label="Tuas kemudi: atas maju, bawah mundur, samping belok"><div id="knob"></div></div>
   <div id="right">
     <button id="park" class="go" hidden>Parkir di sini</button>
-    <button id="cut" aria-pressed="false">Pemotong</button>
     <button id="brake">Rem</button>
-    <button id="lvl">Lihat depan</button>
     <button id="act" class="go" hidden>Duduk</button>
     <button id="act2" hidden></button>
     <button id="solat" hidden></button>
-    <button id="sapa">Lambaikan tangan</button>
+    <button id="sapa">Sapa sekitar</button>
   </div>
 </div>
 <div id="bag" hidden></div>
@@ -114,22 +154,32 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 <div id="fade" aria-hidden="true"></div>
 
 <div id="map" hidden>
-  <h2>Peta jalur</h2>
-  <svg id="mapv" viewBox="0 0 320 66" role="img" aria-label="Jalur dengan dua jembatan, tiga perkemahan, dan posisi truk"></svg>
-  <p>Pilih tempat untuk langsung ke sana. Segitiga jingga adalah perkemahan.</p>
+  <h2>Peta Namlea</h2><button id="mapy" class="go">Kembali</button>
+  <div id="petabox"><canvas id="besar" aria-label="Peta dunia. Geser untuk melihat, cubit untuk memperbesar."></canvas><div id="zum"><button id="zp" aria-label="Perbesar">+</button><button id="zm" aria-label="Perkecil">−</button><button id="za">Posisi saya</button></div></div>
+  <p>Garis ungu menuju misi berikutnya. <span id="ket"></span> Jarak dipendekkan, jalur rimba imajiner.</p>
+  <h3>Langsung ke tempat</h3>
   <div id="stops"></div>
-  <button id="mapx" class="go">Kembali ke truk</button>
+  <h3>Denah pelabuhan</h3>
+  <svg id="denah" viewBox="0 0 344 250" role="img" aria-label="Denah Pelabuhan Laut Namlea dan Pelabuhan Ferry Namlea dengan dua area parkir dan tiga titik mancing"></svg>
+  <button id="mapx" class="go">Kembali bermain</button>
 </div>
 
 <style>
+#cerita{position:fixed;inset:0;z-index:3;display:grid;align-content:end;justify-items:start;gap:12px;padding:20px max(20px,5vw) calc(26px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(14,28,20,0) 62%,rgba(14,28,20,.86) 88%)}
+#cerita #siapa{font-weight:700;color:#ffc27a;margin:0}
+#cerita #kata{margin:0;font-size:21px;line-height:1.4;max-width:34ch;min-height:4.2em;text-wrap:pretty}
+#cerita #siapa+#kata{margin-top:-8px}
+#cerita[hidden]{display:none}
+#lewati{justify-self:end}
+body.cerita #hud,body.cerita #tools,body.cerita #pads,body.cerita #say{visibility:hidden}
 #cover{position:fixed;inset:0;display:grid;align-content:end;gap:12px;padding:24px max(20px,5vw) calc(28px + env(safe-area-inset-bottom,0px)*.6);background:linear-gradient(180deg,rgba(20,37,28,.05) 20%,rgba(14,28,20,.9) 72%);overflow:auto}
 #cover h1{font-size:clamp(44px,11vw,84px)}
 #cover p{margin:0;max-width:56ch}
 #cover .note{font-size:14px;opacity:.88}
 #cover .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #cover .go{font-size:20px;min-height:56px;padding:10px 26px}
+#start0{min-height:56px;font-size:18px;padding:10px 20px}
 #penuh0{min-height:56px;font-size:18px;padding:10px 20px}
-#tools #penuh{max-width:104px;justify-self:end}
 #caralayar{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:20px;background:rgba(10,20,15,.72)}
 #caralayar>div{background:#183024;border:1.5px solid rgba(246,239,223,.28);border-radius:18px;padding:20px;max-width:380px;display:grid;gap:12px}
 #caralayar h2{font-size:32px}
@@ -138,13 +188,28 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 #load{height:6px;border-radius:3px;background:rgba(246,239,223,.2);max-width:420px;overflow:hidden}
 #load u{display:block;height:100%;width:0;background:var(--hot)}
 </style>
+<div id="cerita" aria-live="polite" hidden><p id="siapa" hidden></p><p id="kata"></p><button id="lewati">Lewati cerita</button></div>
 <div id="cover">
   <h1 id="ctitle">Jelajah Rimba</h1>
-  <p id="ctext">Temani Rimba menjelajah hutan dengan truk campernya, melewati sungai, lubang, batu besar, dan jembatan kayu. Di tiga perkemahan, ia bisa memancing, naik perahu, berenang, memetik sayur dan buah, memasak, sholat, dan tidur di loteng.</p>
+  <p id="ctext">Rimba pulang ke Pulau Buru, tempat tinggal Kakek dan Neneknya. Turun dari kapal ferry di Namlea, tanjaki jalan ke gapura kota, istirahat di penginapan, isi solar, lalu jelajahi jalur rimba di belakang Bukit Tatanggo. Di perjalanan ia bisa berkemah, memancing, naik perahu, berenang, berkebun, memasak, dan sholat.</p>
   <div id="load"><u></u></div>
-  <div class="row"><button id="start" class="go" disabled>Memuat truk</button><button id="penuh0" aria-pressed="false" hidden>Layar penuh</button></div>
-  <p class="note" id="cnote">Di ponsel pakai tuas dan tombol. Di komputer: WASD atau panah, Spasi untuk rem, C kamera, F pemotong, E parkir atau duduk. Geser layar untuk melihat sekeliling. Ini ilustrasi, bukan uji truk: pegas, traksi, dan batas gulingnya disederhanakan.</p>
+  <div class="row"><button id="start" class="go" disabled>Memuat truk</button><button id="start0" hidden>Mulai dari awal</button><button id="penuh0" aria-pressed="false" hidden>Layar penuh</button></div>
+  <p class="note" id="cnote">Di ponsel pakai tuas dan tombol. Di komputer: WASD atau panah, Spasi untuk rem, C kamera, F pemotong, L lampu, V wiper, E parkir atau duduk. Geser layar untuk melihat sekeliling. Ini ilustrasi, bukan uji truk: pegas, traksi, dan batas gulingnya disederhanakan.</p>
 </div>
+
+<div id="atur" role="dialog" aria-modal="true" aria-labelledby="aturjudul" hidden><div class="kotak">
+  <h2 id="aturjudul">Pengaturan</h2>
+  <p class="kecil">Permainan dijeda.</p>
+  <button id="lanjut" class="go">Lanjutkan bermain</button>
+  <div class="brs"><button id="snd" aria-pressed="false">Suara mati</button><button id="penuh" aria-pressed="false" hidden>Layar penuh</button></div>
+  <label>Volume <input id="vol" type="range" min="0" max="100" value="70"></label>
+  <label>Gambar <select id="mutu"><option value="auto">Otomatis</option><option value="hemat">Ringan, lebih lancar</option><option value="tinggi">Paling tajam</option></select></label>
+  <hr>
+  <div class="brs"><button id="simpan">Simpan permainan</button><button id="muat">Muat simpanan</button></div>
+  <p class="kecil" id="infosimpan" role="status"></p>
+  <hr>
+  <div class="brs"><button id="again">Ulang dari titik terakhir</button><button id="baru" class="bahaya">Mulai dari awal</button></div>
+</div></div>
 
 <div id="caralayar" role="dialog" aria-modal="true" aria-labelledby="carajudul" hidden><div>
   <h2 id="carajudul">Main tanpa bilah browser</h2>
@@ -155,7 +220,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="nature.js"></script>
+<script src="peta.js"></script>
+<script src="kota.js"></script>
+<script src="pelabuhan.js"></script>
+<script src="tempat.js"></script>
 <script src="world.js"></script>
+<script src="mobil.js"></script>
+<script src="warga.js"></script>
+<script src="aspal.js"></script>
+<script src="namlea.js"></script>
+<script src="cerita.js"></script>
+<script src="penginapan.js"></script>
 <script src="truck.js"></script>
 <script src="kebun.js"></script>
 <script src="danau.js"></script>

@@ -3,8 +3,8 @@ const Truck = (() => {
   const V = (x, y, z) => new THREE.Vector3(x, y, z), D = Math.PI / 180
   const mm = (x, y, z) => V(x / 1e3, z / 1e3, -y / 1e3)          // sumbu model ke sumbu dunia
   const un = (s, T) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new T(a.buffer) }
-  const root = new THREE.Group(), node = {}, open = { step: 0, door: 0, awn: 0, legs: 0, ladder: 0, gate: 0, pass: 0, head: 0, cab: 0, win: 0 }, want = { ...open }
-  let cloth, lamp, lamp2, sorot, mata
+  const root = new THREE.Group(), node = {}, open = { step: 0, door: 0, awn: 0, legs: 0, ladder: 0, gate: 0, pass: 0, head: 0, cab: 0, win: 0, ban: 0 }, want = { ...open }
+  let ban, rel, kabel, usap = [], ekor, ut = 0, cloth, lamp, lamp2, sorot, mata
 
   // Jendela boks: kacanya diganti daun jendela berengsel di atas, dengan tirai gulung di dalam. [sisi, bawah, atas, z0, z1]
   const JENDELA = [[1, 2.17, 2.7, -1.24, -.66], [1, 2.32, 2.7, -3.39, -2.61], [1, 2.34, 2.78, -2.29, -1.61], [1, 2.55, 2.85, .78, 1.29], [-1, 2.42, 2.85, -.79, -.01], [-1, 2.55, 2.85, .78, 1.29], [-1, 2.25, 2.88, -3.46, -2.54], [1, 3.5, 3.85, -3.29, -2.61], [-1, 3.5, 3.85, -3.29, -2.61]], daun = []
@@ -12,6 +12,13 @@ const Truck = (() => {
     const g = geo['body|glass'], P = g.attributes.position.array, C = g.attributes.color.array, p = [], c = []
     for (let i = 0; i < P.length; i += 9) { let kena = false; for (const [s, a, b, z0, z1] of JENDELA) { let k = true; for (let j = 0; j < 9; j += 3) if (!(P[i + j] * s > 1.1 && P[i + j + 1] > a - .02 && P[i + j + 1] < b + .02 && P[i + j + 2] > z0 - .02 && P[i + j + 2] < z1 + .02)) k = false; kena = kena || k } if (!kena) for (let j = 0; j < 9; j++) { p.push(P[i + j]); c.push(C[i + j]) } }
     const n = new THREE.BufferGeometry(); n.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); n.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); n.computeVertexNormals(); geo['body|glass'] = n; return JENDELA
+  }
+  // Ban serep dipisah dari badan: segitiga berwarna ban dan pelek di dalam lingkaran roda belakang.
+  const BAN = { y: 1.815, z: -4.02, r: .6145 }
+  function pisahBan(geo) {
+    const P = geo.body.attributes.position.array, C = geo.body.attributes.color.array, I = [[], []], K = [[], []], w = ['#a8794a', '#2b2b2a'].map(c => new THREE.Color(c))
+    for (let i = 0; i < P.length; i += 9) { let k = w.some(c => Math.abs(C[i] - c.r) + Math.abs(C[i + 1] - c.g) + Math.abs(C[i + 2] - c.b) < .01) ? 1 : 0; for (let j = 0; k && j < 9; j += 3) if (P[i + j + 2] > -3.84 || P[i + j + 2] < -4.2 || Math.hypot(P[i + j], P[i + j + 1] - BAN.y) > .625) k = 0; for (let j = 0; j < 9; j++) { I[k].push(P[i + j]); K[k].push(C[i + j]) } }
+    for (const [k, n] of [[0, 'body'], [1, 'ban']]) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(I[k], 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K[k], 3)); g.computeVertexNormals(); geo[n] = g }
   }
   // Pintu sopir dipotong dari kulit kabin: segitiga di dalam bingkai pindah ke daun pintu berengsel di depan.
   function pintuSopir(geo) {
@@ -48,7 +55,7 @@ const Truck = (() => {
       for (let i = 0; i < ix.length; i++) { const j = ix[i], k = pal[c[j]]; for (let a = 0; a < 3; a++) P[i * 3 + a] = r.lo[a] + q[j * 3 + a] * r.sc; C[i * 3] = k.r; C[i * 3 + 1] = k.g; C[i * 3 + 2] = k.b }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.computeVertexNormals(); geo[r.name] = g
     }
-    pintuSopir(geo); const panes = jendela(geo)
+    pisahBan(geo); pintuSopir(geo); const panes = jendela(geo)
     const paint = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, shininess: 8, specular: '#1c1a16' }), pane = new THREE.MeshLambertMaterial({ color: '#a9c6cb', transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false })
     // Tiap simpul punya titik putar p di koordinat truk; anaknya memakai koordinat yang sama.
     const add = (name, parent, p, from = name) => {
@@ -80,6 +87,11 @@ const Truck = (() => {
     }
     sorot = new THREE.SpotLight('#fff0cf', 0, 60, .72, .7, 1); sorot.position.set(0, 1.5, 4.7); sorot.target.position.set(0, -.3, 20); node.body.add(sorot, sorot.target)
     mata = new THREE.MeshBasicMaterial({ color: '#fff4d0', transparent: true, opacity: 0 }); for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.CircleGeometry(.085, 16), mata); m.position.set(s * .9, 1.29, 4.49); node.body.add(m) }
+    // Ban serep, lengan derek yang memanjang, dan kabelnya.
+    add('ban', 'body', V(0, BAN.y, BAN.z)); ban = node.ban; { const baja = new THREE.MeshLambertMaterial({ color: '#55595c' }); rel = new THREE.Mesh(World.merge([[B(.05, .06, 1), hitam, M(-.09, 0, -.5)], [B(.05, .06, 1), hitam, M(.09, 0, -.5)], [B(.28, .05, .05), hitam, M(0, 0, -.98)]]), baja); rel.position.set(0, 2.5, -3.77); rel.castShadow = true; kabel = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, 1, 6).translate(0, -.5, 0), new THREE.MeshLambertMaterial({ color: '#c9ccce' })); node.body.add(rel, kabel) }
+    // Dua wiper di kaca depan, berengsel di tepi bawah kaca.
+    { const karet = new THREE.MeshLambertMaterial({ color: '#141617' }); for (const x of [.62, -.3]) { const e = new THREE.Group(), q = new THREE.Group(); e.position.set(x, 1.985, 4.435); e.rotation.x = -.135; q.add(new THREE.Mesh(World.merge([[B(.5, .018, .016), hitam, M(-.25, 0, .02)], [B(.6, .026, .012), hitam, M(-.42, .012, .004)], [new THREE.CylinderGeometry(.022, .022, .04, 10).rotateX(Math.PI / 2), hitam, M(0, 0, .01)]]), karet)); q.rotation.z = -.06; e.add(q); node.body.add(e); usap.push(q) } }
+    ekor = new THREE.MeshBasicMaterial({ color: '#ff3a24', transparent: true, opacity: 0 }); for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.2, .07), ekor); m.position.set(s * .9, 1.092, -3.916); m.rotation.y = Math.PI; node.body.add(m) }
     // Kain awning: di model hanya gulungannya, di sini digambar sebagai lembar bergaris.
     const n = 10, L = 2.24, W = 2.83, pos = [], col = [], a = new THREE.Color('#d2622a'), b = new THREE.Color('#f3ecdc')
     for (let i = 0; i < n; i++) for (let j = 0; j < 6; j++) { const x0 = L * i / n, x1 = L * (i + 1) / n, y = x => -.06 * Math.sin(Math.PI * x / L), z0 = -W * j / 6, z1 = -W * (j + 1) / 6, k = j % 2 ? b : a; for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z0], [x1, z1], [x0, z1]]) { pos.push(x, y(x), z); col.push(k.r, k.g, k.b) } }
@@ -101,6 +113,7 @@ const Truck = (() => {
     const d = -90 * D * Math.min(1, o.legs / .5), e = o.reach ?? .9
     const g = e * Math.max(0, (o.legs - .5) / .5); spin('awning_leg_a', X, d); spin('awning_leg_b', X, -d)
     slide('awning_mid_a', 0, 0, -g); slide('awning_foot_a', 0, 0, -g); slide('awning_mid_b', 0, 0, g); slide('awning_foot_b', 0, 0, g)
+    { const k = Math.min(1, o.ban / .3), t = Math.max(0, (o.ban - .3) / .7), u = t * t * (3 - 2 * t), z = -.62 * k * k * (3 - 2 * k), y = -(o.turun ?? 1.2) * u; slide('ban', 0, y, z); rel.visible = o.ban > .01; rel.scale.z = Math.max(.01, .24 - z); kabel.visible = o.ban > .02; const p = BAN.y + y + .3; kabel.position.set(0, 2.49, BAN.z + z + .16); kabel.scale.y = Math.max(.02, 2.49 - p) }
     spin('loft_ladder', V(-1, 0, 0), 18 * D * o.ladder); spin('loft_gate', V(0, -1, 0), 95 * D * o.gate)
     slide('head', 0, -.35 * o.head, 0); for (const [q, t, s] of daun) { q.rotation.z = s * .72 * Math.max(0, o.win); t.scale.y = Math.max(.02, -o.win) }
   }
@@ -121,7 +134,7 @@ const Truck = (() => {
     F.set(0, -MASS * 9.81, 0); To.set(0, 0, 0)
     f.set(0, 0, 1).applyQuaternion(S.q); up.set(0, 1, 0).applyQuaternion(S.q); S.speed = S.v.dot(f)
     const lim = 32 * Math.PI / 180 * (1 - .45 * Math.min(1, Math.abs(S.speed) / 8)); S.steer += Math.max(-1.1 * dt, Math.min(1.1 * dt, u.steer * lim - S.steer))
-    const top = u.gas < 0 ? 2.4 : u.cut ? 1.4 : 7.5, goal = u.gas * top
+    const top = u.gas < 0 ? 2.4 : u.cut ? 1.4 : u.aspal ? 10.5 : 7.5, goal = u.gas * top
     let drive = Math.max(-1, Math.min(1, (goal - S.speed) * 1.1)) * MASS * 3.1; if (!u.gas) drive = -S.speed * MASS * .25
     S.air = 0; S.slip = 0
     for (const w of W) {
@@ -146,7 +159,7 @@ const Truck = (() => {
       if (pen > 0) { tmp.copy(S.w).cross(r).add(S.v); const N = Math.max(0, Math.min(260000, 9e5 * pen - tmp.y * 5e4)); b.set(-tmp.x * 9e3, N, -tmp.z * 9e3); const k = Math.hypot(b.x, b.z), m = .45 * N; if (k > m) { b.x *= m / k; b.z *= m / k } F.add(b); To.add(tmp.copy(r).cross(b)); if (!c.on && pen > .01) { S.hits[c.n] = (S.hits[c.n] || 0) + 1; c.on = true } } else if (pen < -.08) c.on = false
     }
     // Pohon: tiga lingkaran di sepanjang truk.
-    for (const d of [4.2, .4, -3]) { a.copy(f).multiplyScalar(d); const x = S.p.x + a.x, z = S.p.z + a.z; for (const t of World.solid(S.p.z)) { const dx = x - t.x, dz = z - t.z, q = dx * dx + dz * dz, m = 1.25 + t.r; if (q < m * m) { const l = Math.sqrt(q) || 1, pw = (m - l) * 6e5; r.copy(a); tmp.copy(S.w).cross(r).add(S.v); const vn = (tmp.x * dx + tmp.z * dz) / l; b.set(dx / l * (pw - vn * 6e4), 0, dz / l * (pw - vn * 6e4)); F.add(b); To.add(tmp.copy(r).cross(b)); S.bump = t.s ? 'pohon' : 'batu' } } }
+    for (const d of [4.2, .4, -3]) { a.copy(f).multiplyScalar(d); const x = S.p.x + a.x, z = S.p.z + a.z; for (const t of World.solid(S.p.z)) { const dx = x - t.x, dz = z - t.z, q = dx * dx + dz * dz, m = 1.25 + t.r; if (q < m * m) { const l = Math.sqrt(q) || 1, pw = (m - l) * 6e5; r.copy(a); tmp.copy(S.w).cross(r).add(S.v); const vn = (tmp.x * dx + tmp.z * dz) / l; b.set(dx / l * (pw - vn * 6e4), 0, dz / l * (pw - vn * 6e4)); F.add(b); To.add(tmp.copy(r).cross(b)); S.bump = t.s == 2 ? 'gedung' : t.s ? 'pohon' : 'batu' } } }
     if (u.drag) F.addScaledVector(S.v, -u.drag * MASS)
     S.v.addScaledVector(F, dt / MASS); S.p.addScaledVector(S.v, dt)
     qi.copy(S.q).conjugate(); To.applyQuaternion(qi); a.copy(S.w).applyQuaternion(qi); a.set(a.x + To.x / IN.x * dt, a.y + To.y / IN.y * dt, a.z + To.z / IN.z * dt).multiplyScalar(1 - .35 * dt); S.w.copy(a).applyQuaternion(S.q)
@@ -163,5 +176,8 @@ const Truck = (() => {
   const local = (x, y, z, out = V()) => out.set(x, y, z).applyQuaternion(root.quaternion).add(root.position)
   // Panjang kaki awning mengikuti tanah di bawahnya.
   const fitLegs = () => { local(3.444, 2.967, -1.07, a); open.reach = Math.max(.6, Math.min(.91, (a.y - World.h(a.x, a.z) - 1.164) / 2)) }
-  return { root, node, open, want, S, W, build, joints, step, pose, place, local, fitLegs, lamps: () => [lamp, lamp2], lampuDepan(v) { sorot.intensity = v * 3.4; mata.opacity = Math.min(1, v * 1.2) }, R }
+  // Turunnya ban sampai menyentuh tanah di belakang truk.
+  const ukurBan = () => { local(0, BAN.y, BAN.z - .62, a); open.turun = Math.max(.3, Math.min(1.75, a.y - World.h(a.x, a.z) - BAN.r - .005)) }
+  const wiper = (dt, v) => { if (v) ut += dt * 3.6; else { const e = ut % (2 * Math.PI); if (e > .05) ut += Math.min(dt * 3.6, 2 * Math.PI - e) } const s = (1 - Math.cos(ut)) / 2; usap.forEach(q => q.rotation.z = -.06 - 1.72 * s) }
+  return { ukurBan, wiper, root, node, open, want, S, W, build, joints, step, pose, place, local, fitLegs, lamps: () => [lamp, lamp2], lampuDepan(v) { sorot.intensity = v * 3.4; mata.opacity = Math.min(1, v * 1.2); ekor.opacity = Math.min(1, v * 1.1) }, R }
 })()

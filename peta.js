@@ -1,0 +1,74 @@
+// Peta: satu gambar dunia untuk peta kecil yang berputar di layar dan untuk halaman peta penuh.
+// Koordinat dunia: x ke barat, z ke utara. Di kertas: kanan = timur, atas = utara.
+const Peta = (() => {
+  const bangun = [], P = () => new Path2D(), W = { darat: '#4e6440', laut: '#2f6c86', hijau: '#5d7a48', halaman: '#7f7b6c', rumah: '#a99f8a', tepi: '#22301f', aspal: '#d9dcd8', tanah: '#cfa873', rute: '#c98bff', tuju: '#ffd34d' }
+  let L = null
+  // Lambang tempat, digambar dalam kotak 24 x 24.
+  const IK = {
+    kapal: 'M20 21c-1.39 0-2.78-.47-4-1.32-2.44 1.71-5.56 1.71-8 0C6.78 20.53 5.39 21 4 21H2v2h2c1.38 0 2.74-.35 4-.99 2.52 1.29 5.48 1.29 8 0 1.26.65 2.62.99 4 .99h2v-2h-2zM3.95 19H4c1.6 0 3.02-.88 4-2 .98 1.12 2.4 2 4 2s3.02-.88 4-2c.98 1.12 2.4 2 4 2h.05l1.89-6.68c.08-.26.06-.54-.06-.78s-.34-.42-.6-.5L20 10.62V6c0-1.1-.9-2-2-2h-3V1H9v3H6c-1.1 0-2 .9-2 2v4.62l-1.29.42c-.26.08-.48.26-.6.5s-.15.52-.06.78L3.95 19zM6 6h12v3.97L12 8 6 9.97V6z',
+    hotel: 'M7 13c1.66 0 3-1.34 3-3S8.66 7 7 7s-3 1.34-3 3 1.34 3 3 3zm12-6h-8v7H3V5H1v15h2v-3h18v3h2v-9c0-2.21-1.79-4-4-4z',
+    bensin: 'M19.77 7.23l.01-.01-3.72-3.72L15 4.56l2.11 2.11c-.94.36-1.61 1.26-1.61 2.33 0 1.38 1.12 2.5 2.5 2.5.36 0 .69-.08 1-.21v7.21c0 .55-.45 1-1 1s-1-.45-1-1V14c0-1.1-.9-2-2-2h-1V5c0-1.1-.9-2-2-2H6c-1.1 0-2 .9-2 2v16h10v-7.5h1.5v5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V9c0-.69-.28-1.32-.73-1.77zM12 10H6V5h6v5zm6 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z',
+    belanja: 'M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z',
+    kopi: 'M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM2 21h18v-2H2v2z',
+    makan: 'M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z',
+    masjid: 'M12 1.5c3 2.6 5 4.3 5 7H7c0-2.7 2-4.4 5-7zM6 10h12v12h-4v-4a2 2 0 0 0-4 0v4H6zM2 6.5L3.4 4l1.4 2.5V22H2zM19.2 6.5L20.6 4 22 6.5V22h-2.8z',
+    tugu: 'M12 1a2.2 2.2 0 1 1 0 4.4A2.2 2.2 0 0 1 12 1zM8.6 6.4h6.8v6.4H8.6zM7 14h10v3.2H7zM4 18.4h16V22H4z',
+    kemah: 'M12 3.5L1.5 21H9l3-6 3 6h7.500z' }
+  const IKP = {}, lambang = k => IKP[k] || (IKP[k] = new Path2D(IK[k]))
+  const titik = (p, x, z, i) => i ? p.lineTo(-x, -z) : p.moveTo(-x, -z), poli = (l, tutup) => { const p = P(); l.forEach((q, i) => titik(p, q[0], q[1], i)); if (tutup) p.closePath(); return p }
+  const siapkan = () => {
+    const utama = []; for (let z = World.END; z >= -500; z -= 4) utama.push([World.cx(z), z]); const J = Pel._J, T = World.TEC, S = Pel.HALAMAN
+    const cab = J[1].t[0]; let c = 0, b = 1e9; J[0].t.forEach((q, i) => { const d = Math.hypot(q[0] - cab[0], q[1] - cab[1]); if (d < b) { b = d; c = i } })
+    const kotak = (x, z, a, w, d) => { const s = Math.sin(a), k = Math.cos(a); return [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([u, v]) => [x + u * k + v * s, z - u * s + v * k]) }
+    const rumah = P(); for (const q of bangun) rumah.addPath(poli(kotak(...q), true)); const inap = P(); for (const [a, b, c, d] of [[-12, 3, 0, 9], [-13.3, -5.4, -19.4, 0], [-13.4, -.4, -28, -20.6], [-13.4, -5, -34, -28], [8.6, 13.7, -9.4, 8.6], [8.2, 13.8, 13.4, 20.2]]) inap.addPath(poli([[a, c], [b, c], [b, d], [a, d]].map(q => T.t(...q)), true))
+    L = { pantai: poli(Pel.PANTAI, true), batas: Math.max(...Pel.PANTAI.map(q => q[1])), halaman: ['semenanjung', 'kantor', 'depo', 'asdp'].map(k => poli(S[k], true)), kota: Kota.JALAN.slice(1).map(j => [poli(j.t), j.w * 2, j.k]), bulv: poli(Kota.utama.filter(q => q[1] > -484 && q[1] < -236)), aspal: poli(utama.filter(q => q[1] <= 4)), tanah: poli(utama.filter(q => q[1] >= 0)), pelabuhan: J.map(j => [poli(j.t.filter((q, i, l) => i % 3 == 0 || i == l.length - 1)), j.l]), rumah, inap, lot: poli([[-14, -34], [14, -34], [14, 30], [-14, 30]].map(q => T.t(...q)), true), pom: poli(kotak(World.POM.x, World.POM.zz, World.POM.a, 17, 13), true), dek: poli(Pel.FERI),
+      lot2: Kota.RATA.map(l => { const [a, b, c, d] = l.rata; return poli([[a, c], [b, c], [b, d], [a, d]].map(q => l.t(...q)), true) }), median: Kota.JALAN.filter(j => j.k == 'boulevard').map(j => poli(j.t.filter(q => Math.hypot(q[0] - Kota.C[0], q[1] - Kota.C[1]) > 27 && Math.hypot(q[0] - Kota.P[0], q[1] - Kota.P[1]) > 17))) }
+    // Jaringan jalan untuk mencari rute: titik tiap jalan disambung berurutan, lalu antarjalan disambung di persimpangan.
+    { const N = [], E = [], sisi = (a, b, w = 1) => E[a].push([b, Math.hypot(N[a][0] - N[b][0], N[a][1] - N[b][1]) * w]), D = (a, b) => Math.hypot(N[a][0] - N[b][0], N[a][1] - N[b][1]), LT = Kota.LOT, ujung = []
+      const ruas = (t, lompat, jangkau, satu) => { const a = N.length, id = E.id = (E.id || 0) + 1; t.forEach((q, i) => { if (i % lompat && i != t.length - 1) return; N.push([q[0], q[1], id]); E.push([]); const k = N.length - 1; if (k > a) { sisi(k, k - 1); if (!satu) sisi(k - 1, k) } }); if (satu) { E[a].push([N.length - 1, .01]) } else ujung.push([a, jangkau], [N.length - 1, jangkau]) }
+      ruas(utama, 1, 9); Kota.JALAN.slice(1).forEach(j => ruas(j.t, j.cincin ? 1 : 3, 9, j.cincin)); J.forEach(j => ruas(j.t, 3, 9))
+      for (const l of [[T.t(1.2, 18.5), T.t(0, 30)], [LT.ion.t(-5, 12.6), LT.ion.t(-5, 24)], [LT.citra.t(-4, 11.4), LT.citra.t(-4, 21)], [LT.ikhwan.t(0, 20.4), LT.ikhwan.t(0, 30)], [LT.buruuj.t(2, 63), LT.buruuj.t(3, 74), LT.buruuj.t(3, 86)]]) { ruas(l, 1, 40); if (l.length < 3) ujung.splice(-2, 1) }
+      for (let a = 0; a < N.length; a++) for (let b = a + 1; b < N.length; b++) if (N[a][2] != N[b][2] && Math.abs(N[a][0] - N[b][0]) < 7 && D(a, b) < 7) { sisi(a, b, 1.3); sisi(b, a, 1.3) }
+      for (const [a, r] of ujung) { let m = r, k = -1; for (let b = 0; b < N.length; b++) if (N[b][2] != N[a][2] && D(a, b) < m) { m = D(a, b); k = b } if (k >= 0) { sisi(a, k); sisi(k, a) } }
+      L.N = N; L.E = E }
+    const pk = Pel.PARKIR, C = World.CAMPS
+    const LT = Kota.LOT
+    L.ikon = [[pk[0].x, pk[0].z, 'kapal', '#2f74c9', 'Pelabuhan Laut Namlea'], [pk[1].x, pk[1].z, 'kapal', '#2f74c9', 'Pelabuhan Ferry Namlea'], [pk[2].x, pk[2].z, 'hotel', '#c2417c', 'Tectona Homestay'], [World.POM.x, World.POM.zz, 'bensin', '#3b6fd8', 'SPBU'], [...LT.ion.t(0, -4), 'belanja', '#2f7de0', 'Ion Market'], [...LT.ion.t(23, -2), 'kopi', '#d9742a', 'Hallo Kopi'], [...LT.citra.t(0, -4), 'makan', '#d9742a', 'Citra Wangi'], [LT.masjid.x, LT.masjid.z, 'masjid', '#2f8a57', 'Masjid Al Ikhwan'], [LT.buruuj.x, LT.buruuj.z, 'masjid', '#2f8a57', 'Masjid Agung Al Buruuj'], [...Kota.C, 'tugu', '#7b6cc4', 'Tugu Tani'], ...C.map(c => [2.6, c.z, 'kemah', '#e0702a', c.n]), ...Pel.PANCING.map(([x, z]) => [x, z, 'i', '#e0b83a', ''])]
+    L.nama = [[0, -96, 'Bukit Tatanggo'], [38, -14, 'Gedung RSUD'], [-150, -300, 'Kota Namlea'], [Kota.x(-440), -440, 'Jl. Yos Sudarso'], [Kota.x(-472) + 3, -472, 'Gapura'], [-375, -192, 'Jl. A. Yani'], [-535, -89, 'Jl. A. Yani'], [-694, 18, 'Jl. Mesjid Agung'], [-611, -150, 'Jl. Jend. Sudirman'], [-597, 80, 'Jl. Namlea Samalagi'], [-700, -122, 'Jl. Perkantoran'], [-850, -1, 'Jl. Masjid Agung Al Buruj'], [-235, -436, 'Jl. Al-Khidhir'], [-331, -280, 'Jl. Raja Ishak Wael'], [0, 171, 'Sungai'], [Danau.CX - 4, Danau.CZ + 14, 'Danau'], [World.cx(384), 384, 'Jembatan kayu'], [World.cx(602), 602, 'Jembatan panjang'], [World.cx(320), 320, 'Jalan berlubang'], [World.cx(505), 505, 'Batu besar']]
+  }
+  // Jalur di sepanjang jalan dari posisi pemain ke tujuan.
+  const ruteKe = (x, z, tx, tz) => {
+    if (!L) siapkan(); const { N, E } = L, dekat = (a, b) => { let m = 1e9, k = 0; N.forEach((q, i) => { const d = (q[0] - a) ** 2 + (q[1] - b) ** 2; if (d < m) { m = d; k = i } }); return k }
+    const awal = dekat(x, z), akhir = dekat(tx, tz), J = new Float64Array(N.length).fill(1e9), dari = new Int32Array(N.length).fill(-1), H = [[0, awal]]; J[awal] = 0
+    while (H.length) { const [d, a] = H[0], e = H.pop(); if (H.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= H.length) break; if (c + 1 < H.length && H[c + 1][0] < H[c][0]) c++; if (H[c][0] >= e[0]) break; H[i] = H[c]; i = c } H[i] = e } if (a == akhir) break; if (d > J[a]) continue
+      for (const [b, w] of E[a]) { const t = d + w; if (t < J[b]) { J[b] = t; dari[b] = a; let i = H.length; const n = [t, b]; H.push(n); while (i) { const p = (i - 1) >> 1; if (H[p][0] <= t) break; H[i] = H[p]; i = p } H[i] = n } } }
+    const l = []; if (J[akhir] < 1e9) for (let a = akhir; a >= 0; a = dari[a]) l.push([N[a][0], N[a][1]]); l.reverse(); return [[x, z], ...l.slice(1), [tx, tz]]
+  }
+  // o: { x, z, rot, s (piksel per meter), cx, cy, w, h, r, rute, tuju, arah, nama, bulat }
+  const gambar = (g, o) => {
+    if (!L) siapkan(); const { s, w, h, cx, cy, rot = 0 } = o; g.save(); g.fillStyle = W.darat; g.fillRect(0, 0, w, h)
+    g.translate(cx, cy); g.rotate(rot); g.scale(s, s); g.translate(o.x, o.z); g.lineJoin = g.lineCap = 'round'; const jauh = (Math.hypot(w, h)) / s, ada = (a, b) => o.z + jauh > a && o.z - jauh < b, lebar = (m, px) => Math.max(m, px / s)
+    if (ada(-9999, L.batas)) { g.fillStyle = W.laut; g.fillRect(-2000, -L.batas, 4000, 2000); g.beginPath(); g.moveTo(-257, 406); g.quadraticCurveTo(-300, 330, -420, 290); g.lineTo(-2000, 120); g.lineTo(-2000, 406); g.fill(); g.fillStyle = W.darat; g.fill(L.pantai); g.beginPath(); g.moveTo(361, 400); g.lineTo(2000, 400); g.lineTo(2000, 1500); g.lineTo(361, 935.3); g.fill(); g.fillStyle = W.halaman; L.halaman.forEach(p => g.fill(p)); g.strokeStyle = '#c9c5b8'; g.lineWidth = lebar(8, 2); g.stroke(L.dek) }
+    if (ada(-170, -20)) { g.fillStyle = W.hijau; g.beginPath(); g.arc(0, 96, 56, 0, 7); g.fill(); g.fillStyle = '#6d8a52'; g.beginPath(); g.arc(0, 96, 30, 0, 7); g.fill() } if (ada(-60, 50)) { g.fillStyle = W.halaman; g.fillRect(-78, -14, 62, 46) }
+    if (ada(140, 320)) { g.strokeStyle = g.fillStyle = W.laut; g.lineWidth = lebar(9, 2); g.beginPath(); g.moveTo(-90, -166); g.bezierCurveTo(-40, -178, -10, -166, 0, -171); g.bezierCurveTo(20, -176, 40, -164, 90, -176); g.stroke(); g.beginPath(); g.ellipse(-Danau.CX, -Danau.CZ, 19, 27, 0, 0, 7); g.fill() }
+    for (const b of World.BRIDGES) if (ada(b.z - 30, b.z + 30)) { g.strokeStyle = W.laut; g.lineWidth = lebar(7, 2); g.beginPath(); g.moveTo(-90, -b.z - 5); g.quadraticCurveTo(0, -b.z + 5, 90, -b.z - 4); g.stroke() }
+    g.fillStyle = W.halaman; g.fill(L.lot); g.fill(L.pom); L.lot2.forEach(p => g.fill(p)); g.fillStyle = W.rumah; g.fill(L.rumah); g.fillStyle = '#c4574a'; g.fill(L.inap)
+    const jalan = (p, m, c) => { g.strokeStyle = W.tepi; g.lineWidth = lebar(m + 1.6, 4.2); g.stroke(p); g.strokeStyle = c; g.lineWidth = lebar(m, 2.6); g.stroke(p) }
+    L.pelabuhan.forEach(([p, m]) => jalan(p, m, W.aspal)); L.kota.forEach(([p, m, k]) => jalan(p, k == 'tanah' ? 3 : Math.min(m, 13), k == 'tanah' ? W.tanah : W.aspal)); jalan(L.tanah, 5, W.tanah); jalan(L.aspal, 6.5, W.aspal); jalan(L.bulv, 13.5, W.aspal); if (s > .9) { g.strokeStyle = '#7f9a5c'; g.lineWidth = lebar(1.6, 1.2); g.stroke(L.bulv); L.median.forEach(p => g.stroke(p)) } g.beginPath(); g.arc(-Kota.C[0], -Kota.C[1], 7.6, 0, 7); g.fillStyle = '#7f9a5c'; g.fill()
+    if (o.rute) { const p = poli(o.rute); g.strokeStyle = '#3b1d5c'; g.lineWidth = lebar(5, 6); g.stroke(p); g.strokeStyle = W.rute; g.lineWidth = lebar(3.6, 4); g.stroke(p) }
+    g.restore()
+    const ke = (x, z) => { const a = (o.x - x) * s, b = (o.z - z) * s, c = Math.cos(rot), d = Math.sin(rot); return [cx + a * c - b * d, cy + a * d + b * c] }, bulatan = (x, y, r, c, t) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = c; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.stroke(); if (t) { const k = r * 1.32 / 24; g.save(); g.translate(x - 12 * k, y - 12 * k); g.scale(k, k); g.fillStyle = '#fff'; g.fill(lambang(t)); g.restore() } }
+    const tulis = (t, x, y, c = '#fff', f = 13) => { g.font = `600 ${f}px Barlow,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(20,34,24,.85)'; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y) }
+    const keTepi = (dx, dy, m) => { const k = Math.min(dx > 0 ? (w - m - cx) / dx : dx < 0 ? (m - cx) / dx : 1e9, dy > 0 ? (h - m - cy) / dy : dy < 0 ? (m - cy) / dy : 1e9); return [cx + dx * k, cy + dy * k] } // titik di tepi kotak searah (dx, dy)
+    const pakai = []; const muat = (t, x, y, f) => { const l = t.length * f * .26, q = [x - l, y - f * .6, x + l, y + f * .6]; if (pakai.some(p => p[0] < q[2] && p[2] > q[0] && p[1] < q[3] && p[3] > q[1])) return false; pakai.push(q); return true }
+    for (const [x, z, t, c, n] of L.ikon) { const [a, b] = ke(x, z), kecil = t == 'i'; if (a < -20 || a > w + 20 || b < -20 || b > h + 20 || (kecil && s < .7)) continue; bulatan(a, b, kecil ? 4 : o.nama ? 11 : 9, c, kecil ? '' : t); pakai.push([a - 11, b - 11, a + 11, b + 11]); if (o.nama && n && muat(n, a, b + 20, 13)) tulis(n, a, b + 20) }
+    if (o.nama) for (const [x, z, n] of L.nama) { const [a, b] = ke(x, z); if (muat(n, a, b, 12)) tulis(n, a, b, '#e9e4cf', 12) }
+    if (o.tuju) { let [a, b] = ke(...o.tuju); if (o.kotak && (a < 11 || a > w - 11 || b < 11 || b > h - 11)) [a, b] = keTepi(a - cx, b - cy, 11); g.beginPath(); g.arc(a, b, 7, 0, 7); g.fillStyle = W.tuju; g.fill(); g.lineWidth = 2; g.strokeStyle = '#3a2a08'; g.stroke(); g.beginPath(); g.arc(a, b, 2.6, 0, 7); g.fillStyle = '#3a2a08'; g.fill() }
+    const panah = (x, y, a, r, c) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, -r * 1.25); g.lineTo(r * .85, r); g.lineTo(0, r * .5); g.lineTo(-r * .85, r); g.closePath(); g.fillStyle = c; g.fill(); g.lineWidth = 2; g.lineJoin = 'round'; g.strokeStyle = '#1b2a20'; g.stroke(); g.restore() }
+    if (o.truk) { const [a, b] = ke(...o.truk); if (a > -9 && a < w + 9 && b > -9 && b < h + 9) { g.fillStyle = '#e0702a'; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.save(); g.translate(a, b); g.rotate(rot - o.trukArah); g.beginPath(); g.rect(-3.5, -6.5, 7, 13); g.fill(); g.stroke(); g.restore() } }
+    if (o.aku) { const [a, b] = ke(...o.aku); panah(a, b, rot - o.arah, 8, '#fff') }
+    if (o.kotak) { const a = rot - Math.PI / 2, [x, y] = keTepi(Math.cos(a), Math.sin(a), 9); g.beginPath(); g.arc(x, y, 7.5, 0, 7); g.fillStyle = '#16261c'; g.fill(); g.fillStyle = '#fff'; g.font = '700 10px Barlow,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('U', x, y + .5) }
+  }
+  const ket = k => `<svg viewBox="0 0 24 24" style="display:inline;width:16px;height:16px;border-radius:0;vertical-align:-3px;fill:currentColor" aria-hidden="true"><path d="${IK[k]}"/></svg>`
+  return { gambar, ruteKe, bangun, ket }
+})()

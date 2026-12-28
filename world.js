@@ -1,19 +1,23 @@
 // Dunia: bentuk tanah, batu, semak, pohon, sungai, dan perkemahan. Satuan meter, truk maju ke +z.
+// Letak imajiner: kaki utara Bukit Tatanggo, Namlea, Pulau Buru. Utara = +z, barat = +x, timur = -x; jalur lama ke utara (z > 4), jalan kota ke selatan (z < 4) lewat sisi timur bukit sampai pelabuhan.
 const World = (() => {
   let seed = 7
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const sm = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v) }
   const band = (a, b, z, e = 6) => sm(a - e, a, z) * (1 - sm(b, b + e, z))
   const END = 726, START = 4
-  const CAMPS = [{ z: 250, n: 'Tepi Danau', d: 'dermaga kayu dan air tenang' }, { z: 436, n: 'Hutan Pinus', d: 'teduh, dengan meja piknik' }, { z: 690, n: 'Bukit Pandang', d: 'paling tinggi, menghadap lembah' }]
+  const CAMPS = [{ z: 250, n: 'Tepi Danau', d: 'dermaga kayu dan air tenang' }, { z: 436, n: 'Hutan Kayu Putih', d: 'batang pucat, dengan meja piknik' }, { z: 690, n: 'Bukit Pandang', d: 'paling tinggi, menghadap lembah' }]
+  const { LAUT, DARAT } = Pel, LAHAN = { x0: 15, x1: 82, z0: -48, z1: 13 }
   // Jembatan kayu: pusat, setengah panjang jurang, dan setengah lebar lantai.
   const BRIDGES = [{ z: 384, H: 9, w: 2.25 }, { z: 602, H: 13, w: 2.1 }], LOGS = [[546, .15, .1], [553, .19, -.12], [561, .16, .06]]
-  const near = z => CAMPS.reduce((a, b) => Math.abs(b.z - z) < Math.abs(a.z - z) ? b : a)
+  let fx = 0; const near0 = z => CAMPS.reduce((a, b) => Math.abs(b.z - z) < Math.abs(a.z - z) ? b : a)
+  const posX = () => fx, fokus = x => { fx = x }, timur = (x = fx) => x < -330, near = z => z > -8 && fx > -330 ? near0(z) : Pel.PARKIR.reduce((a, b) => Math.hypot(b.x - fx, b.z - z) < Math.hypot(a.x - fx, a.z - z) ? b : a)
   const win = (a, b, z, e) => sm(a - e, a, z) * (1 - sm(b, b + e, z))
   const level = z => Math.max(win(238, 262, z, 16), win(362, 454, z, 16), win(582, 624, z, 16), win(672, 800, z, 16))
   const rise = z => .5 * sm(222, 238, z) + 1.6 * sm(266, 298, z) + 3.4 * sm(562, 590, z) + 1.6 * sm(626, 668, z)
   // Garis tengah jalur.
-  const cx = z => { const k = sm(6, 40, z) * (1 - sm(205, 238, z)) + .55 * sm(266, 300, z) * (1 - sm(326, 366, z)) + .6 * sm(456, 490, z) * (1 - sm(540, 584, z)) + .3 * sm(622, 640, z) * (1 - sm(648, 672, z)); return k * (8 * Math.sin(z / 27) + 4 * Math.sin(z / 14 + 1)) }
+  const selatan = z => Kota.x(z)
+  const cx = z => { if (z < 4) return selatan(z); const k = sm(6, 40, z) * (1 - sm(205, 238, z)) + .55 * sm(266, 300, z) * (1 - sm(326, 366, z)) + .6 * sm(456, 490, z) * (1 - sm(540, 584, z)) + .3 * sm(622, 640, z) * (1 - sm(648, 672, z)); return k * (8 * Math.sin(z / 27) + 4 * Math.sin(z / 14 + 1)) }
   const rocks = [], cell = new Map(), key = (x, z) => Math.floor(x / 2) + ',' + Math.floor(z / 2)
   const addRock = (x, z, r, h) => {
     const k = { x, z, r, h, a: rnd() * 6, s: .8 + rnd() * .4 }
@@ -32,9 +36,55 @@ const World = (() => {
     else { let u = g + sd * 2.45; for (let i = 0; i < 2; i++) { const q = .95 + rnd() * .55; u += sd * q; boulders.push({ x: cx(z) + u, z: z + (rnd() - .5) * 1.4, r: q, a: rnd() * 6, big: true }); u += sd * (q + .5) } }
   }
   const gap = z => { let a = [z - 1, 0], b = [z + 1, 0]; for (const [q, u] of [[290, 0], ...GAPS.slice(0, 4), [360, 0], [464, 0], ...GAPS.slice(4), [548, 0]]) { if (q <= z) a = [q, u]; else { b = [q, u]; break } } return a[1] + (b[1] - a[1]) * sm(a[0], b[0], z) }
+  // Bukit Tatanggo di selatan garis awal, dengan lereng lurus untuk tangga.
+  const BUKIT = { z: -96, h: 27, tx: -3.5, z0: -34, z1: -90 }
+  const bukit = (x, z) => {
+    if (z > -22) return 0
+    const d = Math.hypot(x / (x < 0 ? .95 : 1.3), z - BUKIT.z), y = BUKIT.h * (1 - sm(5, 63, d)) * (1 + .05 * Math.sin(x * .11 + z * .07) * sm(8, 30, d)), t = Math.min(1, Math.max(0, (BUKIT.z0 - z) / (BUKIT.z0 - BUKIT.z1)))
+    return z < -98 ? y : y + (BUKIT.h * t - y) * (1 - sm(1.6, 7, Math.abs(x - BUKIT.tx)))
+  }
+  // Jarak tegak lurus ke sumbu jalan di wilayah selatan.
+  const tepi = (x, z) => Kota.jalan(x, z)[0] + 3.5
+  const halaman = e => e.x > -1 && e.x < 20 && e.z < 1 && e.z > -34 // ruang pandang di depan rumah sakit
+  const jarak = (x, z) => z > 24 ? 1e9 : tepi(x, z)
+  // Lahan rumah sakit, 0..1.
+  const lahan = (x, z) => x < 9 || x > 104 || z < -60 || z > 48 ? 0 : sm(9, 15, x) * (1 - sm(82, 104, x)) * sm(-60, -46, z) * (1 - sm(19, 48, z)) * (z > 4 ? sm(3, 8, Math.abs(x - cx(z))) : 1)
+  const dek = Pel.dek, bauran = (x, z) => Math.max(sm(-474, -500, z) * sm(-262, -238, x), sm(118, 148, x) * sm(-400, -440, z))
+  // Pom bensin di jalan kota: halamannya rata.
+  const POM = (() => { const z = -106, a = Math.atan(selatan(z + 1) - selatan(z - 1)), c = Math.cos(a), s = Math.sin(a), b = a - Math.PI / 2, X = selatan(z) + 19 * c, Z = z - 19 * s, t = (u, v) => [X + u * Math.cos(b) + v * Math.sin(b), Z - u * Math.sin(b) + v * Math.cos(b)]; return { x: X, zz: Z, z, y: Kota.jalan(selatan(z), z)[1], a: b, t, jalur: t(0, 5.6), kait: t(0, 2.62), siap: t(-.5, 3.3) } })()
+  // Tectona Homestay di sisi timur jalan. t(u, v): v ke arah jalan, u menyusuri jalan.
+  const TEC = (() => { const J = Kota.JALAN[2].t, q = J.reduce((a, b) => Math.hypot(b[0] + 190, b[1] + 468) < Math.hypot(a[0] + 190, a[1] + 468) ? b : a), i = J.indexOf(q), d = [J[i + 3][0] - J[i - 3][0], J[i + 3][1] - J[i - 3][1]], L = Math.hypot(...d), n = [-d[1] / L, d[0] / L], w = Kota.JALAN[2].w + 30.6, b = Math.atan2(n[0], n[1]), X = q[0] - n[0] * w, Z = q[1] - n[1] * w, t = (u, v) => [X + u * Math.cos(b) + v * Math.sin(b), Z - u * Math.sin(b) + v * Math.cos(b)]; return { x: X, zz: Z, z: Z, y: q[2] - .02, a: b, t, balik: (x, z) => { const dx = x - X, dz = z - Z; return [dx * Math.cos(b) - dz * Math.sin(b), dx * Math.sin(b) + dz * Math.cos(b)] } } })()
+  const lantaiTec = (x, z) => { if (Math.hypot(x - TEC.x, z - TEC.zz) > 50) return null; const q = Inap.lantai(...TEC.balik(x, z)); return q == null ? null : TEC.y + q }
+  { const [x, z] = TEC.t(1.2, 18.5), p = TEC.t(1.2, 19.5); Pel.PARKIR.splice(2, 0, { x, z, n: 'Tectona Homestay', d: 'halaman penginapan', keran: TEC.t(7.2, 9.7), jauh: 30, darat: 1 }); Pel.TITIK['-704'] = [...p, TEC.a + Math.PI]; Pel.TITIK['-705'] = [...POM.t(-16, 14), POM.a + Math.PI / 2 + .35]; const g = Kota.geser(Kota.utama.slice(4, 14), 1.7); Pel.TITIK['-706'] = [...g[5], Math.atan2(g[6][0] - g[4][0], g[6][1] - g[4][1])] }
+  const diPom = (x, z) => { const b = POM.a, dx = x - POM.x, dz = z - POM.zz, u = Math.abs(dx * Math.cos(b) - dz * Math.sin(b)), v = dx * Math.sin(b) + dz * Math.cos(b); return Math.max(v > 7 ? u - 19 : u - 11, -8 - v, v - 17.5) }
+  const lotRata = (x, z, e) => { const [q, l] = Kota.lotDi(x, z); return !l || q > 9 ? null : [l.y - .02, (1 - sm(.5, 9, q)) * sm(.6, 5, e)] }
+  const hitungKota = (x, z) => {
+    if (z <= -500 && x > -238) return Pel.tinggi(x, z)
+    const [e, hj] = Kota.jalan(x, z), jauh = sm(4, 22, e); let y = Kota.medan(x, z) + jauh * (.5 * Math.sin(x * .06 + z * .045) + .3 * Math.sin(z * .11 - x * .05)) + bukit(x, z) * sm(1, 6, e)
+    { const w = bauran(x, z); if (w) y += (Pel.tinggi(x, z) - y) * w }
+    { const l = lahan(x, z); if (l) y += (.02 - y) * l } if (e < 10) y += (hj - y) * (1 - sm(1.5, 10, e))
+    { const l = lotRata(x, z, e); if (l) y += (l[0] - y) * l[1] }
+    { const l = diPom(x, z); if (l < 9) y += (POM.y - .06 - y) * (1 - sm(.5, 9, l)) * sm(-.2, .4, e) }
+    if (Math.hypot(x - TEC.x, z - TEC.zz) < 70) { const [u, v] = TEC.balik(x, z), w = (1 - sm(15.5, 27, Math.abs(u))) * (1 - sm(30, 32.5, v)) * sm(-47, -35, v); if (w) y += (TEC.y - y) * w }
+    return y
+  }
+  // Tanah kota disimpan dalam petak 2,5 m; roda dan gambar memakai petak yang sama.
+  const GK = { x0: -440, x1: 160, z0: -502.5, z1: -20, s: 2.5 }, gx = Math.round((GK.x1 - GK.x0) / GK.s) + 1, gz = Math.round((GK.z1 - GK.z0) / GK.s) + 1; let petakKota = null, petakTimur = null
+  const GT = { x0: -1000, x1: -440, z0: -302.5, z1: 217.5, s: 2.5 }, tx = Math.round((GT.x1 - GT.x0) / GT.s) + 1, tz = Math.round((GT.z1 - GT.z0) / GT.s) + 1
+  const segi = (P, G, nx, nz, x, z) => { const u = (x - G.x0) / G.s, v = (z - G.z0) / G.s; if (u < 0 || v < 0 || u >= nx - 1 || v >= nz - 1) return null; const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * nx + i; return a + b < 1 ? P[k] + (P[k + 1] - P[k]) * a + (P[k + nx] - P[k]) * b : P[k + nx + 1] + (P[k + nx] - P[k + nx + 1]) * (1 - a) + (P[k + 1] - P[k + nx + 1]) * (1 - b) }
+  const isiPetak = (G, nx, nz) => { const P = new Float32Array(nx * nz); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) P[j * nx + i] = hitungKota(G.x0 + i * G.s, G.z0 + j * G.s); return P }
+  const tanahTimur = (x, z) => { if (!petakTimur) petakTimur = isiPetak(GT, tx, tz); return segi(petakTimur, GT, tx, tz, x, z) ?? hitungKota(x, z) }
+  const tanahSelatan = (x, z) => {
+    if (x < -440 && z > -500) return tanahTimur(x, z)
+    if (z < -500) return Pel.tinggi(x, z)
+    if (!petakKota) { petakKota = new Float32Array(gx * gz); for (let j = 0; j < gz; j++) for (let i = 0; i < gx; i++) petakKota[j * gx + i] = hitungKota(GK.x0 + i * GK.s, GK.z0 + j * GK.s) }
+    const u = (x - GK.x0) / GK.s, v = (z - GK.z0) / GK.s; if (u < 0 || v < 0 || u >= gx - 1 || v >= gz - 1) return hitungKota(x, z)
+    const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * gx + i, P = petakKota; return a + b < 1 ? P[k] + (P[k + 1] - P[k]) * a + (P[k + gx] - P[k]) * b : P[k + gx + 1] + (P[k + gx] - P[k + gx + 1]) * (1 - a) + (P[k + 1] - P[k + gx + 1]) * (1 - b)
+  }
   const base = (x, z) => {
-    const u = x - cx(z), au = Math.abs(u)
-    const camp = near(z), flat = 1 - sm(17, 26, Math.hypot(x, z - camp.z))
+    if (z < -22 || x < -440) return tanahSelatan(x, z)
+    const u = x - (z < 4 ? 0 : cx(z)), au = Math.abs(u), KS = z < 14 ? Math.max(1 - sm(-14, 4, z), 1 - sm(3, 16, Kota.jalan(x, z)[0]) * sm(-22, -8, z)) * (1 - sm(3, 14, z)) : 0; if (KS >= 1) return hitungKota(x, z)
+    const camp = near0(z), flat = 1 - sm(17, 26, Math.hypot(x, z - camp.z))
     const start = 1 - sm(8, 24, z)
     let y = (1.1 * Math.sin(z / 30) + .55 * Math.sin(z / 16 + 2)) * (1 - start) * (1 - level(z)) + rise(z)
     y -= 1.05 * Math.exp(-(((z - 172) / 4.6) ** 2)) * (1 + .25 * sm(10, 30, au))
@@ -44,11 +94,12 @@ const World = (() => {
     const out = Math.max(0, au - 6.5), view = u < 0 ? 1 - .93 * win(226, 276, z, 24) - 1.3 * sm(580, 676, z) : 1
     // Lembah sungai: bukit di kiri dan kanan membuka supaya airnya mengalir jauh.
     const vale = 1 - .97 * Math.max(Math.exp(-(((z - 172) / 11) ** 4)), ...BRIDGES.map(b => win(b.z - b.H, b.z + b.H, z, 9)))
-    y += (u < 0 && bank > 0 ? 1 - 1.75 * bank : 1) * view * vale * (Math.min(out, 44) + .12 * Math.max(0, out - 44)) * (.16 + .012 * Math.min(out, 26)) * (1 - flat)
+    y += (u < 0 && bank > 0 ? 1 - 1.75 * bank : 1) * view * vale * (Math.min(out, 44) + .12 * Math.max(0, out - 44)) * (.16 + .012 * Math.min(out, 26)) * (1 - flat) * sm(-4, 48, z)
     // Bekas roda.
     const rut = band(24, 70, z) * .6 + band(114, 165, z) + band(180, 228, z) + .6 * band(280, 350, z) + .7 * band(466, 575, z) + .6 * band(628, 662, z)
     y -= .1 * rut * Math.exp(-(((au - 1.03) / .3) ** 2)) * (1 - flat)
     y += .035 * Math.sin(x * 1.7 + z * .4) * Math.sin(z * 1.3) * (1 - flat) * (1 - start)
+    { const l = lahan(x, z); if (l) y += (.02 - y) * l } if (KS) y += (hitungKota(x, z) - y) * KS
     // Danau di kiri perkemahan pertama.
     if (z < 300 && x < -14) { const e = Math.hypot(x + 42, (z - 252) / .8); y += (-1.5 - y) * (1 - sm(18, 29, e)); y -= 1.7 * (1 - sm(5, 17, e)) + .16 * Math.sin(x * .9) * Math.sin(z * .8) * (1 - sm(14, 20, e)) }
     for (const b of BRIDGES) { const dz = Math.abs(z - b.z); if (dz < b.H) y -= 3.6 * (1 - sm(b.H - 3.6, b.H - .2, dz)) }
@@ -62,6 +113,7 @@ const World = (() => {
   }
   const deck = (x, z) => { for (const b of BRIDGES) if (Math.abs(z - b.z) < b.H + .9 && Math.abs(x) < b.w + .15) return rise(b.z) + .05 + .012 * Math.sin(z * 21) + (Math.abs(x) > b.w - .12 ? .17 : 0); return null }
   const h = (x, z) => {
+    if (z < 0 || x < -440) { const q = dek(x, z); return q !== null ? q : base(x, z) + (z > -500 && Kota.median(x, z) ? .14 : 0) }
     const d = deck(x, z); if (d !== null) return d
     let y = base(x, z) + bump(x, z)
     if (z > 540 && z < 566) for (const [lz, lr, la] of LOGS) { const u = x - cx(lz), d = (z - lz - u * la) / lr; if (Math.abs(u) < 5 && Math.abs(d) < 1) y = Math.max(y, base(x, z) - .03 + lr * (1 + Math.sqrt(1 - d * d)) * .9) }
@@ -85,9 +137,31 @@ const World = (() => {
   const turf = []
   for (let i = 0; i < 21000; i++) { const z = -20 + rnd() * 745, q = rnd(), u = (rnd() < .5 ? -1 : 1) * (3.7 + q * q * 25), x = cx(z) + u; if (free(x, z, 13.5 + rnd() * 3)) turf.push({ x, z, s: (.55 + rnd() * .75) * (Math.abs(u) < 5 ? .7 : 1), a: rnd() * 6 }) }
   for (let i = 0; i < 900; i++) { const a = rnd() * 6.283, e = 24.2 + rnd() * 3, x = -42 + Math.cos(a) * e, z = 252 + Math.sin(a) * e * .8; if (x < -18 && Math.abs(z - 252) > 2) turf.push({ x, z, s: 1.2 + rnd() * .8, a: rnd() * 6 }) }
+  // Lahan rumah sakit dan jalan baru dibersihkan dari tumbuhan lama.
+  const buang = l => { let n = 0; for (const e of l) if (!(lahan(e.x, e.z) > .1 && e.x > 9) && !(e.z < 2 && jarak(e.x, e.z) < 7.5)) l[n++] = e; l.length = n }
+  { let n = 0; for (const e of trees) if (!halaman(e)) trees[n++] = e; trees.length = n; n = 0; for (const e of brush) if (!halaman(e)) brush[n++] = e; brush.length = n }
+  buang(brush); buang(trees); buang(boulders); buang(turf)
+  // Lereng bukit: pohon dan perdu kayu putih serta rumput, dengan bilangan acak sendiri supaya jalur lama tidak bergeser.
+  const lereng = [], perdu = []; { let q = 77; const r = () => (q = (q * 16807) % 2147483647) / 2147483647
+    for (let i = 0; i < 900 && lereng.length < 150; i++) { const x = (r() - .5) * 150, z = -28 - r() * 95; if (Math.abs(x - BUKIT.tx) < 4.6 || Math.hypot(x, z - BUKIT.z) < 10 || (Math.abs(x) < 9 && z > -40) || lereng.some(t => (t.x - x) ** 2 + (t.z - z) ** 2 < 14)) continue; lereng.push({ x, z, s: .42 + r() * .42, a: r() * 6, k: 0 }) }
+    for (let i = 0; i < 260; i++) { const x = (r() - .5) * 140, z = -27 - r() * 85; if (Math.abs(x - BUKIT.tx) < 2.6 || Math.hypot(x, z - BUKIT.z) < 7) continue; perdu.push({ x, z, s: .7 + r() * .8, a: r() * 6 }) }
+    for (let i = 0; i < 1500; i++) { const x = (r() - .5) * 74, z = -21 - r() * 66; if (Math.abs(x - BUKIT.tx) > 1.7) turf.push({ x, z, s: .8 + r() * .9, a: r() * 6 }) } }
+  { const bebas = (e, m) => jarak(e.x, e.z) > m && lahan(e.x, e.z) < .1; for (const [l, m] of [[lereng, 7.5], [perdu, 6], [turf, 5]]) { let n = 0; for (const e of l) if (e.z > 0 || (bebas(e, m) && (l == turf || !halaman(e)))) l[n++] = e; l.length = n } }
+  // Padang dan pinggir jalan di selatan: rumput kering, kayu putih jarang, dan perdu.
+  const diTec = (x, z) => { const [u, v] = TEC.balik(x, z); return Math.abs(u) < 16 && v > -36 && v < 32 }
+  { let q = 4211; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, kota = z => z < -125 && z > -462
+    for (let i = 0; i < 9000; i++) { const z = -12 - r() * 482, v = r(), w0 = Kota.setengah(z), x = selatan(z) + (r() < .5 ? -1 : 1) * (w0 + 3 + v * v * 60); if (tepi(x, z) < 5.2 || lahan(x, z) > .1 || diPom(x, z) < 1.5 || diTec(x, z) || Math.hypot(x / .95, z + 96) < 40 || (kota(z) && r() < .45)) continue; turf.push({ x, z, s: .55 + r() * .8, a: r() * 6 }) }
+    for (let i = 0; i < 420; i++) { const z = -14 - r() * 470, x = selatan(z) + (r() < .5 ? -1 : 1) * (14 + r() * 110); if (jarak(x, z) < 10 || diTec(x, z) || diPom(x, z) < 6 || halaman({ x, z }) || lahan(x, z) > .02 || Math.hypot(x, z + 96) < 62 || (kota(z) && tepi(x, z) < 34 && r() < .8)) continue; if (trees.some(t => (t.x - x) ** 2 + (t.z - z) ** 2 < 34)) continue; r() < .5 ? trees.push({ x, z, s: .6 + r() * .6, a: r() * 6, k: r() < .8 ? 0 : 1, r: .34 }) : perdu.push({ x, z, s: .8 + r(), a: r() * 6 }) }
+    trees.push(...Pel.POHON); { let n = 0; for (let i = 0; i < 9000 && n < 1500; i++) { const x = -255 + r() * 520, z = -505 - r() * 400; if (!Pel.dalam(x, z, Pel.PANTAI) || Pel.tinggi(x, z) < (x < 60 ? 2.1 : 1.2) || Pel.jalan(x, z)[0] < 5.5 || Pel.halaman(x, z)) continue; n++; turf.push({ x, z, s: .6 + r() * .8, a: r() * 6 }) } } } // pinggir pelabuhan
+  for (const l of [turf, trees, perdu, brush]) { let n = 0; for (const e of l) if (e.z > -10 || Kota.lotDi(e.x, e.z)[0] > 1) l[n++] = e; l.length = n }
+  // Padang rumput, pohon, dan perdu di Namlea timur.
+  { const GB = Kota.LOT.buruuj.t(3, 90); let q = 9127; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, J = [4, ...Kota.JALAN.keys()].filter((j, i) => i == 0 || j > 8), T = J.flatMap(j => Kota.JALAN[j].t.filter(p => p[0] < -330)), boleh = (x, z, m) => { const e = Kota.jalan(x, z)[0]; return e > m && Kota.lotDi(x, z)[0] > 1.5 && Math.hypot(x - GB[0], z - GB[1]) > 12 && Math.hypot(x - Kota.C[0], z - Kota.C[1]) > 19 }
+    for (let i = 0; i < 9500; i++) { const p = T[Math.floor(r() * T.length)], v = r(), a = r() * 6.283, d = 5 + v * v * 62, x = p[0] + Math.cos(a) * d, z = p[1] + Math.sin(a) * d; if (x < -440 && boleh(x, z, 1.8)) turf.push({ x, z, s: .55 + r() * .85, a: r() * 6 }) }
+    for (let i = 0; i < 900; i++) { const p = T[Math.floor(r() * T.length)], a = r() * 6.283, d = 13 + r() * 95, x = p[0] + Math.cos(a) * d, z = p[1] + Math.sin(a) * d; if (x > -442 || x < -985 || z < -290 || z > 205 || !boleh(x, z, 5) || trees.some(t => Math.abs(t.x - x) < 7 && (t.x - x) ** 2 + (t.z - z) ** 2 < 46)) continue; r() < .55 ? trees.push({ x, z, s: .6 + r() * .55, a: r() * 6, k: r() < .45 ? 0 : 1, r: .34 }) : perdu.push({ x, z, s: .8 + r(), a: r() * 6 }) } }
+  trees.push(...Tempat.POHON)
   // Benda padat di sekitar truk, dihitung ulang tiap beberapa meter.
-  const solids = [...trees, ...boulders]; let nz = 1e9, nl = []
-  const solid = z => { if (Math.abs(z - nz) > 3) { nz = z; nl = solids.filter(t => Math.abs(t.z - z) < 13) } return nl }
+  const solids = [...trees, ...boulders]; let nz = 1e9, nx = 1e9, nl = []
+  const solid = (z, x = fx) => { if (Math.abs(z - nz) > 3 || ((z < 0 || x < -200) && Math.abs(x - nx) > 3)) { nz = z; nx = x; nl = solids.filter(t => Math.abs(t.z - z) < 13 && ((z > 0 && x > -200) || Math.abs(t.x - x) < 14)) } return nl }
 
   // Gabungkan bentuk sederhana berwarna jadi satu geometri datar.
   const merge = list => {
@@ -108,17 +182,18 @@ const World = (() => {
     // Tanah: kolom rapat di jalur, renggang di tepi.
     const us = []; for (let u = 0; u < 5.2; u += .34) us.push(u); for (const u of [5.6, 6.3, 7.2, 8.5, 10.5, 13, 17, 23, 32, 46, 66, 95, 135]) us.push(u)
     const cols = [...us.slice(1).reverse().map(u => -u), ...us], rows = []
-    for (let z = -34; z <= END + 40; z += z > 302 && z < 349 ? .3 : z > -6 && z < END ? .75 : 3) rows.push(z)
+    for (let z = -24; z <= END + 40; z += z > 302 && z < 349 ? .3 : z > -6 && z < END ? .75 : 3) rows.push(z)
     const P = new Float32Array(rows.length * cols.length * 3), C = new Float32Array(P.length), D = new Float32Array(rows.length * cols.length), I = [], chunks = []
-    const keep = (o, z, sh) => { chunks.push({ o, z, sh }); return o }
+    const keep = (o, z, sh, x0 = z > -9 ? -140 : -450, x1 = 420) => { chunks.push({ o, z, sh, x0, x1 }); return o }
    , c = new THREE.Color(), t = new THREE.Color()
     rows.forEach((z, j) => cols.forEach((u, i) => {
-      const x = cx(z) + u, k = (j * cols.length + i) * 3, au = Math.abs(u), n = Math.sin(x * .9) * Math.sin(z * .7) + Math.sin(x * .23 + z * .31)
+      const x = (z < 4 ? 0 : cx(z)) + u, k = (j * cols.length + i) * 3, au = Math.abs(u), n = Math.sin(x * .9) * Math.sin(z * .7) + Math.sin(x * .23 + z * .31)
       P[k] = x; P[k + 1] = base(x, z); let di = 0; P[k + 2] = z
       c.set('#54702f').lerp(t.set('#39592a'), sm(-1, 1.6, n)); c.lerp(t.set('#2c4a26'), sm(12, 40, au))
-      const camp = 1 - sm(9, 15, Math.hypot(x, z - near(z).z)), path = (1 - sm(3, 5 + n * .5, au)) * (1 - sm(692, 706, z))
+      const camp = z < 0 ? 0 : 1 - sm(9, 15, Math.hypot(x, z - near0(z).z)), us4 = z < 4 ? tepi(x, z) : au, path = (1 - sm(3, 5 + n * .5, us4)) * (1 - sm(692, 706, z)); if (z < -10) c.lerp(t.set(n > 0 ? '#8a9150' : '#6d8343'), .75 * (1 - sm(-40, -10, z)))
       c.lerp(t.set(n > .4 ? '#8f6c47' : '#7d5d3d'), Math.max(path, camp * .85))
-      di = Math.max(path, camp * .85, .9 * Math.exp(-(((z - 172) / 5) ** 2)), ...BRIDGES.map(b => 1 - sm(b.H - 1.2, b.H + .6, Math.abs(z - b.z))), z < 300 && x < -14 ? 1 - sm(23, 27, Math.hypot(x + 42, (z - 252) / .8)) : 0); D[k / 3] = di
+      const lh = lahan(x, z), psr = z < -505 ? sm(3.2, .9, P[k + 1]) : 0; if (lh) c.lerp(t.set(n > .3 ? '#b99a68' : '#a98a5c'), lh * .92); if (psr) c.lerp(t.set(P[k + 1] < -.2 ? '#7d8a6c' : '#cdbb8c'), psr * (Math.abs(x) > 66 ? .9 : 0))
+      di = Math.max(path, camp * .85, lh * .95, psr * (Math.abs(x) > 66 ? .8 : 0), .9 * Math.exp(-(((z - 172) / 5) ** 2)), ...BRIDGES.map(b => 1 - sm(b.H - 1.2, b.H + .6, Math.abs(z - b.z))), z < 300 && x < -14 ? 1 - sm(23, 27, Math.hypot(x + 42, (z - 252) / .8)) : 0); D[k / 3] = di
       if (au < 1.7 && au > .5) c.lerp(t.set('#5f452d'), .45 * path)
       c.lerp(t.set('#6b6a5c'), .8 * Math.exp(-(((z - 172) / 5) ** 2)))
       if (z < 300 && x < -14) c.lerp(t.set('#8d8258'), 1 - sm(24, 29, Math.hypot(x + 42, (z - 252) / .8)))
@@ -130,19 +205,32 @@ const World = (() => {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('aDirt', new THREE.BufferAttribute(D, 1)); g.setIndex(I); g.computeVertexNormals()
     const earth = Nature.ground(soil)
     const per = 60 * (cols.length - 1) * 6
-    for (let i = 0; i < I.length; i += per) { const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(I.slice(i, i + per)); const z0 = rows[i / per * 60], z1 = rows[Math.min(rows.length - 1, i / per * 60 + 60)]; q.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 4, (z0 + z1) / 2), Math.hypot(145, (z1 - z0) / 2)); const m = new THREE.Mesh(q, earth); m.receiveShadow = true; scene.add(keep(m, (z0 + z1) / 2)) }
-    const low = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1800), new THREE.MeshLambertMaterial({ color: '#4a6a3e' })); low.rotation.x = -Math.PI / 2; low.position.set(0, -13, 360); scene.add(low)
+    for (let i = 0; i < I.length; i += per) { const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(I.slice(i, i + per)); const z0 = rows[i / per * 60], z1 = rows[Math.min(rows.length - 1, i / per * 60 + 60)]; q.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx((z0 + z1) / 2), 4, (z0 + z1) / 2), Math.hypot(z0 < 0 ? 190 : 145, (z1 - z0) / 2)); const m = new THREE.Mesh(q, earth); m.receiveShadow = true; scene.add(keep(m, (z0 + z1) / 2)) }
+    tanahSelatan(0, -100); tanahTimur(-500, 0)
+    for (const [G, nx, nz, H] of [[GK, gx, gz, petakKota], [GT, tx, tz, petakTimur]]) { const P = new Float32Array(nx * nz * 3), W = new Float32Array(nx * nz * 3), Dt = new Float32Array(nx * nz)
+      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = G.x0 + i * G.s, z = G.z0 + j * G.s, k = j * nx + i, n = Math.sin(x * .9) * Math.sin(z * .7) + Math.sin(x * .23 + z * .31), [e] = Kota.jalan(x, z); P[k * 3] = x; P[k * 3 + 1] = H[k]; P[k * 3 + 2] = z
+        const pk = Kota.warna(c, t, x, z, n), bahu = 1 - sm(.4, 3.4 + n * .5, e), lh = lahan(x, z); c.lerp(t.set(n > .4 ? '#a08560' : '#8d7350'), bahu); if (lh) c.lerp(t.set(n > .3 ? '#b99a68' : '#a98a5c'), lh * .92); { const q = 1 - sm(1.4, 3.6, Kota.lotDi(x, z)[0]); if (q) c.lerp(t.set(n > 0 ? '#a8977d' : '#9c8b72'), q * .9) }
+        W[k * 3] = c.r; W[k * 3 + 1] = c.g; W[k * 3 + 2] = c.b; Dt[k] = Math.max(bahu, lh * .95, pk) }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(W, 3)); g.setAttribute('aDirt', new THREE.BufferAttribute(Dt, 1)); const bag = []
+      for (let j0 = 0; j0 < nz - 1; j0 += 28) for (let i0 = 0; i0 < nx - 1; i0 += 48) { const ix = []; for (let j = G == GK ? Math.max(1, j0) : j0; j < Math.min(nz - 1, j0 + 28); j++) for (let i = i0; i < Math.min(nx - 1, i0 + 48); i++) { const a = j * nx + i; ix.push(a, a + nx, a + 1, a + 1, a + nx, a + nx + 1) } bag.push([ix, G.x0 + (i0 + 24) * G.s, G.z0 + (j0 + 14) * G.s]) }
+      g.setIndex(bag.flatMap(q => q[0])); g.computeVertexNormals(); for (const [ix, x, z] of bag) { const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(ix); q.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, 14, z), 78); const m = new THREE.Mesh(q, earth); m.receiveShadow = true; scene.add(keep(m, z, false, x - 60, x + 60)); chunks[chunks.length - 1].far = 290 } }
+    {
+      // Lingkar luar yang jarang, supaya tepi kota tidak terlihat terputus.
+      const lp = [], lc = [], tg = (x, z) => [x, Kota.medan(x, z) - .5 - 12 * (z < -310 ? sm(-560, -760, x) : Math.max(sm(-1000, -1160, x), sm(230, 400, z))), z], pt = (x0, z0, d) => { const q = [tg(x0, z0), tg(x0, z0 + d), tg(x0 + d, z0), tg(x0 + d, z0), tg(x0, z0 + d), tg(x0 + d, z0 + d)]; for (const v of q) { lp.push(...v); c.set('#6f8344').offsetHSL(0, 0, .03 * Math.sin(v[0] * .05 + v[2] * .08)); lc.push(c.r, c.g, c.b) } }
+      for (let x = -760; x < -440; x += 40) for (let z = -822; z < -302; z += 40) pt(x, z, 40); for (let x = -1160; x < -760; x += 40) for (let z = -422; z < -302; z += 40) pt(x, z, 40); for (let z = -302; z < 378; z += 40) for (let x = -1160; x < -440; x += 40) if (x < -1000 || z > 217) pt(x, z, 40); for (let x = -440; x < -262; x += 44.5) for (let z = -811.5; z < -500; z += 44.5) pt(x, z, 44.5); for (let x = -440; x < -135; x += 38.125) for (let z = -20; z < 90; z += 38.125) pt(x, z, 38.125)
+      const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); lg.setAttribute('color', new THREE.Float32BufferAttribute(lc, 3)); lg.computeVertexNormals(); const lm = new THREE.Mesh(lg, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); scene.add(keep(lm, -380)); chunks[chunks.length - 1].far = 520; chunks[chunks.length - 1].x0 = -1200; chunks[chunks.length - 1].tetap = 1 }
+    const low = new THREE.Mesh(new THREE.PlaneGeometry(1400, 2800), new THREE.MeshLambertMaterial({ color: '#4a6a3e' })); low.rotation.x = -Math.PI / 2; low.position.set(0, -13, -100); scene.add(low)
 
     const thin = [], lods = [], inst = (geo, list, set, shadow, mat = flat, { lo, dep, tint, far = 215 } = {}) => {
       const o = new THREE.Object3D(), by = new Map(), at = new Map()
-      for (const e of list) { const k = Math.floor(e.z / 60); by.has(k) ? by.get(k).push(e) : by.set(k, [e]) }
-      for (const [k, l] of by) {
-        const wrap = q => { const g = new THREE.BufferGeometry(); for (const n in q.attributes) g.setAttribute(n, q.attributes[n]); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 4, k * 60 + 30), 80); return g }
+      for (const e of list) { const X = e.x < -440 ? -1 - Math.floor((-440 - e.x) / 140) : 0, k = Math.floor(e.z / 60) + X * 1000; by.has(k) ? by.get(k).push(e) : by.set(k, [e]) }
+      for (const [id, l] of by) {
+        const X = Math.round(id / 1000), k = id - X * 1000, xc = X < 0 ? -440 + (X + .5) * 140 : 0; const wrap = q => { const g = new THREE.BufferGeometry(); for (const n in q.attributes) g.setAttribute(n, q.attributes[n]); g.boundingSphere = new THREE.Sphere(X < 0 ? new THREE.Vector3(xc, 22, k * 60 + 30) : new THREE.Vector3(k < -7 ? 0 : k < 0 ? -130 : 0, 12, k * 60 + 30), X < 0 ? 100 : k < -7 ? 420 : k < 0 ? 340 : 80); return g }
         const g = wrap(geo), m = new THREE.InstancedMesh(g, mat, l.length)
-        if (lo) lods.push({ m, z: k * 60 + 30, hi: g, lo: wrap(lo) }); if (dep) m.customDepthMaterial = dep
+        if (lo) lods.push({ m, x: X < 0 ? xc : null, z: k * 60 + 30, hi: g, lo: wrap(lo) }); if (dep) m.customDepthMaterial = dep
         if (tint) l.forEach((e, i) => m.setColorAt(i, tint(e)))
         l.forEach((e, i) => { o.rotation.set(0, 0, 0); o.scale.setScalar(1); set(o, e); o.updateMatrix(); m.setMatrixAt(i, o.matrix); at.set(e, [m, i]) })
-        m.castShadow = shadow; m.receiveShadow = true; scene.add(keep(m, k * 60 + 30, shadow)); chunks[chunks.length - 1].far = far; m.userData.n = l.length; if (far < 215) thin.push(m)
+        m.castShadow = shadow; m.receiveShadow = true; scene.add(X < 0 ? keep(m, k * 60 + 30, shadow, xc - 70, xc + 70) : keep(m, k * 60 + 30, shadow)); chunks[chunks.length - 1].far = far; m.userData.n = l.length; if (far < 215) thin.push(m)
       }
       return at
     }
@@ -155,21 +243,22 @@ const World = (() => {
     // Pohon, semak, dan rumput dari lembar daun. Yang jauh memakai bentuk lebih ringan.
     const green = Nature.leafy(leafMap), low2 = Nature.leafy(leafMap, .42, .8), dep = Nature.depth(leafMap), tc = new THREE.Color()
     const tint = (a, b, e) => tc.setHSL(0, 0, 1).lerp(new THREE.Color(Math.sin(e.a * 9) > 0 ? a : b), .55 * Math.abs(Math.sin(e.a * 31)))
-    const kinds = [[0, 0, Nature.conifer(12, 6, 1, 11), Nature.conifer(7, 5, 1.35, 12)], [0, 1, Nature.conifer(10, 6, 1.12, 23), Nature.conifer(6, 5, 1.45, 24)], [1, 0, Nature.broad(84, 1, 31), Nature.broad(34, 1.5, 32)], [1, 1, Nature.broad(76, 1.06, 45), Nature.broad(30, 1.6, 46)]]
-    for (const [k, v, hi, lo] of kinds) inst(hi, trees.filter(e => e.k == k && (e.a * 10 | 0) % 2 == v), (o, e) => { o.position.set(e.x, base(e.x, e.z) - .1, e.z); o.rotation.set(Math.sin(e.a * 7) * .035, e.a, Math.cos(e.a * 5) * .035); o.scale.set(e.s, e.s * (k ? 1.05 : 1.12) * (.92 + .16 * Math.abs(Math.sin(e.a * 3))), e.s) }, true, green, { lo, dep, tint: e => k ? tint('#e9d98a', '#a9c98a', e) : tint('#b9cfae', '#dfe3a8', e) })
+    const kinds = [[0, 0, Nature.kayuPutih(66, 1, 11), Nature.kayuPutih(26, 1.5, 11)], [0, 1, Nature.kayuPutih(58, 1.08, 23), Nature.kayuPutih(24, 1.55, 23)], [1, 0, Nature.broad(84, 1, 31), Nature.broad(34, 1.5, 32)], [1, 1, Nature.broad(76, 1.06, 45), Nature.broad(30, 1.6, 46)]]
+    for (const [k, v, hi, lo] of kinds) inst(hi, [...trees, ...lereng].filter(e => e.k == k && (e.a * 10 | 0) % 2 == v), (o, e) => { o.position.set(e.x, base(e.x, e.z) - .1, e.z); o.rotation.set(Math.sin(e.a * 7) * .035, e.a, Math.cos(e.a * 5) * .035); o.scale.set(e.s, e.s * (k ? 1.05 : 1.12) * (.92 + .16 * Math.abs(Math.sin(e.a * 3))), e.s) }, true, green, { lo, dep, tint: e => k ? tint('#e9d98a', '#a9c98a', e) : tint('#d3dcc0', '#e8e4bd', e) })
 
     const bm = new Map(), stand = (o, b) => { o.position.set(b.x, base(b.x, b.z), b.z); o.rotation.y = b.a; o.scale.setScalar(b.s * 1.12) }
     for (const [v, geo] of [Nature.bush(61), Nature.grass(5, 62, 1.45), Nature.bush(63)].entries()) for (const [k, q] of inst(geo, brush.filter((b, i) => i % 3 == v), stand, true, low2, { dep, tint: e => tint('#e6dc8e', '#a5cc92', e) })) bm.set(k, q)
     inst(Nature.grass(3, 71), turf, (o, b) => { o.position.set(b.x, base(b.x, b.z) - .02, b.z); o.rotation.y = b.a; o.scale.set(b.s, b.s * .82, b.s) }, false, low2, { far: 112, tint: e => tint('#f0dc92', '#a8cf8e', e) })
+    inst(Nature.bush(61), perdu, stand, false, low2, { dep, tint: e => tint('#d9dcae', '#b4c79c', e) })
     const o = new THREE.Object3D()
     const setBrush = i => { const b = brush[i], [mesh, slot] = bm.get(b); o.position.set(b.x, base(b.x, b.z) + (b.cut ? .01 : 0), b.z); o.rotation.set(0, b.a, 0); const s = b.s * 1.12; b.cut ? o.scale.set(s * .8, .1, s * .8) : o.scale.set(s * (1 + .3 * b.down), s * (1 - .72 * b.down), s * (1 + .3 * b.down)); o.updateMatrix(); mesh.setMatrixAt(slot, o.matrix); mesh.instanceMatrix.needsUpdate = true }
 
     // Sungai dan danau.
     const rip = Nature.ripple(), water = Nature.water(rip, sky2)
     // Lembar air berpetak; tiap titik tahu dalamnya dan arah arusnya.
-    const pool = (xs, zs, y, flow, z0) => {
+    const pool = (xs, zs, y, flow, z0, dasar = base) => {
       const p = [], d = [], f = [], ix = [], w = xs.length
-      zs.forEach((z, j) => xs.forEach((x, i) => { p.push(x, y, z); d.push(y - base(x, z)); f.push(...flow(x, z)); if (i && j) { const a = j * w + i; ix.push(a - w - 1, a - 1, a - w, a - w, a - 1, a) } }))
+      zs.forEach((z, j) => xs.forEach((x, i) => { p.push(x, y, z); d.push(y - dasar(x, z)); f.push(...flow(x, z)); if (i && j) { const a = j * w + i; ix.push(a - w - 1, a - 1, a - w, a - w, a - 1, a) } }))
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aDepth', new THREE.Float32BufferAttribute(d, 1)); g.setAttribute('aFlow', new THREE.Float32BufferAttribute(f, 2)); g.setIndex(ix); g.computeBoundingSphere()
       const m = new THREE.Mesh(g, water); m.renderOrder = 1; scene.add(keep(m, z0)); return m
     }
@@ -197,14 +286,21 @@ const World = (() => {
     const lg = LOGS.map(([z, r, a]) => { const x = cx(z); return [cyl(r, 10.4, 9), '#6b4c2e', M(x, base(x, z) + r * .8, z, 1, 1, 1, -Math.atan(a), 0, Q)] }), lm = new THREE.Mesh(merge(lg), flat); lm.castShadow = lm.receiveShadow = true; scene.add(keep(lm, 553))
 
     // Papan petunjuk.
-    const sign = (x, z, top, sub) => {
+    const sign = (x, z, top, sub, balik) => {
       const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#8a6238'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#5d3f22'; g.lineWidth = 14; g.strokeRect(7, 7, 498, 242); g.fillStyle = '#fbf1da'; g.textAlign = 'center'; g.textBaseline = 'middle'
       let f = 92; do { f -= 4; g.font = `700 ${f}px "Barlow Condensed","Arial Narrow",sans-serif` } while (g.measureText(top).width > 440); g.fillText(top, 256, 98); g.font = '600 46px "Barlow Condensed","Arial Narrow",sans-serif'; g.fillText(sub, 256, 186, 450)
       const y = base(x, z), b = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.15), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) })), p = new THREE.Mesh(merge([[box(.12, 2.1, .12), '#5d4329', M(-.7, .9, .08)], [box(.12, 2.1, .12), '#5d4329', M(.7, .9, .08)], [box(2.34, 1.19, .05), '#6d4b2a', M(0, 1.65, .03)]]), flat), q = new THREE.Group()
-      b.position.set(0, 1.65, -.0); b.rotation.y = Math.PI; q.add(b, p); q.position.set(x, y, z); q.rotation.y = x > cx(z) ? .3 : -.3; scene.add(keep(q, z))
+      b.position.set(0, 1.65, -.0); b.rotation.y = Math.PI; q.add(b, p); q.position.set(x, y, z); q.rotation.y = (x > cx(z) ? .3 : -.3) * (balik ? -1 : 1) + (balik ? Math.PI : 0); scene.add(keep(q, z))
     }
     sign(cx(296) + 5.4, 296, 'JALAN BERLUBANG', 'cari celah, 60 m'); sign(cx(366) + 4.6, 366, 'JEMBATAN KAYU', 'maks. 20 ton, pelan'); sign(cx(466) - 5.6, 466, 'BATU BESAR', 'jalan berkelok'); sign(cx(541) + 5.8, 541, 'BATANG KAYU', 'lewati tegak lurus'); sign(4.6, 582, 'JEMBATAN PANJANG', 'satu truk, pelan')
-    for (const c of CAMPS) sign(cx(c.z - 19) - 6.2, c.z - 19, c.n.toUpperCase(), 'tempat berkemah')
+    sign(cx(30) + 5.6, 30, 'JELAJAH RIMBA', 'utara Bukit Tatanggo'); sign(.9, -30.5, 'BUKIT TATANGGO', 'tangga ke puncak', true)
+    // Tangga Bukit Tatanggo, 160 anak tangga, dan gazebo di puncak.
+    { const l = [], n = 160, B = BUKIT, dz = (B.z0 - B.z1) / n, dy = B.h / n, y0 = base(B.tx, B.z0) + .02
+      for (let i = 0; i < n; i++) l.push([box(1.9, .34, dz + .03), i % 2 ? '#c3bdae' : '#b3ad9e', M(B.tx, y0 + dy * (i + 1) - .17, B.z0 - dz * (i + .5))])
+      const L = Math.hypot(B.z0 - B.z1, B.h), a = Math.atan2(B.h, B.z0 - B.z1), my = y0 + B.h / 2, mz = (B.z0 + B.z1) / 2; for (const s of [-1, 1]) { l.push([box(.2, .42, L), '#d8d2c2', M(B.tx + s * 1.05, my + .1, mz, 1, 1, 1, 0, a)], [box(.07, .07, L), '#e8e2d2', M(B.tx + s * 1.05, my + 1.02, mz, 1, 1, 1, 0, a)]); for (let i = 0; i <= 20; i++) l.push([box(.07, .95, .07), '#e8e2d2', M(B.tx + s * 1.05, y0 + B.h * i / 20 + .55, B.z0 + (B.z1 - B.z0) * i / 20)]) }
+      const gx = -1.5, gz = -97.5, gy = base(gx, gz); l.push([cyl(3.3, .5, 8), '#c3bdae', M(gx, gy + .1, gz)], [new THREE.ConeGeometry(4, 1.9, 8), '#a4472f', M(gx, gy + 3.95, gz)], [new THREE.ConeGeometry(1.5, .9, 8), '#8f3a26', M(gx, gy + 4.9, gz)]); for (let i = 0; i < 8; i++) { const q = (i + .5) * Math.PI / 4; l.push([cyl(.11, 2.8, 8), '#efe8d8', M(gx + Math.cos(q) * 2.9, gy + 1.7, gz + Math.sin(q) * 2.9)]); if (i != 1) l.push([box(1.9, .1, .4), '#8a6238', M(gx + Math.cos(q + .39) * 2.5, gy + .8, gz + Math.sin(q + .39) * 2.5, 1, 1, 1, Math.PI / 2 - q - .39)]) }
+      const m = new THREE.Mesh(merge(l), flat); m.receiveShadow = true; scene.add(keep(m, -64)); chunks[chunks.length - 1].far = 200 }
+    for (const c of CAMPS) if (c.z > 0) sign(cx(c.z - 19) - 6.2, c.z - 19, c.n.toUpperCase(), 'tempat berkemah')
 
     // Perkemahan: patok, api unggun, bangku kayu, dan ciri tiap tempat.
     const flames = [], fx = 8.2, blaze = Nature.flame(rip)
@@ -221,7 +317,7 @@ const World = (() => {
         const y = g(9, -6); post.push([box(1, .08, 2.2), '#a07a4e', M(9, y + .76, c.z - 6)], [box(.35, .07, 2.2), '#94703f', M(8.1, y + .45, c.z - 6)], [box(.35, .07, 2.2), '#94703f', M(9.9, y + .45, c.z - 6)])
         for (const z of [-.8, .8]) post.push([box(2, .1, .12), '#6d4f30', M(9, y + .4, c.z - 6 + z)], [box(.12, .75, .12), '#6d4f30', M(9, y + .38, c.z - 6 + z)])
         for (let j = 0; j < 3; j++) for (let i = 0; i < 6 - j; i++) post.push([cyl(.13, 1.1, 7), i % 2 ? '#7a5a3a' : '#8b6a43', M(11, g(11, 4) + .13 + j * .23, c.z + 3.4 + i * .27 + j * .13, 1, 1, 1, 0, 0, Q)])
-      } else { // pagar pandang dan bangku menghadap lembah
+      } else if (c.z == 690) { // pagar pandang dan bangku menghadap lembah
         for (let z = -9; z <= 9; z += 2.25) post.push([box(.13, 1.2, .13), '#6d4f30', M(-15.5, g(-15.5, z) + .55, c.z + z)])
         for (const h of [.55, 1.05]) post.push([box(.07, .11, 18.2), '#a07a4e', M(-15.5, g(-15.5, 0) + h, c.z)])
         post.push([box(.45, .08, 2), '#a07a4e', M(-13, g(-13, 0) + .46, c.z)], [box(.36, .44, .12), '#6d4f30', M(-13, g(-13, 0) + .22, c.z - .8)], [box(.36, .44, .12), '#6d4f30', M(-13, g(-13, 0) + .22, c.z + .8)])
@@ -230,14 +326,15 @@ const World = (() => {
 const f = new THREE.Mesh(Nature.flameShape(), blaze); f.position.set(fx, fy + .1, fz); scene.add(f); flames.push(f)
     }
     const fire = new THREE.PointLight('#ff9a45', .5, 16, 2); scene.add(fire)
-    let cz = 1e9
+    let cz = 1e9, cX = 1e9
     const tick = z => {
+      const fx = posX()
       Nature.time.value = performance.now() / 1e3 % 4000; sky2.l.value = Math.max(0, 1 - (fire.intensity - .5) / 1.5)
       
-      if (Math.abs(z - cz) < 2) return; cz = z; const c = near(z), i = CAMPS.indexOf(c); fire.position.copy(flames[i].position); fire.position.y += .9
-      sky.position.z = stars.position.z = farM.position.z = z - 130 + (0); sky.position.z = z
-      for (const k of chunks) { const d = Math.abs(k.z - z); k.o.visible = d < (k.far || 215) + 30 * (k.far ? 0 : 1); if (k.sh) k.o.castShadow = d < 62 }
-      for (const l of lods) l.m.geometry = Math.abs(l.z - z) < 62 ? l.hi : l.lo
+      if (Math.abs(z - cz) < 2 && Math.abs(fx - cX) < 2) return; cz = z; cX = fx; const c = near0(z), i = CAMPS.indexOf(c); fire.position.copy(flames[i].position); fire.position.y += .9
+      { const k = Math.max(1 - sm(-70, 0, z), sm(-140, -330, fx)), q = 1 + 1.1 * k; for (const m of [sky, stars, farM]) { m.scale.setScalar(q); m.position.set(fx * k, 0, z - 130 * q) } sky.position.z = z } { const X = z < 4 || fx < -330 ? fx : 0, d = Math.hypot(X, z + 96), a = Math.atan2(-X, -96 - z); tat.visible = d > 226; tat.position.set(X + 236 * Math.sin(a), 0, z + 236 * Math.cos(a)); tat.rotation.y = a + Math.PI }
+      for (const k of chunks) { const d = Math.hypot(k.tetap ? 0 : k.z - z, Math.max(0, k.x0 - fx, fx - k.x1)); k.o.visible = d < (k.far || 215) + 30 * (k.far ? 0 : 1); if (k.sh) k.o.castShadow = d < 62 }
+      for (const l of lods) l.m.geometry = Math.abs(l.z - z) < 62 && (l.x == null ? fx > -330 || z < -8 && fx > -520 : Math.abs(l.x - fx) < 105) ? l.hi : l.lo
     }
 
     // Gunung jauh, langit, bintang.
@@ -246,8 +343,14 @@ const f = new THREE.Mesh(Nature.flameShape(), blaze); f.position.set(fx, fy + .1
       const n = 180, top = i => { const a = i / n * 6.2832; let v = 0; for (const [f, w] of [[3, .3], [7, .26], [13, .2], [29, .12], [61, .06], [97, .035]]) v += w * (1 - Math.abs(Math.sin(a * f / 2 + ph * f))); return hh * (.25 + v) }
       for (let i = 0; i < n; i++) { const e = [i, i + 1].map(j => { const a = j / n * 6.2832, x = Math.cos(a) * rad, z = 130 + Math.sin(a) * rad; return [[x, -30, z, 0], [x, top(j % n), z, 1]] }); for (const q of [e[0][0], e[1][0], e[1][1], e[0][0], e[1][1], e[0][1]]) { rg.push(q[0], q[1], q[2]); tc2.set(col).lerp(hz, q[3] ? 0 : .95); rc.push(tc2.r, tc2.g, tc2.b) } }
     }
+    // Siluet Bukit Tatanggo di cakrawala selatan, penanda arah dari sepanjang jalur.
+    const tg = [], tw = []; { const n = 40, rg = tg, rc = tw, t = i => { const a = Math.abs(i / n * 2 - 1); return 37 * (1 - sm(.03, 1, a)) + 5 + .5 * Math.sin(i * 1.9) }, d = new THREE.Color('#56765a'), P = i => [(i / n * 2 - 1) * 74, -.001 * i], tri = (a, k) => { rg.push(...a); tc2.copy(d).lerp(hz, k); rc.push(tc2.r, tc2.g, tc2.b) }
+      for (let i = 0; i < n; i++) { const [x, z] = P(i), [X, Z] = P(i + 1), q = [[x, -30, z], .9], w = [[X, -30, Z], .9], e = [[X, t(i + 1), Z], .1], r = [[x, t(i), z], .1]; for (const v of [q, w, e, q, e, r]) tri(...v) }
+      for (const v of [[-3, 41.6, .5], [3, 41.6, .5], [0, 45.2, .5]]) tri(v, 0) }
     const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(rg, 3)); mg.setAttribute('color', new THREE.Float32BufferAttribute(rc, 3))
     const farM = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide })); farM.frustumCulled = false; scene.add(farM)
+    const tm = new THREE.BufferGeometry(); tm.setAttribute('position', new THREE.Float32BufferAttribute(tg, 3)); tm.setAttribute('color', new THREE.Float32BufferAttribute(tw, 3)); const tat = new THREE.Mesh(tm, farM.material); tat.frustumCulled = false; scene.add(tat)
+    if (typeof Namlea != "undefined") Namlea.build(scene, { keep, flat, sign, pool, inst, span, stone, solids, chunks, base, cx, tepi, earth, gravel, LAUT, DARAT, LAHAN, CAMPS, green, low2, dep, tint })
     const sky = new THREE.Mesh(new THREE.SphereGeometry(420, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { a: sky2.a, b: sky2.b, uT: Nature.time, uL: sky2.l, uR: { value: rip }, uSun: { value: Nature.SUN } }, vertexShader: 'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform vec3 a,b,uSun;uniform sampler2D uR;uniform float uT,uL;varying vec3 v;void main(){vec3 d=normalize(v);float y=max(d.y,0.);vec3 c=mix(b,a,pow(clamp(y*1.6,0.,1.),.7));
  float s=max(dot(d,uSun),0.);c+=vec3(1.,.86,.6)*(pow(s,8.)*.12+pow(s,400.)*.9)*uL;
  vec2 p=d.xz/(d.y+.16)*.09+uT*.0009;float n=texture2D(uR,p).b*.55+texture2D(uR,p*2.3+.3).b*.3+texture2D(uR,p*5.1).b*.15,k=smoothstep(.5,.7,n)*smoothstep(.02,.2,d.y),e=texture2D(uR,p+uSun.xz*.02).b;
@@ -256,7 +359,7 @@ const f = new THREE.Mesh(Nature.flameShape(), blaze); f.position.set(fx, fy + .1
     sg.setAttribute('position', new THREE.Float32BufferAttribute(sv, 3))
     const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: '#fff3d6', size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false })); scene.add(stars)
     const quality = q => { for (const m of thin) m.count = Math.round(m.userData.n * q) }
-    return { setBrush, tick, quality, fire, sky, stars, farM, water }
+    return { apiUlang() { cz = 1e9 }, setBrush, tick, quality, fire, sky, stars, farM, water }
   }
-  return { h, base, cx, rocks, brush, trees, solid, solids, holes, boulders, gap, rise, near, build, merge, M, CAMPS, BRIDGES, END, START, sm }
+  return { timur, TEC, lantaiTec, POM, dek, tepi, fokus, PARKIR: Pel.PARKIR, DARAT, LAUT, LAHAN, h, base, cx, rocks, brush, trees, solid, solids, holes, boulders, gap, rise, near, build, merge, M, CAMPS, BRIDGES, BUKIT, END, START, sm }
 })()
