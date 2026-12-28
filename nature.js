@@ -88,6 +88,16 @@ const Nature = (() => {
     }
     return s.done()
   }
+  // Glodokan tiang: tajuk kerucut ramping, daunnya menjuntai dari pucuk sampai dekat tanah.
+  function glodokan(n, big, sd) {
+    seed = sd; const s = shape(); s.limb('bark', V(0, -.3, 0), V(0, 8.4, 0), .15, .03, 6, grey(.7))
+    const jari = y => .16 + 1.12 * Math.pow(sm(9.4, 1.6, y), .8) * (.62 + .38 * sm(.5, 1.5, y))
+    for (let i = 0; i < n; i++) { const u = (i + rnd()) / n, y = 1.05 + 7.9 * (1 - Math.sqrt(1 - u * .985)), a = i * 2.4 + R(-.4, .4), r = jari(y) * R(.35, 1), w = R(.75, 1.15) * big * (.5 + .5 * sm(9.6, 6, y)), at = V(Math.cos(a) * r, y + .55 * w, Math.sin(a) * r)
+      const m = new THREE.Matrix4().compose(at, E(R(.12, .5), Q0 - a + R(-.5, .5), R(-.25, .25)), V(w * .8, w * 1.45, 1)); m.multiply(new THREE.Matrix4().makeTranslation(0, -1, 0))
+      s.card('leaf', m, p => V(p.x, .35, p.z).normalize(), p => grey(.42 + .62 * sm(.15, 1.15, Math.hypot(p.x, p.z)) * (.75 + .25 * sm(1, 7, p.y))), p => sm(2, 9, p.y) * .7) }
+    return s.done()
+  }
+  const Q0 = Math.PI / 2
   // Kayu putih: beberapa batang pucat dari satu pangkal, tajuk tinggi, ramping, dan renggang.
   function kayuPutih(n, big, sd) {
     seed = sd; const s = shape(), lobes = [], mid = V(0, 6.2, 0)
@@ -231,5 +241,5 @@ void main(){
  float x=abs(u.x-.5+(n-.5)*.7*u.y)*2.,h=1.-u.y,e=h*(1.-x*x*1.6)+(n-.5)*1.5*u.y;e=smoothstep(.12,.62,e)*smoothstep(0.,.08,u.y+.05)*smoothstep(1.,.6,u.y);
  vec3 c=mix(vec3(.9,.16,.02),vec3(1.,.72,.25),smoothstep(.25,.9,e*h*1.3));gl_FragColor=vec4(c*e*.62,e);}` })
 
-  return { flame, flameShape, time, atlas, broad, kayuPutih, grass, bush, leafy, depth, soil, ripple, ground, rock, water, tile, SUN, rnd, set seed(v) { seed = v } }
+  return { flame, flameShape, time, atlas, broad, glodokan, kayuPutih, grass, bush, leafy, depth, soil, ripple, ground, rock, water, tile, SUN, rnd, set seed(v) { seed = v } }
 })()
