@@ -121,7 +121,7 @@ const Cabin = (() => {
   // Letakkan isian di wajan, panci, atau piring.
   function lay(x, y, z, s) { o.fill.position.set(...P(x, y, z)); o.fill.scale.set(s, 1, s); o.bits.position.set(...P(x, y, z + 7)); o.bits.scale.set(s, 1, s) }
   // ---- Letak tangan yang sebenarnya saat memasak, makan, dan minum, dalam koordinat truk.
-  // Kursi: Rimba duduk di (805, 1290) menghadap meja; mulutnya sekitar 48 cm di atas titik duduk.
+  // Kursi: Ray duduk di (805, 1290) menghadap meja; mulutnya sekitar 48 cm di atas titik duduk.
   const MULUT = [.803, 2.386, -1.158], lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), sm = (a, b, v) => World.sm(a, b, v)
   const cangkir = () => { const v = clamp((eat.t - eat.a) / Math.max(.01, eat.b), 0, 1), s = sm(.22, .44, v) * (1 - sm(.74, .93, v)), a = P(...TEMPAT.minum.slice(0, 2), TBL), m = [.793, 2.348, -1.092], p = lerp(a, m, s); p[1] += .03 * Math.sin(Math.PI * s); return { p, r: .7 * sm(.75, 1, s), v, s } }
     function tanganMakan() {
@@ -189,7 +189,7 @@ const Cabin = (() => {
     }
     if (spot == 'meja' && (eat || Object.keys(meja).length)) return eat ? { lock: true, text: !eat.a || eat.t > eat.a ? 'Minum…' : 'Selamat makan…', stok, buttons: [] } : { text: `Di meja: ${daftar()}.`, stok, buttons: [['makan', Object.keys(meja).every(k => k == 'minum') ? 'Minum' : 'Makan sekarang', eatIt, true]] }
     if (spot == 'toilet') {
-      const w = wc || {}; if (w.t > 0) return { lock: true, stok, buttons: [], text: { pakai: 'Rimba di dalam. Tunggu sebentar…', siram: 'Menyiram kloset…', tangan: 'Mencuci tangan…', sikat: 'Menyikat gigi…', wudu: 'Berwudu…' }[w.run] }
+      const w = wc || {}; if (w.t > 0) return { lock: true, stok, buttons: [], text: { pakai: 'Ray di dalam. Tunggu sebentar…', siram: 'Menyiram kloset…', tangan: 'Mencuci tangan…', sikat: 'Menyikat gigi…', wudu: 'Berwudu…' }[w.run] }
       if (!w.tutup) return { text: w.kotor ? 'Jangan lupa siram.' : 'Tutup pintunya dulu.', stok, buttons: [['wc-pintu', 'Tutup pintu', () => bath('pintu'), !w.kotor], ...(w.kotor ? [['wc-siram', 'Siram', () => bath('siram'), true]] : []), ...(w.cuci && !w.kotor ? [['wc-tangan', 'Cuci tangan', () => bath('tangan')]] : [])] }
       return { lock: true, text: w.kotor ? 'Jangan lupa siram.' : w.cuci ? 'Sekarang cuci tangan.' : 'Pintu tertutup.', stok, buttons: [...(w.kotor ? [['wc-siram', 'Siram', () => bath('siram'), true]] : [['wc-pakai', 'Pakai toilet', () => bath('pakai'), !w.cuci]]), ['wc-tangan', 'Cuci tangan', () => bath('tangan'), w.cuci && !w.kotor], ['wc-sikat', 'Sikat gigi', () => bath('sikat')], ['wc-pintu', 'Buka pintu', () => bath('pintu')]] }
     }

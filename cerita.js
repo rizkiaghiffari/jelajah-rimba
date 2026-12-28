@@ -67,7 +67,7 @@ const Cerita = (() => {
   const atur = (j, buka, turun, laju = 0, t = 0) => { d = j; const [x, z] = P(s0 + j), g = Math.min(1, j / 40); F.position.set(x, .1 * g * Math.sin(t * 1.1), z); F.rotation.z = .006 * g * Math.sin(t * .9); rampa.rotation.z = Q * .985 * (1 - turun); buih.material.opacity = Math.min(.55, laju * .06) }
 
   // ---- Adegan pembuka. Waktu dalam detik.
-  const TEKS = [[0, 6, '', 'Pulau Buru, Maluku', 'Pagi di Teluk Kayeli.'], [6, 12, '', 'Kapal ferry dari Ambon hampir tiba di Pelabuhan Ferry Namlea.'], [12, 18.5, '', 'Rimba pulang ke Pulau Buru, tempat tinggal Kakek dan Neneknya.'], [18.5, 25, '', 'Kapal sandar pelan-pelan. Palka depan dibuka.'], [25, 30, 'Rimba', '"Kakek, Nenek, aku pulang!"'], [30, 36, 'Rimba', '"Kita istirahat dulu di Tectona, lalu isi solar, ya."']], LAMA = 36
+  const TEKS = [[0, 6, '', 'Pulau Buru, Maluku', 'Pagi di Teluk Kayeli.'], [6, 12, '', 'Kapal ferry dari Ambon hampir tiba di Pelabuhan Ferry Namlea.'], [12, 18.5, '', 'Ray pulang ke Pulau Buru, tempat tinggal Kakek dan Neneknya.'], [18.5, 25, '', 'Kapal sandar pelan-pelan. Palka depan dibuka.'], [25, 30, 'Ray', '"Kakek, Nenek, aku pulang!"'], [30, 36, 'Ray', '"Kita istirahat dulu di Tectona, lalu isi solar, ya."']], LAMA = 36
   const adegan = t => { const u1 = Math.min(1, t / 17), j = JAUH * (1 - u1) ** 2.2, l = t < 17 ? JAUH * 2.2 / 17 * (1 - u1) ** 1.2 : 0; atur(j, 0, sm(18.8, 24.6, t), l, t); return d }
   // Kamera adegan: tempat dan titik yang dilihat.
   const kamera = (t, truk, tinggi, a, b) => { const V = (v, s, w, y) => { const [x, z] = P(s, w); return v.set(x, y, z) }, k = t => sm(0, 1, t)

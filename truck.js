@@ -3,7 +3,7 @@ const Truck = (() => {
   const V = (x, y, z) => new THREE.Vector3(x, y, z), D = Math.PI / 180
   const mm = (x, y, z) => V(x / 1e3, z / 1e3, -y / 1e3)          // sumbu model ke sumbu dunia
   const un = (s, T) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new T(a.buffer) }
-  const root = new THREE.Group(), node = {}, open = { step: 0, door: 0, awn: 0, legs: 0, ladder: 0, gate: 0, pass: 0, head: 0, cab: 0, win: 0, ban: 0 }, want = { ...open }
+  let tombol, tali; const root = new THREE.Group(), node = {}, open = { step: 0, door: 0, awn: 0, legs: 0, ladder: 0, gate: 0, pass: 0, head: 0, cab: 0, win: 0, ban: 0, jd: 0 }, want = { ...open }
   let ban, rel, kabel, usap = [], ekor, ut = 0, cloth, lamp, lamp2, sorot, mata
 
   // Jendela boks: kacanya diganti daun jendela berengsel di atas, dengan tirai gulung di dalam. [sisi, bawah, atas, z0, z1]
@@ -83,8 +83,15 @@ const Truck = (() => {
     const bingkai = new THREE.MeshLambertMaterial({ color: '#2f3335' }), tirai = new THREE.MeshLambertMaterial({ color: '#d8c8a8', side: THREE.DoubleSide }), B = (x, y, z) => new THREE.BoxGeometry(x, y, z), hitam = '#ffffff', M = World.M
     for (const [s, a, b, z0, z1] of panes) {
       const h = b - a, w = z1 - z0, q = new THREE.Group(), r = new THREE.Mesh(B(.01, h, w), pane), f = new THREE.Mesh(World.merge([[B(.02, .03, w), hitam, M(0, -.015, 0)], [B(.02, .03, w), hitam, M(0, -h + .015, 0)], [B(.02, h, .03), hitam, M(0, -h / 2, w / 2 - .015)], [B(.02, h, .03), hitam, M(0, -h / 2, -w / 2 + .015)]]), bingkai), t = new THREE.Mesh(B(.008, h + .08, w + .08).translate(0, -(h + .08) / 2, 0), tirai)
-      r.position.y = -h / 2; q.add(r, f); q.position.set(s * 1.145, b, (z0 + z1) / 2); t.position.set(s * 1.082, b + .04, (z0 + z1) / 2); t.castShadow = true; node.body.add(q, t); daun.push([q, t, s])
+      r.position.y = -h / 2; q.add(r, f); q.position.set(s * 1.145, b, (z0 + z1) / 2); t.position.set(s * 1.082, b + .04, (z0 + z1) / 2); t.castShadow = true; node.body.add(q, t); daun.push([q, t, s, h])
     }
+    // Pegangan yang dipakai Ray: tali penarik di pintu samping dan pintu sopir, tombol pintu di luar, pegangan dan tali jendela meja.
+    { const mt = new THREE.MeshLambertMaterial({ vertexColors: true }), jg = '#d2622a', gl = '#2b2e31', cy = (r, h, n = 10) => new THREE.CylinderGeometry(r, r, h, n), pas = (l, p) => { const m = new THREE.Mesh(World.merge(l), mt); m.castShadow = true; p.add(m); return m }, Q = Math.PI / 2
+      pas([[new THREE.TorusGeometry(.055, .009, 7, 18, Math.PI).rotateZ(Q).rotateY(0).scale(1, 1.25, 1), jg, M(-.052, -.225, -.3, 1, 1, 1)], [B(.02, .035, .035), gl, M(-.045, -.157, -.3)], [B(.02, .035, .035), gl, M(-.045, -.293, -.3)]], node.door)
+      pas([[B(.012, .42, .036), jg, M(-.045, -.2, -.8)], [new THREE.TorusGeometry(.036, .009, 7, 16).rotateY(Q), jg, M(-.045, -.43, -.8)], [B(.03, .05, .06), gl, M(-.03, .02, -.8)]], node.cab_door); pas([[B(.03, .03, .16), gl, M(.085, .66, -.62)], [B(.05, .02, .02), gl, M(.06, .66, -.55)], [B(.05, .02, .02), gl, M(.06, .66, -.69)]], node.cab_door)
+      pas([[B(.02, .52, .13), '#55595c', M(1.215, 1.17, 1)], [B(.03, .11, .1), gl, M(1.232, .95, 1)]], node.body); pas([[B(.09, .05, .07), gl, M(-1.0, 1.985, 3.95)]], node.body)
+      tombol = [[1.25, .95, 1, Q], [-1.0, 2.014, 3.95, 0]].map(([x, y, z, r]) => { const m = new THREE.Mesh(cy(.021, .014, 16).rotateZ(r), new THREE.MeshLambertMaterial({ color: '#3f9a4c', emissive: '#0b2a10' })); m.position.set(x, y, z); node.body.add(m); return m })
+      const [q, , , h] = daun[0]; pas([[B(.022, .022, .15), jg, M(-.045, -h + .03, -.13)], [B(.04, .016, .016), gl, M(-.025, -h + .03, -.07)], [B(.04, .016, .016), gl, M(-.025, -h + .03, -.19)]], q); tali = new THREE.Mesh(cy(.0045, 1, 6).translate(0, .5, 0), new THREE.MeshLambertMaterial({ color: jg })); node.body.add(tali) }
     sorot = new THREE.SpotLight('#fff0cf', 0, 60, .72, .7, 1); sorot.position.set(0, 1.5, 4.7); sorot.target.position.set(0, -.3, 20); node.body.add(sorot, sorot.target)
     mata = new THREE.MeshBasicMaterial({ color: '#fff4d0', transparent: true, opacity: 0 }); for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.CircleGeometry(.085, 16), mata); m.position.set(s * .9, 1.29, 4.49); node.body.add(m) }
     // Ban serep, lengan derek yang memanjang, dan kabelnya.
@@ -104,6 +111,10 @@ const Truck = (() => {
 
   const spin = (n, ax, a) => node[n].quaternion.setFromAxisAngle(ax, a), X = V(1, 0, 0), Y = V(0, 1, 0), T = V(Math.sin(4.5 * D), Math.cos(4.5 * D), 0)
   const slide = (n, x, y, z) => node[n].position.set(node[n].userData.at.x + x, node[n].userData.at.y + y, node[n].userData.at.z + z)
+  // Letak pegangan dalam koordinat truk. pintu: r dari engsel, y, d ke dalam. cab: pintu sopir. jendela: pegangan daun jendela meja.
+  const pegang = { pintu: (f, r, y, d) => { const a = 100 * D * f; return [1.166 + r * Math.sin(a) - d * Math.cos(a), y, .372 - r * Math.cos(a) - d * Math.sin(a)] }, cab: (f, r, y, d) => { const a = 78 * D * f; return [-1.2 - r * Math.sin(a) - d * Math.cos(a), y, 4.34 - r * Math.cos(a) + d * Math.sin(a)] }, jendela: f => { const a = .6 * f; return [1.145 - .045 * Math.cos(a) + .5 * Math.sin(a), 2.7 - .045 * Math.sin(a) - .5 * Math.cos(a), -1.08] } }
+  // Tali jendela terentang dari pegangan ke titik p; tanpa p tali menjuntai di ambang.
+  const taliKe = p => { if (!tali) return; const a = pegang.jendela(open.jd), b = p || (open.jd > .05 ? [1.12, 2.13, -1.08] : [a[0], a[1] - .12, a[2]]), v = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), l = v.length(); tali.position.set(...a); tali.scale.set(1, Math.max(.001, l), 1); tali.quaternion.setFromUnitVectors(Y, v.divideScalar(l || 1)) }
   function joints() {
     const o = open
     spin('door', Y, -100 * D * o.door); spin('pass_door', Y, -90 * D * o.pass); spin('cab_door', Y, 78 * D * o.cab)
@@ -115,7 +126,7 @@ const Truck = (() => {
     slide('awning_mid_a', 0, 0, -g); slide('awning_foot_a', 0, 0, -g); slide('awning_mid_b', 0, 0, g); slide('awning_foot_b', 0, 0, g)
     { const k = Math.min(1, o.ban / .3), t = Math.max(0, (o.ban - .3) / .7), u = t * t * (3 - 2 * t), z = -.62 * k * k * (3 - 2 * k), y = -(o.turun ?? 1.2) * u; slide('ban', 0, y, z); rel.visible = o.ban > .01; rel.scale.z = Math.max(.01, .24 - z); kabel.visible = o.ban > .02; const p = BAN.y + y + .3; kabel.position.set(0, 2.49, BAN.z + z + .16); kabel.scale.y = Math.max(.02, 2.49 - p) }
     spin('loft_ladder', V(-1, 0, 0), 18 * D * o.ladder); spin('loft_gate', V(0, -1, 0), 95 * D * o.gate)
-    slide('head', 0, -.35 * o.head, 0); for (const [q, t, s] of daun) { q.rotation.z = s * .72 * Math.max(0, o.win); t.scale.y = Math.max(.02, -o.win) }
+    taliKe(); slide('head', 0, -.35 * o.head, 0); for (const [q, t, s] of daun) { q.rotation.z = q == daun[0][0] ? .6 * o.jd : s * .72 * Math.max(0, o.win); t.scale.y = Math.max(.02, -o.win) }
   }
 
   // ---- Fisika: benda tegar, enam roda berpegas pendek seperti di rancangan (sekitar 5 cm).
@@ -179,5 +190,5 @@ const Truck = (() => {
   // Turunnya ban sampai menyentuh tanah di belakang truk.
   const ukurBan = () => { local(0, BAN.y, BAN.z - .62, a); open.turun = Math.max(.3, Math.min(1.75, a.y - World.h(a.x, a.z) - BAN.r - .005)) }
   const wiper = (dt, v) => { if (v) ut += dt * 3.6; else { const e = ut % (2 * Math.PI); if (e > .05) ut += Math.min(dt * 3.6, 2 * Math.PI - e) } const s = (1 - Math.cos(ut)) / 2; usap.forEach(q => q.rotation.z = -.06 - 1.72 * s) }
-  return { ukurBan, wiper, root, node, open, want, S, W, build, joints, step, pose, place, local, fitLegs, lamps: () => [lamp, lamp2], lampuDepan(v) { sorot.intensity = v * 3.4; mata.opacity = Math.min(1, v * 1.2); ekor.opacity = Math.min(1, v * 1.1) }, R }
+  return { pegang, taliKe, tekan(i, v) { const m = tombol[i]; m.scale.set(1, 1, 1); m.material.emissive.set(v ? '#4fd06a' : '#0b2a10') }, ukurBan, wiper, root, node, open, want, S, W, build, joints, step, pose, place, local, fitLegs, lamps: () => [lamp, lamp2], lampuDepan(v) { sorot.intensity = v * 3.4; mata.opacity = Math.min(1, v * 1.2); ekor.opacity = Math.min(1, v * 1.1) }, R }
 })()

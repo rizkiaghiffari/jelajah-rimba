@@ -1,6 +1,6 @@
 # Jelajah Rimba
 
-Game 3D di browser: turun dari kapal ferry di Namlea, Pulau Buru, lalu berkeliling kota dan menjelajah hutan dengan campervan ekspedisi 6x4. Bisa berkemah, memancing, mendayung, berenang, memasak, belanja, makan di luar, dan sholat di masjid.
+Game 3D di browser. Misinya: membantu Ray menjadi anak mandiri di Kota Namlea, Pulau Buru.
 
 Peta kota disederhanakan dan jaraknya dipendekkan. Bagian dalam bangunan adalah perkiraan.
 
@@ -27,11 +27,13 @@ Tombol **Layar penuh** menyembunyikan bilah browser. Di iPhone, pakai **Bagikan 
 | `kota.js`, `aspal.js`, `namlea.js` | Jaringan jalan, aspal, dan bangunan kota |
 | `pelabuhan.js`, `cerita.js` | Kedua pelabuhan, kapal ferry, dan cerita pembuka |
 | `penginapan.js`, `tempat.js` | Penginapan, swalayan, tempat makan, masjid, dan bundaran |
-| `mobil.js`, `warga.js` | Mobil parkir dan warga |
+| `ruang.js` | Dinding dan perabot ruang dalam |
+| `mobil.js` | Mobil parkir |
+| `warga.js`, `orang.js` | Warga dan bentuk orang dewasa |
 | `peta.js` | Peta kecil, peta penuh, dan rute |
 | `truck.js`, `truck.json` | Campervan |
 | `cabin.js` | Isi campervan |
-| `hero.js` | Tokoh dan gerakannya |
+| `hero.js`, `tubuh.js` | Ray, gerakannya, serta pembentuk kulit dan kain |
 | `kebun.js` | Panen, ikan, dan masakan |
 | `danau.js` | Perahu dan dunia bawah air |
 | `layar.js` | Tombol layar penuh |
