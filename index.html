@@ -189,6 +189,12 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
 #cerita #kata{margin:0;font-size:21px;line-height:1.4;max-width:34ch;min-height:4.2em;text-wrap:pretty}
 #cerita #siapa+#kata{margin-top:-8px}
 #cerita[hidden]{display:none}
+#proyek{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:rgba(10,20,14,.72);overflow:auto}#proyek[hidden]{display:none}
+#proyek>div{display:grid;gap:12px;width:min(420px,100%);padding:0 20px 20px;background:#16261c;border:1.5px solid rgba(246,239,223,.28);border-radius:18px;overflow:hidden}
+#proyek h2{margin:0;font-size:28px;line-height:1.1;text-wrap:balance}#proyek p{margin:0;font-size:17px;line-height:1.45}
+#proyek .pita{height:16px;margin:0 -20px 4px;background:repeating-linear-gradient(-45deg,#e8681c 0 18px,#f4f2ea 18px 36px)}
+#proyek .rek{padding:12px 14px;border-radius:12px;background:rgba(246,239,223,.1)}#proyek .rek b{display:block;font-size:24px;letter-spacing:.02em;user-select:text;-webkit-user-select:text}
+#proyek button{min-height:48px;touch-action:manipulation}
 #lewati{justify-self:end}
 body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibility:hidden}
 #cover{position:fixed;inset:0;display:grid;align-content:end;gap:12px;padding:24px max(20px,5vw) calc(28px + env(safe-area-inset-bottom,0px)*.6);background:linear-gradient(180deg,rgba(20,37,28,.05) 20%,rgba(14,28,20,.9) 72%);overflow:auto}
@@ -207,6 +213,7 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 #load{height:6px;border-radius:3px;background:rgba(246,239,223,.2);max-width:420px;overflow:hidden}
 #load u{display:block;height:100%;width:0;background:var(--hot)}
 </style>
+<div id="proyek" role="dialog" aria-modal="true" aria-labelledby="proyekjudul" hidden><div><p class="pita" aria-hidden="true"></p><h2 id="proyekjudul">Jalan ditutup</h2><p>Bagian ini masih dalam pengerjaan tim developer.</p><p>Untuk membuat game ini tetap gratis, silakan berkontribusi ke rekening:</p><p class="rek"><b>BNI <span id="rek">0699910821</span></b>a/n Rizki Adriadi Ghiffari</p><button id="proyeks">Salin nomor rekening</button><button id="proyekx" class="go">Kembali ke jalan</button></div></div>
 <div id="cerita" aria-live="polite" hidden><p id="siapa" hidden></p><p id="kata"></p><button id="lewati">Lewati cerita</button></div>
 <div id="cover">
   <h1 id="ctitle">Jelajah Rimba</h1>
@@ -241,12 +248,15 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 <script src="nature.js"></script>
 <script src="tubuh.js"></script>
 <script src="peta.js"></script>
+<script src="jiplak.js"></script>
 <script src="kota.js"></script>
 <script src="pelabuhan.js"></script>
 <script src="dermaga.js"></script>
 <script src="timur.js"></script>
 <script src="taman.js"></script>
 <script src="selatan.js"></script>
+<script src="pasar.js"></script>
+<script src="utara.js"></script>
 <script src="orang.js"></script>
 <script src="tempat.js"></script>
 <script src="world.js"></script>

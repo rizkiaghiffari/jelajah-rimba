@@ -29,6 +29,8 @@ Tombol **Layar penuh** menyembunyikan bilah browser. Di iPhone, pakai **Bagikan 
 | `penginapan.js`, `tempat.js` | Penginapan, swalayan, tempat makan, masjid, dan bundaran |
 | `timur.js`, `taman.js` | Namlea timur sampai Kantor Bupati, dan Taman Al Buruuj |
 | `selatan.js` | Namlea selatan sampai Simpang Lima Park |
+| `pasar.js` | Kota lama dan Pasar Inpres Namlea |
+| `utara.js`, `jiplak.js` | Lala, Jikubesar, Laraba, dan Batuboy, dengan data jiplakan citra satelit |
 | `ruang.js` | Dinding dan perabot ruang dalam |
 | `mobil.js` | Mobil parkir |
 | `warga.js`, `orang.js` | Warga dan bentuk orang dewasa |
