@@ -38,6 +38,7 @@ Tombol **Layar penuh** menyembunyikan bilah browser. Di iPhone, pakai **Bagikan 
 | `jami.js` | Masjid Jami Namlea: serambi, kubah emas, dua menara, dan ruang sholat |
 | `landmark.js` | Daftar landmark di peta: ulasan singkat dan titik teleportasi |
 | `mobil.js` | Mobil parkir |
+| `sewa.js` | Motor dan mobil sewaan Tectona: bentuk, cara berkendara, dan helm |
 | `warga.js`, `orang.js` | Warga dan bentuk orang dewasa |
 | `peta.js` | Peta kecil, peta penuh, dan rute |
 | `truck.js`, `truck.json` | Campervan |

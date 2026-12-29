@@ -136,12 +136,20 @@ const Truck = (() => {
   const HARD = [['pemotong', -1.2, .4, 5.6], ['pemotong', 0, .4, 5.6], ['pemotong', 1.2, .4, 5.6], ['gardan depan', 0, .65, 3.05], ['gardan belakang', 0, .56, -1.095], ['gardan belakang', 0, .56, -2.595], ['pelindung samping', 1.1, .54, .9], ['pelat tangki', -1.0, .72, .5], ['palang belakang', 1.1, .46, -3.95], ['palang belakang', -1.1, .46, -3.95], ['bodi', 1.2, 2.9, 3.4], ['bodi', -1.2, 2.9, 3.4], ['bodi', 1.15, 4.05, -2.6], ['bodi', -1.15, 4.05, -2.6]].map(([n, x, y, z]) => ({ n, l: V(x, y, z).sub(COM), on: false }))
   const S = { p: V(0, 0, 0), q: new THREE.Quaternion(), v: V(0, 0, 0), w: V(0, 0, 0), steer: 0, speed: 0, roll: 0, pitch: 0, hits: {}, air: 0, spin: 0, slip: 0 }
   const a = V(), b = V(), r = V(), n = V(), f = V(), s = V(), up = V(), F = V(), To = V(), tmp = V(), qi = new THREE.Quaternion()
+  // Kendaraan yang sedang dipakai: truk (lain = null) atau satu kendaraan sewaan. S selalu berisi keadaan yang dipakai; yang satunya diam di tempatnya.
+  let lain = null, simpanT = null, sekitar = []
+  const lingkarT = () => { const q = root.position, a = Math.atan2(f.set(0, 0, 1).applyQuaternion(root.quaternion).x, f.z); return [4.6, 2.6, .6, -1.4, -3.2].map(d => ({ x: q.x + d * Math.sin(a), z: q.z + d * Math.cos(a), r: 1.3, s: 2 })) }
+  const pakai = v => { v = v || null; if (v == lain) return; if (lain) { lain.aktif = 0; lain.jalan = 0; lain.lampu(0) } else { simpanT = { p: S.p.clone(), q: S.q.clone(), spin: S.spin }; nyala(0) } lain = v; S.v.set(0, 0, 0); S.w.set(0, 0, 0); S.steer = S.speed = 0; S.bump = 0; if (v) { v.aktif = 1; v.dx = v.dz = 0; Sewa.salinS(v); v.dx = v.root.position.x - S.p.x; v.dz = v.root.position.z - S.p.z } else { S.p.copy(simpanT.p); S.q.copy(simpanT.q); S.spin = simpanT.spin; pose(1) } }
+  const nyala = v => { sorot.intensity = lain ? 0 : v * 3.4; mata.opacity = Math.min(1, v * 1.2); ekor.opacity = Math.min(1, v * 1.1) }
+  const lampuKe = (v) => { if (lain) { nyala(0); lain.lampu(v); if (sorot.parent != lain.badan) { lain.badan.add(sorot, sorot.target); sorot.position.set(0, lain.motor ? .75 : .85, lain.motor ? .7 : lain.pj + .1); sorot.target.position.set(0, -.2, 16) } sorot.intensity = v * 2.6 } else { if (sorot.parent != node.body) { node.body.add(sorot, sorot.target); sorot.position.set(0, 1.5, 4.7); sorot.target.position.set(0, -.3, 20) } nyala(v) } }
   function place(x, z, yaw) {
+    if (lain) { lain.taruh(x, z, yaw); lain.dx = lain.dz = 0; S.v.set(0, 0, 0); S.steer = S.speed = 0; Sewa.salinS(lain); lain.dx = lain.root.position.x - S.p.x; lain.dz = lain.root.position.z - S.p.z; return }
     S.q.setFromAxisAngle(Y, yaw); S.v.set(0, 0, 0); S.w.set(0, 0, 0); S.steer = 0
     let y = 0; for (const w of W) { a.copy(w.l).applyQuaternion(S.q); y += World.h(x + a.x, z + a.z) / 6 }
     S.p.set(x, y + COM.y + .03, z); for (let i = 0; i < 400; i++) step(1 / 240, { gas: 0, steer: 0, brake: 1 }); pose(1)
   }
   function step(dt, u) {
+    if (lain) return Sewa.step(lain, dt, u)
     F.set(0, -MASS * 9.81, 0); To.set(0, 0, 0)
     f.set(0, 0, 1).applyQuaternion(S.q); up.set(0, 1, 0).applyQuaternion(S.q); S.speed = S.v.dot(f)
     const lim = 32 * Math.PI / 180 * (1 - .45 * Math.min(1, Math.abs(S.speed) / 8)); S.steer += Math.max(-1.1 * dt, Math.min(1.1 * dt, u.steer * lim - S.steer))
@@ -170,7 +178,7 @@ const Truck = (() => {
       if (pen > 0) { tmp.copy(S.w).cross(r).add(S.v); const N = Math.max(0, Math.min(260000, 9e5 * pen - tmp.y * 5e4)); b.set(-tmp.x * 9e3, N, -tmp.z * 9e3); const k = Math.hypot(b.x, b.z), m = .45 * N; if (k > m) { b.x *= m / k; b.z *= m / k } F.add(b); To.add(tmp.copy(r).cross(b)); if (!c.on && pen > .01) { S.hits[c.n] = (S.hits[c.n] || 0) + 1; c.on = true } } else if (pen < -.08) c.on = false
     }
     // Pohon: tiga lingkaran di sepanjang truk.
-    for (const d of [4.2, .4, -3]) { a.copy(f).multiplyScalar(d); const x = S.p.x + a.x, z = S.p.z + a.z; for (const t of World.solid(S.p.z)) { const dx = x - t.x, dz = z - t.z, q = dx * dx + dz * dz, m = 1.25 + t.r; if (q < m * m) { const l = Math.sqrt(q) || 1, pw = (m - l) * 6e5; r.copy(a); tmp.copy(S.w).cross(r).add(S.v); const vn = (tmp.x * dx + tmp.z * dz) / l; b.set(dx / l * (pw - vn * 6e4), 0, dz / l * (pw - vn * 6e4)); F.add(b); To.add(tmp.copy(r).cross(b)); S.bump = t.s == 2 ? 'gedung' : t.s ? 'pohon' : 'batu' } } }
+    for (const d of [4.2, .4, -3]) { a.copy(f).multiplyScalar(d); const x = S.p.x + a.x, z = S.p.z + a.z; for (const l0 of [World.solid(S.p.z), sekitar]) for (const t of l0) { const dx = x - t.x, dz = z - t.z, q = dx * dx + dz * dz, m = 1.25 + t.r; if (q < m * m) { const l = Math.sqrt(q) || 1, pw = (m - l) * 6e5; r.copy(a); tmp.copy(S.w).cross(r).add(S.v); const vn = (tmp.x * dx + tmp.z * dz) / l; b.set(dx / l * (pw - vn * 6e4), 0, dz / l * (pw - vn * 6e4)); F.add(b); To.add(tmp.copy(r).cross(b)); S.bump = t.s == 2 ? 'gedung' : t.s ? 'pohon' : 'batu' } } }
     if (u.drag) F.addScaledVector(S.v, -u.drag * MASS)
     S.v.addScaledVector(F, dt / MASS); S.p.addScaledVector(S.v, dt)
     qi.copy(S.q).conjugate(); To.applyQuaternion(qi); a.copy(S.w).applyQuaternion(qi); a.set(a.x + To.x / IN.x * dt, a.y + To.y / IN.y * dt, a.z + To.z / IN.z * dt).multiplyScalar(1 - .35 * dt); S.w.copy(a).applyQuaternion(S.q)
@@ -178,17 +186,18 @@ const Truck = (() => {
     S.spin += S.speed / R * dt
   }
   function pose(k) {
+    if (lain) return
     root.quaternion.copy(S.q); root.position.copy(COM).applyQuaternion(S.q).negate().add(S.p)
     a.set(1, 0, 0).applyQuaternion(S.q); S.roll = Math.asin(Math.max(-1, Math.min(1, a.y))) / D; b.set(0, 1, 0).applyQuaternion(S.q); if (b.y < 0) S.roll = 90 * Math.sign(S.roll || 1); f.set(0, 0, 1).applyQuaternion(S.q); S.pitch = Math.asin(f.y) / D; S.yaw = Math.atan2(f.x, f.z)
     for (const w of W) w.vis += (Math.max(-REST, Math.min(.05, w.c)) - w.vis) * k
     for (const [n, l, r2, g] of [['axF', 0, 1, 2.06], ['axR', 2, 3, 1.86], ['axB', 4, 5, 1.86]]) { const L = W[l].vis, Q = W[r2].vis; slide(n, 0, (L + Q) / 2, 0); node[n].rotation.z = (L - Q) / g }
     node.steerL.rotation.y = node.steerR.rotation.y = S.steer; for (const w of W) node[w.n].rotation.x = S.spin
   }
-  const local = (x, y, z, out = V()) => out.set(x, y, z).applyQuaternion(root.quaternion).add(root.position)
+  const local = (x, y, z, out = V()) => { const r0 = lain ? lain.root : root; return out.set(x, y, z).applyQuaternion(r0.quaternion).add(r0.position) }
   // Panjang kaki awning mengikuti tanah di bawahnya.
   const fitLegs = () => { local(3.444, 2.967, -1.07, a); open.reach = Math.max(.6, Math.min(.91, (a.y - World.h(a.x, a.z) - 1.164) / 2)) }
   // Turunnya ban sampai menyentuh tanah di belakang truk.
   const ukurBan = () => { local(0, BAN.y, BAN.z - .62, a); open.turun = Math.max(.3, Math.min(1.75, a.y - World.h(a.x, a.z) - BAN.r - .005)) }
   const wiper = (dt, v) => { if (v) ut += dt * 3.6; else { const e = ut % (2 * Math.PI); if (e > .05) ut += Math.min(dt * 3.6, 2 * Math.PI - e) } const s = (1 - Math.cos(ut)) / 2; usap.forEach(q => q.rotation.z = -.06 - 1.72 * s) }
-  return { pegang, taliKe, tekan(i, v) { const m = tombol[i]; m.scale.set(1, 1, 1); m.material.emissive.set(v ? '#4fd06a' : '#0b2a10') }, ukurBan, wiper, root, node, open, want, S, W, build, joints, step, pose, place, local, fitLegs, lamps: () => [lamp, lamp2], lampuDepan(v) { sorot.intensity = v * 3.4; mata.opacity = Math.min(1, v * 1.2); ekor.opacity = Math.min(1, v * 1.1) }, R }
+  return { pegang, taliKe, tekan(i, v) { const m = tombol[i]; m.scale.set(1, 1, 1); m.material.emissive.set(v ? '#4fd06a' : '#0b2a10') }, ukurBan, wiper, get root() { return lain ? lain.root : root }, truk: root, get lain() { return lain }, pakai, lingkarT, get sekitar() { return sekitar }, set sekitar(v) { sekitar = v }, get simpanT() { return simpanT }, node, open, want, S, W, build, joints, step, pose, place, local, fitLegs, lamps: () => [lamp, lamp2], lampuDepan: lampuKe, R }
 })()
