@@ -11,7 +11,11 @@ const World = (() => {
   // Jembatan kayu: pusat, setengah panjang jurang, dan setengah lebar lantai.
   const BRIDGES = [{ z: 384, H: 9, w: 2.25 }, { z: 602, H: 13, w: 2.1 }], LOGS = [[546, .15, .1], [553, .19, -.12], [561, .16, .06]]
   let fx = 0; const near0 = z => CAMPS.reduce((a, b) => Math.abs(b.z - z) < Math.abs(a.z - z) ? b : a)
-  const posX = () => fx, fokus = x => { fx = x }, diUtara = (x, z) => x < (z < 800 ? -240 : -80), near = z => z > -8 && !diUtara(fx, z) ? near0(z) : Pel.PARKIR.reduce((a, b) => Math.hypot(b.x - fx, b.z - z) < Math.hypot(a.x - fx, a.z - z) ? b : a)
+  const posX = () => fx, fokus = x => { fx = x }, diUtara = (x, z) => x < (z < 800 ? -240 : -80), near = (z, x = fx) => z > -8 && !diUtara(x, z) ? near0(z) : Pel.PARKIR.reduce((a, b) => Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a)
+  // Tanah yang digambar rapat, jadi bisa diinjak Ray. Jauh dari jalan hanya ada lembar renggang.
+  let petakAda = null; const tapak = (x, z) => z > -22 && !diUtara(x, z) ? Math.abs(x) < 120 && z < 712 : z < -1400 && z > -1968 && x > -782 && x < -124 || !petakAda || petakAda(x, z)
+  // Permukaan air di titik ini: laut, danau, sungai, atau air di bawah jembatan. null kalau daratan.
+  const airDi = (x, z) => { let y = LAUT; if (z > -8 && !diUtara(x, z)) { const b = BRIDGES.find(b => Math.abs(b.z - z) < b.H); if (b) y = rise(b.z) - 2.95; else if (z > 164 && z < 180) y = base(cx(172), 172) + .34; else if (z > 226 && z < 278 && x > -73 && x < -11) y = .12; else return null } else if (dek(x, z) !== null) return null; return base(x, z) < y - .12 ? y : null }
   const win = (a, b, z, e) => sm(a - e, a, z) * (1 - sm(b, b + e, z))
   const level = z => Math.max(win(238, 262, z, 16), win(362, 454, z, 16), win(582, 624, z, 16), win(672, 800, z, 16))
   const rise = z => .5 * sm(222, 238, z) + 1.6 * sm(266, 298, z) + 3.4 * sm(562, 590, z) + 1.6 * sm(626, 668, z)
@@ -222,7 +226,7 @@ const World = (() => {
     // Petak tanah kota: yang dekat jalan, halaman, atau bukit digambar rapat; sisanya lembar renggang.
     { const rapat = new Set(), rapatB = new Set(), tandai = (x, z, m, baru) => { for (let i = Math.floor((x - m) / PL); i <= Math.floor((x + m) / PL); i++) for (let j = Math.floor((z - m) / PL); j <= Math.floor((z + m) / PL); j++) { const k = i + ',' + j; if (baru ? (j < 0 || i < (j < 10 ? -3 : -1)) && !(j < -18 && i > -10) && !rapat.has(k) && (Kota.pantai((i + .5) * PL, (j + .5) * PL) > -58 || baru == 2) : j < 0 && j >= (i < -9 ? -35 : -19) && (j > -24 || Kota.pantai((i + .5) * PL, (j + .5) * PL) > -58)) (baru ? rapatB : rapat).add(k) } }
       for (const j of Kota.JALAN) j.t.forEach((q, i) => i % 5 == 0 && tandai(q[0], q[1], j.timur || j.selatan ? 58 : j.polos ? 26 : 34)); for (const l of Kota.RATA) tandai(l.x, l.z, 50); for (let x = -460; x < -290; x += 40) for (let z = -610; z < -370; z += 40) if (kaki(x, z) > 0) tandai(x, z, 1); for (let x = -130; x < 140; x += 40) tandai(x, -40, 1)
-      for (const j of Kota.JALANB) j.t.forEach((q, i) => i % 6 == 0 && tandai(q[0], q[1], 44, 1)); for (const [u, v] of [[-30, 30], [-12, 30], [8, 30], [-34, 62], [-12, 62], [8, 58]]) tandai(...Kota.LOT.pal5.t(u, v), 26, 2); const ada = k => rapat.has(k) || rapatB.has(k)
+      for (const j of Kota.JALANB) j.t.forEach((q, i) => i % 6 == 0 && tandai(q[0], q[1], 44, 1)); for (const [u, v] of [[-30, 30], [-12, 30], [8, 30], [-34, 62], [-12, 62], [8, 58]]) tandai(...Kota.LOT.pal5.t(u, v), 26, 2); const ada = k => rapat.has(k) || rapatB.has(k); petakAda = (x, z) => ada(Math.floor(x / PL) + ',' + Math.floor(z / PL))
       const W0 = PS + 1, tanahWarna = (x, z) => { const n = Math.sin(x * .9) * Math.sin(z * .7) + Math.sin(x * .23 + z * .31), [e] = Kota.jalan(x, z), pk = Kota.warna(c, t, x, z, n), bahu = 1 - sm(.4, 3.4 + n * .5, e), lh = lahan(x, z); let d = Math.max(bahu, lh * .95, pk)
         const b = bukit(x, z); if (b > .3) { const dx = x - BUKIT.x, dz = z - BUKIT.z, r = Math.hypot(dx * .9, dz * 1.05), lk = Math.exp(-(((r - 25) / 1.7) ** 2)) * (dx < 24 ? 1 : 0), gr = sm(.15, .8, Math.sin(Math.atan2(dz, dx) * 9 + 1.3 * Math.sin(r * .09)) * sm(14, 34, r)) * (dz < -12 ? 1 - sm(60, 78, r) : 0) * .75; c.lerp(t.set(n > 0 ? '#9aa055' : '#84924a'), .55 * sm(.3, 4, b)); c.lerp(t.set('#a7855c'), Math.max(lk * .85, gr)); d = Math.max(d * .7, lk, gr) } if (x < -1660 || z > 900) { const p = Kota.pantai(x, z); if (p < 16) { const k = (1 - sm(4 + n * 1.5, 14, p)) * (e < 1 ? 0 : 1); c.lerp(t.set(p < -6 ? '#c9d2b8' : n > 0 ? '#eee3c6' : '#e4d6b4'), k * .95); d = Math.max(d, k * .8) } }
         c.lerp(t.set(n > .4 ? '#a08560' : '#8d7350'), bahu); if (lh) c.lerp(t.set(n > .3 ? '#b99a68' : '#a98a5c'), lh * .92); { const q = 1 - sm(1.4, 3.6, Kota.lotDi(x, z)[0]); if (q) c.lerp(t.set(n > 0 ? '#a8977d' : '#9c8b72'), q * .9) } return d }
@@ -386,5 +390,5 @@ const f = new THREE.Mesh(Nature.flameShape(), blaze); f.position.set(fx, fy + .1
     const quality = q => { for (const m of thin) m.count = Math.round(m.userData.n * q) }
     return { garap, tampil() { return antre.length }, apiUlang() { cz = 1e9 }, setBrush, tick, quality, fire, sky, stars, farM, water }
   }
-  return { diUtara, bukit, kaki, TEC, lantaiTec, POM, dek, tepi, fokus, PARKIR: Pel.PARKIR, DARAT, LAUT, LAHAN, h, base, cx, rocks, brush, trees, solid, solids, holes, boulders, gap, rise, near, build, merge, M, CAMPS, BRIDGES, BUKIT, END, START, sm }
+  return { tapak, airDi, deck, diUtara, bukit, kaki, TEC, lantaiTec, POM, dek, tepi, fokus, PARKIR: Pel.PARKIR, DARAT, LAUT, LAHAN, h, base, cx, rocks, brush, trees, solid, solids, holes, boulders, gap, rise, near, build, merge, M, CAMPS, BRIDGES, BUKIT, END, START, sm }
 })()

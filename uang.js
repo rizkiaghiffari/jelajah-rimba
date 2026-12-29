@@ -14,9 +14,11 @@ const Uang = (() => {
     pentol: { kuah: 10, goreng: 10, pedas: 10 }, camilan: { pisang: 5, kacang: 5, keripik: 10, roti: 8, telur: 4 }, minuman: { air: 5, teh: 6, sirup: 5, jeruk: 7, melon: 7 } }
   const SEWA = { mio: 100000, vario: 120000, innova: 600000, rush: 450000 }
   const barang = (k, pasar) => (pasar ? PASAR : ION)[k] * 1e3, menu = (t, k) => k ? MENU[t][k] * 1e3 : 0
-  // Harga jual ikan per sentimeter, urut seperti Kebun.IKAN. Jenis ke-4 sampai 8, 12, dan 13 ikan besar.
-  const PERCM = [500, 600, 800, 400, 1100, 1400, 1100, 1300, 1500, 500, 1000, 1500, 1300, 2400], besar = i => (i > 3 && i < 9) || i > 11
+  // Harga jual ikan. Air tawar: per sentimeter. Laut: per ekor untuk ukuran sedang, mengikuti kisaran harga di pasar Ambon yang dilaporkan berita.
+  // Ikan yang lebih panjang naik lebih cepat dari panjangnya karena beratnya jauh bertambah.
+  const PERCM = [500, 600, 800, 400, 1100, 1400, 1100, 1300, 1500], EKOR = { 9: 4000, 10: 35000, 11: 60000, 12: 35000, 13: 60000, 14: 7000, 15: 4000, 16: 55000, 17: 7000, 18: 80000, 19: 110000 }
+  const besar = q => q.cm >= 38, sedang = i => (Kebun.IKAN[i][1] + Kebun.IKAN[i][2]) / 2, dasarIkan = i => EKOR[i] || PERCM[i] * sedang(i)
   // Pedagang pasar membeli semua ikan dengan harga biasa. Bos Ion Market lebih suka yang besar.
-  const ikan = (q, bos) => Math.round(PERCM[q.i] * q.cm * (bos ? besar(q.i) ? 1.15 : .9 : 1) / 1000) * 1000
-  return { rp, rb, KAMAR, SOLAR, TANGKI, KIRIMAN, SEWA, barang, menu, ikan, besar }
+  const ikan = (q, bos) => Math.max(1000, Math.round(dasarIkan(q.i) * (q.cm / sedang(q.i)) ** 2.2 * (bos ? besar(q) ? 1.15 : .9 : 1) / 500) * 500)
+  return { rp, rb, KAMAR, SOLAR, TANGKI, KIRIMAN, SEWA, barang, menu, ikan, besar, dasarIkan }
 })()

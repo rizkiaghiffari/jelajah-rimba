@@ -5,7 +5,7 @@ const MerahPutih = (() => {
   const rangka = (u0, v0, r) => { const a = L.a + r, [x, z] = T(u0, v0), c = Math.cos(a), s = Math.sin(a); return { x, z, a, y: Y, u0, v0, r, t: (u, v) => [x + u * c + v * s, z - u * s + v * c] } }
   const [PX, PZ] = T(-13.2, 2.4), PARKIR = [{ x: PX, z: PZ, id: 'merah', n: 'Pelabuhan Merah Putih', d: 'halaman di depan terminal', keran: T(-7.4, -1.6), jauh: 52, darat: 1 }], TITIK = { '-727': [...T(-13.4, -3.4), L.a] }
   const POHON = [[14.6, -9.5, 1.55, 1], [-24.6, -7.6, .72, 1]].map(([u, v, s, k]) => ({ x: T(u, v)[0], z: T(u, v)[1], s, a: rnd() * 6, k, r: .4 }))
-  // Bangku mancing di tepi dermaga: [u, v, arah hadap].
+  // Titik memancing di tepi dermaga: [u, v, arah hadap].
   const PANCING = [[-15.05, 18.4, -Q], [12.55, 17.3, Q], [12.55, 20.2, Q]].map(([u, v, r]) => { const [x, z] = T(u, v); return { x, z, a: L.a + r, u, v, r } })
   // Penjual: gerobak pentol di samping gerbang, dan dua tikar di sisi dalam dermaga.
   const JUAL = { pentol: rangka(-8.9, -5.9, -Q), camilan: rangka(-1.9, 15.95, 0), minuman: rangka(1.9, 15.95, 0) }, BARANG = {}, kapal = []
@@ -24,7 +24,6 @@ const MerahPutih = (() => {
     for (const e of tepi) { const p = [e.a[0] + e.du * e.n / 2 + e.nu * .2, e.a[1] + e.dv * e.n / 2 + e.nv * .2]; if (Kota.mpDalam(...p)) { e.nu *= -1; e.nv *= -1 } deret(e.a[0] - e.nu * .2, e.a[1] - e.nv * .2, e.a[0] + e.du * e.n - e.nu * .2, e.a[1] + e.dv * e.n - e.nv * .2, .34) }
     const LAMPU = [[-15.4, 21.4, 1], [-6, 21.4, 1], [3.5, 21.4, 0], [12.9, 21.4, 1], [3.4, 14.7, 0], [12.9, 16, 0], [-19.5, 4.4, 1], [-3.6, 13.3, 1], [2.2, 4.4, 0], [16.4, 1.9, 1], [-8.4, -8.4, 1], [28.4, -4.4, 1]]
     for (const [u, v] of LAMPU) padat(u, v, .22)
-    for (const p of PANCING) { const c = Math.cos(p.r), s = Math.sin(p.r); for (const e of [-.6, .6]) padat(p.u + e * c, p.v - e * s, .1) }
     deret(-4.9, -6.7, -1.1, -6.7); deret(-4.9, -2.9, -1.1, -2.9); deret(-4.9, -6.7, -4.9, -2.9); deret(-1.1, -6.7, -1.1, -2.9); padat(-3, -4.8, 1.4); for (const u of [-7.9, -6.4, .4, 1.9]) for (const v of [-6.6, -2.9]) padat(u, v, .2); deret(-7.9, -6.7, -5, -6.7, .22); deret(-1, -6.7, 1.9, -6.7, .22); for (const u of [-6.5, .5]) deret(u - .8, -5.9, u + .8, -5.9, .25)
     for (let i = 0; i < 9; i++) for (const v of [-2.2, .35]) padat(4.9 + i * 2.9, v, .24); padat(4.8, -5.8, 1); padat(6.2, -5.8, 1)
     deret(18.8, -8.1, 25.2, -8.1); deret(18.8, -4.5, 25.2, -4.5); deret(18.8, -8.1, 18.8, -4.5); deret(25.2, -8.1, 25.2, -4.5); for (const u of [20.5, 22, 23.5]) padat(u, -6.3, 1.4); padat(27.4, -6.4, .9); padat(28.1, -6.4, .9); padat(-19.2, -3.3, .7); padat(-19.2, -2.4, .7)
@@ -91,7 +90,6 @@ const MerahPutih = (() => {
       { const C = [[-1137, -2246], [-1143, -2256.5], [-1155, -2259], [-1168, -2262], [-1174.5, -2266.6]]; for (const [ke, h0] of [[1.5, .1], [3.5, .25]]) { let s = .8; for (let i = 0; i < C.length - 1; i++) { const [x0, z0] = C[i], [x1, z1] = C[i + 1], n = Math.hypot(x1 - x0, z1 - z0), dx = (x1 - x0) / n, dz = (z1 - z0) / n; for (; s < n; s += 1.86) { const x = x0 + dx * s + dz * -ke * (dx < 0 ? -1 : 1), z = z0 + dz * s + Math.abs(dx) * ke, y = Math.max(base(x, z), 1.2); if (Kota.jalan(x, z)[0] < 1 || Kota.pantai(x, z) < .4 || rnd() < .05) continue; l.push([cyl(.84, .95, 20), pilih(['#a9a69c', '#b3b0a6', '#9c988d']), M(x, y + .36 + rnd() * h0, z)], [new THREE.TorusGeometry(.2, .03, 6, 14), '#6b3f2a', M(x, y + .92 + h0 / 2, z, 1, 1, 1, rnd() * 3, .5)]); solids.push({ x, z, r: .88, s: 2 }) } s -= n } } }
       // ---- Dermaga papan kecil di selatan dengan perahu-perahu panjang.
       { const q = []; for (let i = 0; i < 34; i++) q.push([box(1.7, .06, .36), pilih(['#8a6f52', '#9b7f60', '#7a6248']), M(0, 0, i * .39)]); for (let i = 0; i < 6; i++) for (const s of [-.8, .8]) q.push([cyl(.09, 3.4, 7), '#6d5742', M(s, -1.3, .3 + i * 2.4)]); taruh(l, 31.4, 2.6, 1.72, 0, q) }
-      for (const p of PANCING) taruh(l, p.u, p.v, Y, p.r, [[box(1.5, .07, .42), '#a07a4e', M(0, .43, -.08)], ...[-.6, .6].map(s => [box(.1, .42, .36), '#6d4f30', M(s, .21, -.08)]), [cyl(.16, .3, 12, .13), '#2f7f9c', M(1.05, .15, -.1)]])
       jualan(ls); pasang(lt, 260, false); pasang(l, 280); pasang(ls, 120)
       // Motor di bawah kanopi dan di dermaga, mobil di halaman.
       for (const [u, v, r, k] of [[6.4, -.2, .1], [7.3, -.3, -.1], [8.6, -.2, .15], [12.4, -.3, 0], [13.3, -.2, .1], [18.2, -.3, -.1], [24.2, -.2, .1], [-.6, -1.2, .5], [.7, -1.2, .3]]) { const [x, z] = T(u, v); Mobil.motor(x, Y + .06, z, L.a + r); padat(u, v, .42) } { const [x, z] = T(9.6, 17.2); Mobil.motor(x, Y + .03, z, L.a + 1.1, '', '#6a4fc0'); padat(9.6, 17.2, .45); const [a, b] = T(-10.9, 19.9); Mobil.motor(a, Y + .03, b, L.a - .7); padat(-10.9, 19.9, .45); const [p, q] = T(13.6, -5.4); Mobil.taruh(p, Y + .03, q, L.a + Q, 'mpvKecil', '#c9402c'); for (const e of [-1.1, 1.1]) padat(13.6 + e, -5.4, .9) }

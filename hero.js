@@ -328,7 +328,7 @@ const Hero = (() => {
   const POSE = {
     skrip: () => Hero.frame, sikap: () => sikapF,
     juntai: () => ({ ...JUNTAI(), aLx: -.5, aRx: -.5, fL: .5, fR: .5, hy: .28 * Math.sin(T * .5) }),
-    mancing: () => { const g = Hero.genggam, d = [0, g[2] - g[0], g[3] - g[1]]; Hero.telapak.L = { d }; Hero.telapak.R = { d }; return { ...JUNTAI(), gL: .92, gR: .92, oL: 1, oR: 1, ...raih2([-.118, g[2], g[3]], [-.078, g[0], g[1]], -.4), hx: .06 } },
+    mancing: () => { const g = Hero.genggam, d = [0, g[2] - g[0], g[3] - g[1]]; Hero.telapak.L = { d }; Hero.telapak.R = { d }; return { ...(Hero.berdiri ? REST : JUNTAI()), gL: .92, gR: .92, oL: 1, oR: 1, ...raih2([-.118, g[2], g[3]], [-.078, g[0], g[1]], Hero.berdiri ? 0 : -.4), hx: .06 } },
     kerja,
     wudu: () => { const p = T % 4.5; return p < 1.5 ? { ...REST, ...raih2([-.09 + .015 * Math.sin(T * 12), .7, .27], [-.09 - .015 * Math.sin(T * 12), .7, .27], 0, .1), hx: .3, cx: .1 } : p < 3 ? { ...REST, ...raih2([-.075, .9 + .02 * Math.sin(T * 9), .17], [-.075, .9 + .02 * Math.sin(T * 9), .17], 0, .1), hx: .28, cx: .1 } : { ...REST, aLx: -.75, fL: 1.25, aLy: -.5, ...(({ aRx, fR, aRz }) => ({ aRx, fR, aRz }))(raih2([0, 0, 0], [-.17, .72 + .04 * Math.sin(T * 9), .2], 0, .1)), hx: .3, cx: .1 } },
     minum0: () => { const s = Hero.teguk; return { ...SIT, ...raih2([-.02, .27, .24], [.07 - .15 * s, .3 + .19 * s, .25 - .065 * s], -.4, .04), cx: .04, hx: .12 - .32 * s } },

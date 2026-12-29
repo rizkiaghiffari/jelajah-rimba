@@ -5,7 +5,7 @@ const Landmark = (() => {
   // [nama, ikon, warna, letak, kode teleportasi (0: titik jalan terdekat), ulasan]
   const D = [
     ['Pelabuhan Laut Namlea', 'kapal', W.kapal, [pk[0].x, pk[0].z], -701, 'Pelabuhan besar tempat kapal penumpang dan barang bersandar. Ray bisa turun, berjalan di dermaga, dan memancing ikan laut.'],
-    ['Pelabuhan Ferry Namlea', 'kapal', W.kapal, [pk[1].x, pk[1].z], -702, 'Di sinilah Ray dan campervannya turun dari kapal ferry. Ada bangku mancing di tepi dermaga.'],
+    ['Pelabuhan Ferry Namlea', 'kapal', W.kapal, [pk[1].x, pk[1].z], -702, 'Di sinilah Ray dan campervannya turun dari kapal ferry. Bisa memancing dari tepi dermaga.'],
     ['Tectona Homestay', 'hotel', W.hotel, [pk[2].x, pk[2].z], -704, 'Penginapan bertaman hijau di tepi jalan ke pelabuhan. Pesan kamar di lobi, lalu istirahat di Kamar 1. Di resepsionis juga bisa sewa motor atau mobil untuk keliling kota.'],
     ['Gapura Kota Namlea', 'gapura', W.gapura, S(-1472), -706, 'Gerbang selamat datang di ujung boulevard Jl. Yos Sudarso, setelah tanjakan dari pelabuhan.'],
     ['SPBU Namlea', 'bensin', W.pom, [World.POM.x, World.POM.zz], -705, 'Pom bensin di jalan menuju Tatanggo. Berhenti di samping pompa untuk mengisi solar.'],

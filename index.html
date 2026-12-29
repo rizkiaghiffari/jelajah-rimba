@@ -120,7 +120,7 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
 .ik{width:22px;height:22px;flex:none;padding:4px;border-radius:50%;border:1.5px solid #fff;fill:#fff;box-sizing:border-box}
 #ulasan{position:absolute;left:12px;right:12px;bottom:12px;margin:auto;max-width:440px;display:grid;gap:10px;padding:16px;background:#183024;border:1.5px solid rgba(246,239,223,.34);border-radius:18px;box-shadow:0 8px 26px rgba(0,0,0,.4)}#ulasan[hidden]{display:none}
 #ulasan .kp{display:flex;align-items:center;gap:11px}#ulasan .ik{width:34px;height:34px;padding:7px}#ulasan h2{margin:0;font-size:26px;line-height:1.1;text-wrap:balance}#ulasan p{margin:0;font-size:16px;line-height:1.42}
-#ulasan .tb{display:flex;flex-wrap:wrap;gap:9px}#ulasan button{min-height:46px}#infot{flex:1 1 auto}
+#ulasan .tb{display:flex;flex-wrap:wrap;gap:9px}#ulasan button{min-height:46px}#infor,#infot{flex:1 1 auto}#infor{background:#c98bff;border-color:#c98bff;color:#241038}#infor.hapus{background:none;color:#e3c6ff}
 @media (orientation:landscape) and (max-height:520px){#map{grid-template-rows:none;grid-template-columns:minmax(0,1fr) 250px}#legenda{max-height:none;border-top:0;border-left:1.5px solid rgba(246,239,223,.22);align-content:start;padding-top:calc(14px + env(safe-area-inset-top,0px))}#ket{grid-template-columns:1fr}}
 #atur{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(10,20,15,.66);overflow:auto}
 #atur .kotak{background:#183024;border:1.5px solid rgba(246,239,223,.28);border-radius:20px;padding:18px;width:min(100%,400px);display:grid;gap:12px}
@@ -178,9 +178,9 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
   <div id="petabox"><canvas id="besar" aria-label="Peta Namlea. Geser untuk melihat, cubit untuk memperbesar, ketuk lambang tempat untuk ulasannya."></canvas>
     <button id="mapx" class="go">Kembali</button>
     <div id="zum"><button id="zp" aria-label="Perbesar">+</button><button id="zm" aria-label="Perkecil">−</button><button id="za" aria-label="Ke posisi saya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.900 3A9 9 0 0 0 13 3.100V1h-2v2.100A9 9 0 0 0 3.100 11H1v2h2.100a9 9 0 0 0 7.900 7.900V23h2v-2.100a9 9 0 0 0 7.900-7.900H23v-2zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg></button></div>
-    <div id="ulasan" role="dialog" aria-labelledby="infon" hidden><div class="kp"><span id="infoi"></span><h2 id="infon"></h2></div><p id="infou"></p><div class="tb"><button id="infot" class="go">Teleportasi ke sini</button><button id="infoc">Putar cerita kapal</button><button id="infox">Tutup</button></div></div>
+    <div id="ulasan" role="dialog" aria-labelledby="infon" hidden><div class="kp"><span id="infoi"></span><h2 id="infon"></h2></div><p id="infou"></p><div class="tb"><button id="infor">Rute ke sini</button><button id="infot" class="go">Teleportasi ke sini</button><button id="infoc">Putar cerita kapal</button><button id="infox">Tutup</button></div></div>
   </div>
-  <div id="legenda"><p id="ket"></p><p class="kt">Ketuk lambang di peta untuk membaca ulasannya. Garis ungu menuju misi berikutnya. Jarak dipendekkan, jalur rimba imajiner.</p></div>
+  <div id="legenda"><p id="ket"></p><p class="kt">Ketuk lambang, atau titik mana saja di peta, lalu pilih Rute ke sini untuk membuat garis ungu. Jarak dipendekkan, jalur rimba imajiner.</p></div>
 </div>
 
 <style>
