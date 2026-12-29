@@ -60,7 +60,7 @@ const Kebun = (() => {
   const petik = q => { q.ada = false; q.m.visible = false; tambah(q.k) }
   const tumbuh = () => items.forEach(q => { q.ada = true; q.m.visible = true })
   const jumlah = j => Object.entries(kulkas).reduce((n, [k, v]) => n + (BARANG[k].j == j || k == j ? v : 0), 0)
-  const isi = (w = tas) => Object.entries(w).map(([k, v]) => `${BARANG[k].n} ${v}`).join(', ')
+  const isi = (w = tas) => Object.entries(w).filter(q => q[1] > 0).map(([k, v]) => `${BARANG[k].n} ${v}`).join(', ')
   // Ambil n bahan sejenis, yang paling banyak lebih dulu supaya beragam.
   const ambil = (j, n) => { const l = []; for (let i = 0; i < n; i++) { const k = Object.keys(kulkas).filter(q => BARANG[q].j == j || q == j).sort((a, b) => kulkas[b] - l.filter(q => q == b).length * .01 - kulkas[a] + l.filter(q => q == a).length * .01 || l.includes(a) - l.includes(b))[0]; if (!k) break; simpan(k, -1); l.push(k) } return l }
 
@@ -97,6 +97,6 @@ const Kebun = (() => {
   // Keranjang rotan di lengan.
   const keranjang = new THREE.Group(), isian = []
   { const s = []; for (let i = 0; i < 4; i++) s.push([new THREE.TorusGeometry(.075 + i * .009, .011, 6, 20), i % 2 ? '#a5763f' : '#bb8a4e', M(0, -.2 + i * .024, 0, 1, 1, 1, 0, Q, 0)]); s.push([cyl(.07, .07, .012, 16), '#8f6536', M(0, -.205, 0)], [new THREE.TorusGeometry(.098, .008, 6, 20, Math.PI), '#8f6536', M(0, -.12, 0)]); keranjang.add(new THREE.Mesh(World.merge(s), mat)); for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(sph(.03, 9, 7), new THREE.MeshLambertMaterial({ color: '#fff' })); m.position.set(.045 * Math.cos(i * 1.05) * (i ? 1 : 0), -.135, .045 * Math.sin(i * 1.05) * (i ? 1 : 0)); keranjang.add(m); isian.push(m) } }
-  const penuhi = () => { const l = Object.entries(tas).flatMap(([k, n]) => Array(Math.min(n, 3)).fill(BARANG[k].c)); isian.forEach((m, i) => { m.visible = i < l.length; if (l[i]) m.material.color.set(l[i]) }); return l.length > 0 }
-  return { kucur, kulkas, simpan, BARANG, TANAM, tas, items, build, layar, dekat, petik, tambah, tumbuh, jumlah, isi, ambil, IKAN, bentuk, ikanList, pasang, pancing, joran, tali, pelampung, riak, ikan, senar, keranjang, penuhi }
+  const penuhi = tanpaIkan => { const l = Object.entries(tas).filter(q => !(tanpaIkan && q[0] == 'ikan')).flatMap(([k, n]) => Array(Math.min(n, 3)).fill(BARANG[k].c)); isian.forEach((m, i) => { m.visible = i < l.length; if (l[i]) m.material.color.set(l[i]) }); return l.length > 0 }
+  return { kucur, motor: {}, kulkas, simpan, BARANG, TANAM, tas, items, build, layar, dekat, petik, tambah, tumbuh, jumlah, isi, ambil, IKAN, bentuk, ikanList, pasang, pancing, joran, tali, pelampung, riak, ikan, senar, keranjang, penuhi }
 })()
