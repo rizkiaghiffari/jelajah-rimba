@@ -32,7 +32,9 @@ const Landmark = (() => {
     ['SD Negeri 7 Namlea', 'sekolah', W.sekolah, [-1565, -1905], 0, 'Sekolah dasar di dekat Masjid Jabal Nur.'],
     ['SMP Negeri 1 Namlea', 'sekolah', W.sekolah, [-1415, -2425], 0, 'Sekolah menengah pertama di kota lama, dekat Lapangan Pattimura.'],
     ['Hotel Grand Sarah', 'hotel', W.hotel, [-1205, -2085], 0, 'Hotel di dekat pesisir kota lama. Bangunannya bisa dilihat dari jalan.'],
-    ['Pelabuhan lama', 'kapal', W.kapal, [-1177, -2289], 0, 'Dermaga tua di pesisir kota lama, dekat rumah-rumah di atas air.'],
+    ['Pelabuhan Merah Putih', 'kapal', W.kapal, Kota.MP.t(-3, -1), -727, 'Pelabuhan di kota lama. Bisa memancing dari dermaga, jajan pentol di dekat gerbang, dan membeli camilan serta minuman yang digelar di atas tikar.'],
+    ['Pantai Merah Putih', 'pantai', W.pantai, Kota.LOT.pmp.t(9, 9), -728, 'Alun-alun tepi laut dengan tulisan NAMLEA CITY. Pesan pisang goreng, mie, atau air guraka hangat, lalu duduk memandang laut.'],
+    ['Masjid Jami Namlea', 'masjid', W.masjid, [Kota.LOT.jami.x, Kota.LOT.jami.z], -729, 'Masjid berkubah emas dengan dua menara di Jl. Asoka. Datang di awal waktu untuk sholat berjamaah, atau sholat sendiri di waktu lain.'],
     ['Masjid Jabal Nur', 'masjid', W.masjid, [-1527, -1948], 0, 'Masjid di sekitar Jl. Kampus Iqra Buru.'],
     ['Lapangan Pattimura', 'taman', W.taman, [-1404, -2347], 0, 'Lapangan terbuka di tengah permukiman kota lama.'],
     ['Pantai Laraba', 'pantai', W.pantai, kP('laraba'), -724, 'Tanjung di ujung tenggara kota. Anginnya kencang dan laut lepas terlihat jelas.'],
@@ -56,7 +58,7 @@ const Landmark = (() => {
     ...World.CAMPS.map((c, i) => [c.n, 'kemah', W.kemah, [2.6, c.z], [232, 418, 671][i], ['Tempat berkemah di tepi danau. Bisa memancing, naik perahu, berenang, dan memanen kebun.', 'Tempat berkemah di hutan kayu putih, dengan meja piknik di bawah pohon.', 'Tempat berkemah paling ujung. Lembahnya terlihat sampai jauh dari bangku.'][i]]),
     ['Jalan berlubang', 'tutup', W.tutup, S(326), 292, 'Lubang-lubang dalam berisi air. Pilih celahnya, lalu lanjut ke jembatan kayu pertama.'],
     ['Batu besar', 'tutup', W.tutup, S(505), 464, 'Celah sempit di antara batu besar, lalu batang kayu melintang dan jembatan panjang.'],
-    ...[[-1171, -2570], [-1109, -2171], [-1354, -2322], [-1426, -1511], [-1490, -1948], [-1925, -611], [-1066, 1293], [-1994, -2396], [-2051, -1931]].map(p => ['Masjid', 'masjid', W.masjid, p, 0, 'Masjid kampung. Untuk sholat berjamaah di gim ini, datanglah ke Al Ikhwan atau Al Buruuj.', 1])]
+    ...[[-1171, -2570], [-1354, -2322], [-1426, -1511], [-1490, -1948], [-1925, -611], [-1066, 1293], [-1994, -2396], [-2051, -1931]].map(p => ['Masjid', 'masjid', W.masjid, p, 0, 'Masjid kampung. Untuk sholat berjamaah di gim ini, datanglah ke Al Ikhwan, Al Buruuj, atau Masjid Jami.', 1])]
   // Titik teleportasi untuk yang belum punya: lajur kiri di jalan terdekat, landmarknya di sisi kiri depan.
   const semua = [...Kota.JALAN, ...Kota.JALANB].filter(j => !j.cincin && !['landasan', 'bundaran'].includes(j.k) && j.t.length > 12), aspal = semua.filter(j => j.k != 'tanah' && j.w > 1.55); let no = -740
   const dekat = (x, z, l = aspal) => { let b = 1e9, J, I; for (const j of l) j.t.forEach((q, i) => { if (i < 5 || i > j.t.length - 6) return; const d = (q[0] - x) ** 2 + (q[1] - z) ** 2; if (d < b) { b = d; J = j; I = i } }); if (b > 8100 && l == aspal) return dekat(x, z, semua); const t = J.t, dx = t[I + 1][0] - t[I - 1][0], dz = t[I + 1][1] - t[I - 1][1], kiri = (x - t[I][0]) * dz - (z - t[I][1]) * dx > 0, r = kiri ? t : t.slice().reverse(), i = Math.max(3, (kiri ? I : t.length - 1 - I) - (x == -2051 ? 11 : 3)), w = r[i][3] || J.w, g = Kota.geser(r.slice(i - 3, i + 4), J.k == 'boulevard' ? w * .55 : Math.min(1.7, w * .45)); return [...g[3], Math.atan2(g[4][0] - g[2][0], g[4][1] - g[2][1])] }

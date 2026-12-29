@@ -33,6 +33,9 @@ Tombol **Layar penuh** menyembunyikan bilah browser. Di iPhone, pakai **Bagikan 
 | `utara.js`, `jiplak.js` | Lala, Jikubesar, Laraba, dan Batuboy, dengan data jiplakan citra satelit |
 | `ruang.js` | Dinding dan perabot ruang dalam |
 | `pal5.js` | Pantai Pal 5: pasir landai, ayunan pohon, pemecah ombak, dan kafe Terrace Timur |
+| `merahputih.js` | Pelabuhan Merah Putih: dermaga, terminal, bangku mancing, dan para penjual |
+| `pantaimp.js` | Pantai Merah Putih: alun-alun tepi laut, tulisan NAMLEA CITY, dan warung |
+| `jami.js` | Masjid Jami Namlea: serambi, kubah emas, dua menara, dan ruang sholat |
 | `landmark.js` | Daftar landmark di peta: ulasan singkat dan titik teleportasi |
 | `mobil.js` | Mobil parkir |
 | `warga.js`, `orang.js` | Warga dan bentuk orang dewasa |
