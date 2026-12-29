@@ -1,4 +1,4 @@
-# Jelajah Rimba
+# Jelajah Pulau Buru
 
 Game 3D di browser. Misinya: membantu Ray menjadi anak mandiri di Kota Namlea, Pulau Buru.
 
@@ -22,6 +22,9 @@ Tombol **Layar penuh** menyembunyikan bilah browser. Di iPhone, pakai **Bagikan 
 | Berkas | Isi |
 | --- | --- |
 | `index.html` | Halaman dan tampilan tombol |
+| `slide-*.jpg` | Gambar slideshow di layar pembuka |
+| `uang.js` | Rekening Ray, harga barang, dan harga jual ikan |
+| `ketel.js` | Penyulingan minyak kayu putih, pohon kayu putih, dan keranjang bambu |
 | `play.js` | Alur permainan, kamera, dan kendali |
 | `world.js`, `nature.js` | Medan, pohon, air, dan langit |
 | `kota.js`, `aspal.js`, `namlea.js` | Jaringan jalan, aspal, dan bangunan kota |

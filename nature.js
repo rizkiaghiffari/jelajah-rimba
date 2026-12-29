@@ -108,18 +108,19 @@ const Nature = (() => {
   }
   const Q0 = Math.PI / 2
   // Kayu putih: beberapa batang pucat dari satu pangkal, tajuk tinggi, ramping, dan renggang.
-  function kayuPutih(n, big, sd) {
+  function kayuPutih(n, big, sd, rendah) {
     seed = sd; const s = shape(), lobes = [], mid = V(0, 6.2, 0)
     for (let b = 0; b < 3; b++) {
       const a = b * 2.1 + R(-.3, .3), r = b ? R(.7, 1.1) : .2, h = b ? R(4.6, 5.6) : 6.6, w = b ? .13 : .19, p = [V(Math.cos(a) * .1, -.3, Math.sin(a) * .1), V(Math.cos(a) * r * .55 + R(-.12, .12), h * .34, Math.sin(a) * r * .55), V(Math.cos(a) * r * .75, h * .68, Math.sin(a) * r * .75 + R(-.15, .15)), V(Math.cos(a) * r * 1.15, h, Math.sin(a) * r * 1.15)]
       for (let i = 0; i < 3; i++) s.limb('red', p[i], p[i + 1], w * (1 - i * .24), w * (.76 - i * .24), 7, grey(1.06), i == 2 ? .3 : 0)
       for (let i = 0; i < (b ? 2 : 4); i++) { const q = p[2].clone().lerp(p[3], R(.1, 1)), e = a + i * 1.7, l = R(.5, 1.15), o = V(q.x + Math.cos(e) * l, q.y + R(.3, 1), q.z + Math.sin(e) * l); s.limb('red', q, o, .05, .018, 5, grey(.98), .4); lobes.push([o, R(.72, 1.05)]) }
       lobes.push([p[3].clone().add(V(0, .55, 0)), R(.75, 1.05)])
+      if (rendah) for (let i = 0; i < 6; i++) { const f = .3 + i * .1, e = a + i * 2.1, q = p[1].clone().lerp(p[3], Math.max(0, (f - .34) / .66)), l = R(.9, 1.5), o = V(q.x + Math.cos(e) * l, q.y + R(.2, .7), q.z + Math.sin(e) * l); s.limb('red', q, o, .05, .018, 5, grey(.98), .4); lobes.push([o, R(.8, 1.1)]) } // ranting rendah, terjangkau tangan
     }
     for (let i = 0; i < n; i++) {
       const [q, r] = lobes[i % lobes.length], d = V(R(-1, 1), R(-.7, 1), R(-1, 1)).normalize(), at = q.clone().addScaledVector(d, r * R(.3, .95)), w = R(1.15, 1.7) * big
       const m = new THREE.Matrix4().compose(at, new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), d.clone().add(V(R(-.6, .6), R(-.4, .6), R(-.6, .6))).normalize()).multiply(E(0, 0, R(0, 6.28))), V(w, w, w)); m.multiply(new THREE.Matrix4().makeTranslation(0, -.5, 0))
-      s.card('pine', m, p => p.clone().sub(mid).multiply(V(1, .8, 1)).normalize().add(V(0, .35, 0)).normalize(), p => grey(.6 + .5 * sm(.3, 2.2, Math.hypot(p.x, p.z)) * (.7 + .3 * sm(4, 7.6, p.y))), p => sm(3, 7, p.y))
+      s.card('pine', m, p => p.clone().sub(mid).multiply(V(1, .8, 1)).normalize().add(V(0, .35, 0)).normalize(), p => grey(rendah ? .95 + .35 * sm(.2, 2, Math.hypot(p.x, p.z)) : .6 + .5 * sm(.3, 2.2, Math.hypot(p.x, p.z)) * (.7 + .3 * sm(4, 7.6, p.y))), p => sm(3, 7, p.y))
     }
     return s.done()
   }

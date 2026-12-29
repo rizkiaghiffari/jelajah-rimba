@@ -112,13 +112,13 @@ const Cerita = (() => {
   const lengan = (a, dt) => { const t = petugas.userData.tangan[0].rotation; t.x += Math.max(-2.2 * dt, Math.min(2.2 * dt, -a - t.x)); return Math.abs(t.x + a) < .02 }, diam = () => petugas.userData.kaki.forEach(k => k.rotation.x *= .7)
   const pegang = () => { petugas.updateMatrixWorld(true); petugas.userData.tangan[0].localToWorld(v1.set(0, -.6, .03)); nosel.position.copy(v1); nosel.rotation.set(0, petugas.rotation.y, 0) }
   const dekatPom = (x, z) => pom && Math.hypot(x - pom.jalur[0], z - pom.jalur[1]) < 5.5
-  const mulaiIsi = T => { // lubang tangki di sisi truk yang menghadap pompa
-    const q = T.root.worldToLocal(v0.set(pom.kait[0], pom.y, pom.kait[1])).x > 0 ? 1 : -1; sisi = q; T.local(q * 1.14, 1.08, 1, titik); T.local(q * 1.86, 0, 1, v1); isi = { n: 0, t: 0, x: v1.x, z: v1.z, a: Math.atan2(titik.x - v1.x, titik.z - v1.z), l: 0 } }
+  const mulaiIsi = (T, banyak = 120) => { // lubang tangki di sisi truk yang menghadap pompa
+    const q = T.root.worldToLocal(v0.set(pom.kait[0], pom.y, pom.kait[1])).x > 0 ? 1 : -1; sisi = q; T.local(q * 1.14, 1.08, 1, titik); T.local(q * 1.86, 0, 1, v1); isi = { n: 0, t: 0, x: v1.x, z: v1.z, a: Math.atan2(titik.x - v1.x, titik.z - v1.z), l: 0, m: banyak } }
   const isikan = dt => { const s = isi; if (!s) return false; s.t += dt; const maju = () => { s.n++; s.t = 0 }
     if (s.n == 0) { hadap(Math.atan2(pom.kait[0] - petugas.position.x, pom.kait[1] - petugas.position.z), dt); if (lengan(1.15, dt) && s.t > .7) maju() }
     else if (s.n == 1) { lengan(.5, dt); if (langkah(s.x, s.z, dt)) maju(); pegang() }
     else if (s.n == 2) { diam(); const a = hadap(s.a, dt), b = lengan(1.02, dt); pegang(); if (a && b) maju() }
-    else if (s.n == 3) { diam(); pegang(); s.l = Math.min(120, s.l + dt * 22); if (s.l >= 120) maju() }
+    else if (s.n == 3) { diam(); pegang(); s.l = Math.min(s.m, s.l + dt * 22); if (s.l >= s.m) maju() }
     else if (s.n == 4) { diam(); pegang(); if (lengan(.5, dt)) maju() }
     else if (s.n == 5) { const [x, z] = pom.siap; if (langkah(x, z, dt)) maju(); pegang() }
     else if (s.n == 6) { diam(); const a = hadap(Math.atan2(pom.kait[0] - petugas.position.x, pom.kait[1] - petugas.position.z), dt), b = lengan(1.15, dt); pegang(); if (a && b) { gantung(); maju() } }

@@ -2,12 +2,12 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Jelajah Rimba</title>
+<title>Jelajah Pulau Buru</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14251c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Jelajah Rimba">
+<meta name="apple-mobile-web-app-title" content="Jelajah Pulau Buru">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="ikon-192.png">
@@ -34,7 +34,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 #hud{position:fixed;inset:0;pointer-events:none;padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 12px max(12px,env(safe-area-inset-left,0px))}
 #hud button{pointer-events:auto}
 #kiri{display:grid;gap:8px;justify-items:start;align-content:start;justify-content:start}
-#kiri #peta,#kiri #jam{grid-column:1}
+#kiri #peta,#kiri #jam,#kiri #saldo{grid-column:1}
+#saldo{position:relative;display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:10px;padding:4px 11px 4px 8px;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}#saldo b{font-weight:600}#saldo svg{width:17px;height:17px;fill:#f0c987;flex:none}
+#mutasi{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);padding:3px 9px;border-radius:9px;font-style:normal;font-weight:700;font-size:14px;background:#2f6b45;opacity:0;transition:opacity .3s;pointer-events:none}#mutasi.on{opacity:1}#mutasi.keluar{background:#8d3322}
+#transfer{position:fixed;z-index:4;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));width:min(370px,calc(100% - 28px));display:flex;gap:13px;align-items:center;padding:13px 16px;border-radius:18px;background:#f6efdf;color:#1b2c22;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none;animation:masuk .45s ease-out}#transfer[hidden]{display:none}#transfer svg{width:42px;height:42px;flex:none;padding:8px;border-radius:12px;background:#2f6b45;fill:#fff;box-sizing:border-box}#transfer p{margin:0;font-size:15px;line-height:1.35}#transfer strong{display:block;font-size:21px;line-height:1.2;color:#23633c}
+@keyframes masuk{from{transform:translate(-50%,-130%)}}
 #hud #peta{width:min(156px,calc(100vw - 232px));aspect-ratio:3/2;height:auto;min-height:0;padding:0;border-radius:14px;overflow:hidden;border:3px solid rgba(20,34,25,.92);box-shadow:0 0 0 1.5px rgba(246,239,223,.55);background:#4e6440}
 #mini{position:static;width:100%;height:100%;display:block;pointer-events:none}
 #jam{background:var(--panel);border-radius:10px;padding:4px 11px;font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -43,7 +47,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 #say.on{opacity:1}
 #say{overflow-wrap:anywhere}
 body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #kiri #say{max-width:calc(100vw - 190px);margin-top:80px}
-@media (max-height:500px){#kiri #say{grid-column:2;grid-row:1/3;max-width:min(330px,calc(100vw - 400px))}#hud #peta{width:138px}body.fitur #kiri #say{max-width:max(150px,calc(100vw - 676px))}body.misi #kiri #say{max-width:max(150px,calc(100vw - 574px));margin:0}}
+@media (max-height:500px){#kiri #say{grid-column:2;grid-row:1/4;max-width:min(330px,calc(100vw - 400px))}#hud #peta{width:138px}body.fitur #kiri #say{max-width:max(150px,calc(100vw - 676px))}body.misi #kiri #say{max-width:max(150px,calc(100vw - 574px));margin:0}}
 /* Kanan atas: tombol, lalu callout yang sedang dibuka, lalu kecepatan dan kemiringan. */
 #kanan{position:fixed;z-index:2;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:grid;gap:10px 8px;justify-items:end;align-items:start;pointer-events:none}
 #kanan button{pointer-events:auto}
@@ -62,6 +66,7 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
   <div id="kiri">
     <button id="peta" aria-label="Buka peta penuh"><canvas id="mini" width="312" height="208"></canvas></button>
     <b id="jam" aria-label="Hari dan jam"></b>
+    <div id="saldo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500A2.500 2.500 0 0 1 6.500 4H17v3H6.600a.6.6 0 0 0 0 1.200H20V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM16.500 12.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z"/></svg><b aria-label="Saldo rekening Ray"></b><i id="mutasi" aria-hidden="true"></i></div>
     <div id="say" role="status"></div></div>
 </div>
 <style>
@@ -148,7 +153,7 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
   <button id="serep" aria-pressed="false">Ban serep</button>
   <button id="pintusamping" aria-pressed="false">Pintu samping</button>
 </div>
-<div id="gauge" hidden><b class="n" id="kmh">0</b> km/jam<span id="tilt">Miring 0°</span></div>
+<div id="gauge" hidden><b class="n" id="kmh">0</b> km/jam<span id="tilt">Miring 0°</span><span id="solar"></span></div>
 </div>
 <div id="pads" hidden>
   <div id="stick" aria-label="Tuas kemudi: atas maju, bawah mundur, samping belok"><div id="knob"></div></div>
@@ -193,6 +198,22 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
 #lewati{justify-self:end}
 body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibility:hidden}
 #cover{position:fixed;inset:0;display:grid;align-content:end;gap:12px;padding:24px max(20px,5vw) calc(28px + env(safe-area-inset-bottom,0px)*.6);background:linear-gradient(180deg,rgba(20,37,28,.05) 20%,rgba(14,28,20,.9) 72%);overflow:auto}
+#cover{isolation:isolate}
+#slide{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#14251c}
+#slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,28,20,.08) 30%,rgba(14,28,20,.9) 74%)}
+#slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;opacity:0;animation:momen 25s linear infinite,dekat 25s linear infinite}
+#cover #momen{display:grid;font-weight:600;font-size:15px}
+#momen span{grid-area:1/1;justify-self:start;padding:5px 12px;border-radius:99px;background:rgba(14,28,20,.62);opacity:0;animation:kata 25s linear infinite}
+@keyframes kata{0%,19.6%{opacity:1}21.4%,98.2%{opacity:0}100%{opacity:1}}
+#slide picture:nth-child(1) img,#momen span:nth-child(1){animation-delay:-1s}
+#slide picture:nth-child(2) img,#momen span:nth-child(2){animation-delay:4s}
+#slide picture:nth-child(3) img,#momen span:nth-child(3){animation-delay:9s}
+#slide picture:nth-child(4) img,#momen span:nth-child(4){animation-delay:14s}
+#slide picture:nth-child(5) img,#momen span:nth-child(5){animation-delay:19s}
+@keyframes momen{0%,21%{opacity:1}24%,96.5%{opacity:0}100%{opacity:1}}
+@keyframes dekat{0%{transform:scale(1.03)}24%{transform:scale(1.1)}24.1%,96%{transform:scale(1)}100%{transform:scale(1.03)}}
+#cover.tutup #slide,#cover.tutup #momen{display:none}
+@media(prefers-reduced-motion:reduce){#slide picture:first-child img,#momen span:first-child{opacity:1}}
 #cover h1{font-size:clamp(44px,11vw,84px)}
 #cover p{margin:0;max-width:56ch}
 #cover .note{font-size:14px;opacity:.88}
@@ -209,13 +230,16 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 #load u{display:block;height:100%;width:0;background:var(--hot)}
 </style>
 <div id="proyek" role="dialog" aria-modal="true" aria-labelledby="proyekjudul" hidden><div><p class="pita" aria-hidden="true"></p><h2 id="proyekjudul">Jalan ditutup</h2><p>Bagian ini masih dalam pengerjaan tim developer.</p><p>Untuk membuat game ini tetap gratis, silakan berkontribusi ke rekening:</p><p class="rek"><b>BNI <span id="rek">0699910821</span></b>a/n Rizki Adriadi Ghiffari</p><button id="proyeks">Salin nomor rekening</button><button id="proyekx" class="go">Kembali ke jalan</button></div></div>
+<div id="transfer" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 3h3v9.200l3.300-3.300 2.100 2.100L12 17.900 5.100 11l2.100-2.100 3.300 3.300zM4 19h16v2.500H4z"/></svg><p>Transfer dari Papa<strong id="tjumlah"></strong><span id="tsaldo"></span></p></div>
 <div id="cerita" aria-live="polite" hidden><p id="siapa" hidden></p><p id="kata"></p><button id="lewati">Lewati cerita</button></div>
 <div id="cover">
-  <h1 id="ctitle">Jelajah Rimba</h1>
+  <div id="slide" aria-hidden="true"><picture><source media="(orientation:portrait)" srcset="slide-pantai-p.jpg"><img src="slide-pantai-l.jpg" alt="" decoding="async"></picture><picture><source media="(orientation:portrait)" srcset="slide-terrace-p.jpg"><img src="slide-terrace-l.jpg" alt="" decoding="async"></picture><picture><source media="(orientation:portrait)" srcset="slide-taman-p.jpg"><img src="slide-taman-l.jpg" alt="" decoding="async"></picture><picture><source media="(orientation:portrait)" srcset="slide-tugu-p.jpg"><img src="slide-tugu-l.jpg" alt="" decoding="async"></picture><picture><source media="(orientation:portrait)" srcset="slide-tectona-p.jpg"><img src="slide-tectona-l.jpg" alt="" decoding="async"></picture></div>
+  <p id="momen" aria-hidden="true"><span>Makan di Pantai Merah Putih</span><span>Bersantai di Pantai Pal 5</span><span>Main perosotan di Taman Al Buruuj</span><span>Berkendara di Tugu Tani</span><span>Menginap di hotel</span></p>
+  <h1 id="ctitle">Jelajah Pulau Buru</h1>
   <p id="ctext">Bantu Ray menjadi anak mandiri di Kota Namlea.</p>
   <div id="load"><u></u></div>
-  <div class="row"><button id="start" class="go" disabled>Memuat truk</button><button id="start0" hidden>Mulai dari awal</button><button id="penuh0" aria-pressed="false" hidden>Layar penuh</button></div>
-  <p class="note" id="cnote">Di ponsel pakai tuas dan tombol. Di komputer: WASD atau panah, Spasi untuk rem atau lompat, H menyapa, I misi, C kamera, F pemotong, L lampu, V wiper, E parkir atau duduk. Geser layar untuk melihat sekeliling. Ini ilustrasi, bukan uji truk: pegas, traksi, dan batas gulingnya disederhanakan.</p>
+  <div class="row"><button id="start" class="go" disabled>Memuat game</button><button id="start0" hidden>Mulai dari awal</button><button id="penuh0" aria-pressed="false" hidden>Layar penuh</button></div>
+  <p class="note" id="cnote">Di ponsel pakai tuas dan tombol. Di komputer: WASD atau panah, Spasi untuk rem atau lompat, H menyapa, I misi, C kamera, F pemotong, L lampu, V wiper, E parkir atau duduk. Geser layar untuk melihat sekeliling.</p>
 </div>
 
 <div id="atur" role="dialog" aria-modal="true" aria-labelledby="aturjudul" hidden><div class="kotak">
@@ -235,7 +259,7 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 <div id="caralayar" role="dialog" aria-modal="true" aria-labelledby="carajudul" hidden><div>
   <h2 id="carajudul">Main tanpa bilah browser</h2>
   <p>Browser ini belum mengizinkan tombol layar penuh. Pasang gamenya di layar utama:</p>
-  <ol><li>Tekan tombol Bagikan di Safari, atau menu browser.</li><li>Pilih Tambahkan ke Layar Utama.</li><li>Buka game dari ikon Jelajah Rimba.</li></ol>
+  <ol><li>Tekan tombol Bagikan di Safari, atau menu browser.</li><li>Pilih Tambahkan ke Layar Utama.</li><li>Buka game dari ikon Jelajah Pulau Buru.</li></ol>
   <button id="caratutup" class="go">Mengerti</button>
 </div></div>
 
@@ -258,6 +282,7 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 <script src="tempat.js"></script>
 <script src="pantaimp.js"></script>
 <script src="jami.js"></script>
+<script src="ketel.js"></script>
 <script src="world.js"></script>
 <script src="landmark.js"></script>
 <script src="mobil.js"></script>
@@ -270,6 +295,7 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 <script src="truck.js"></script>
 <script src="sewa.js"></script>
 <script src="kebun.js"></script>
+<script src="uang.js"></script>
 <script src="danau.js"></script>
 <script src="cabin.js"></script>
 <script src="hero.js"></script>
