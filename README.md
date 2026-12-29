@@ -32,6 +32,8 @@ Tombol **Layar penuh** menyembunyikan bilah browser. Di iPhone, pakai **Bagikan 
 | `pasar.js` | Kota lama dan Pasar Inpres Namlea |
 | `utara.js`, `jiplak.js` | Lala, Jikubesar, Laraba, dan Batuboy, dengan data jiplakan citra satelit |
 | `ruang.js` | Dinding dan perabot ruang dalam |
+| `pal5.js` | Pantai Pal 5: pasir landai, ayunan pohon, pemecah ombak, dan kafe Terrace Timur |
+| `landmark.js` | Daftar landmark di peta: ulasan singkat dan titik teleportasi |
 | `mobil.js` | Mobil parkir |
 | `warga.js`, `orang.js` | Warga dan bentuk orang dewasa |
 | `peta.js` | Peta kecil, peta penuh, dan rute |
