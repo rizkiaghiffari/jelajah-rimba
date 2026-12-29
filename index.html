@@ -31,30 +31,38 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 <canvas id="view" aria-label="Dunia tiga dimensi: truk camper di jalur hutan"></canvas>
 
 <style>
-#hud{position:fixed;inset:0;pointer-events:none;padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 12px max(12px,env(safe-area-inset-left,0px));display:grid;grid-template:auto 1fr auto/minmax(0,1fr) auto;gap:8px}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 12px max(12px,env(safe-area-inset-left,0px))}
 #hud button{pointer-events:auto}
-#goal{background:var(--panel);border-radius:14px;padding:9px 13px;max-width:min(330px,calc(100vw - 186px));justify-self:start;align-self:start}
-#goal small{display:flex;justify-content:space-between;gap:14px;font-size:13px}
-#goal small b,#goal small span{font-weight:600;white-space:nowrap}
-#goal i{display:block;height:5px;border-radius:3px;background:rgba(246,239,223,.2);margin-top:7px;overflow:hidden}
-#goal i u{display:block;height:100%;width:0;background:var(--hot)}
-#gauge{background:var(--panel);border-radius:14px;padding:7px 12px;text-align:right;align-self:start;white-space:nowrap}
-#gauge b{font-size:32px;display:inline-block;min-width:1.2em}
+#kiri{display:grid;gap:8px;justify-items:start;align-content:start;justify-content:start}
+#kiri #peta,#kiri #jam{grid-column:1}
+#hud #peta{width:min(156px,calc(100vw - 232px));aspect-ratio:3/2;height:auto;min-height:0;padding:0;border-radius:14px;overflow:hidden;border:3px solid rgba(20,34,25,.92);box-shadow:0 0 0 1.5px rgba(246,239,223,.55);background:#4e6440}
+#mini{position:static;width:100%;height:100%;display:block;pointer-events:none}
+#jam{background:var(--panel);border-radius:10px;padding:4px 11px;font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#jam:empty{display:none}
+#say{align-self:start;background:rgba(16,32,24,.9);padding:9px 16px;border-radius:12px;max-width:min(420px,calc(100vw - 24px));opacity:0;transition:opacity .25s;pointer-events:none}
+#say.on{opacity:1}
+#say{overflow-wrap:anywhere}
+body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #kiri #say{max-width:calc(100vw - 190px);margin-top:80px}
+@media (max-height:500px){#kiri #say{grid-column:2;grid-row:1/3;max-width:min(330px,calc(100vw - 400px))}#hud #peta{width:138px}body.fitur #kiri #say{max-width:max(150px,calc(100vw - 676px))}body.misi #kiri #say{max-width:max(150px,calc(100vw - 574px));margin:0}}
+/* Kanan atas: tombol, lalu callout yang sedang dibuka, lalu kecepatan dan kemiringan. */
+#kanan{position:fixed;z-index:2;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:grid;gap:10px 8px;justify-items:end;align-items:start;pointer-events:none}
+#kanan button{pointer-events:auto}
+#gauge{background:var(--panel);border-radius:14px;padding:6px 12px;text-align:right;white-space:nowrap}
+#gauge b{font-size:30px;display:inline-block;min-width:1.2em}
 #gauge span{font-size:13px;display:block}
 #gauge .bad{color:#ffb07c;font-weight:600}
-#kiri{display:grid;gap:8px;justify-items:start;align-content:start;grid-row:1/-1}
-#hud #peta{width:156px;height:104px;min-height:0;padding:0;border-radius:14px;overflow:hidden;border:3px solid rgba(20,34,25,.92);box-shadow:0 0 0 1.5px rgba(246,239,223,.55);background:#4e6440}
-#mini{position:static;width:100%;height:100%;display:block;pointer-events:none}
-#say{align-self:start;background:rgba(16,32,24,.9);padding:9px 16px;border-radius:12px;max-width:min(420px,calc(100vw - 145px));opacity:0;transition:opacity .25s;pointer-events:none}
-@media (max-height:500px){#kiri{grid-template-columns:auto auto}#goal{grid-column:1/-1}#hud #peta{width:138px;height:92px}}
-body.fitur #say{max-width:calc(100vw - 232px)}
-#say.on{opacity:1}
+#goal{position:relative;width:min(226px,max(198px,calc(100vw - 190px)));background:rgba(16,32,24,.94);border:1.5px solid rgba(246,239,223,.28);border-radius:14px;padding:11px 14px 13px}
+#goal::before,#fitur::before{content:"";position:absolute;top:-8px;right:var(--panah,160px);width:13px;height:13px;background:#1b2c22;border:solid rgba(246,239,223,.4);border-width:1.5px 0 0 1.5px;transform:rotate(45deg)}
+#goal small{display:block;font-size:13px;font-weight:600;opacity:.9}
+#goal i{display:block;height:6px;border-radius:3px;background:rgba(246,239,223,.2);margin-top:9px;overflow:hidden}
+#goal i u{display:block;height:100%;width:0;background:var(--hot)}
+@media (max-height:500px){#kanan{grid-template-columns:auto auto}#kanan>#tools{grid-column:1/-1}#kanan>#goal,#kanan>#fitur,#kanan>#gauge{grid-column:2;grid-row:2}body.fitur #gauge,body.misi #gauge{grid-column:1!important}}
 </style>
 <div id="hud" hidden>
-  <div id="kiri"><div id="goal"><small><span id="gnum"></span><b id="jam"></b></small><span id="gtext"></span><i><u id="gbar"></u></i></div>
+  <div id="kiri">
     <button id="peta" aria-label="Buka peta penuh"><canvas id="mini" width="312" height="208"></canvas></button>
+    <b id="jam" aria-label="Hari dan jam"></b>
     <div id="say" role="status"></div></div>
-  <div id="gauge"><b class="n" id="kmh">0</b> km/jam<span id="tilt">Miring 0°</span></div>
 </div>
 <style>
 #pads{position:fixed;inset:auto 0 0 0;padding:0 max(14px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)*.6) max(14px,env(safe-area-inset-left,0px));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
@@ -66,18 +74,21 @@ body.fitur #say{max-width:calc(100vw - 232px)}
 #right button{pointer-events:auto}
 #brake{grid-row:span 2;width:92px;height:105px;background:#7b2a1c;border-color:#e39a83;font-size:19px}
 #park{grid-column:1/-1;width:100%}
-#pads #sapa,#pads #act,#pads #act2,#pads #solat{display:none}
+#pads #gerak,#pads #act,#pads #act2,#pads #solat{display:none}
+#gerak button{width:58px;height:58px;padding:0;place-items:center;border-radius:50%;display:grid}
+#gerak #lompat{width:70px;height:70px}
+#gerak button[hidden]{display:none}
 #pads.foot #brake,#pads.foot #park{display:none}
 #pads.foot #right{grid-template-columns:auto}
-#pads.foot #sapa,#pads.foot #act:not([hidden]),#pads.foot #act2:not([hidden]),#pads.foot #solat:not([hidden]){display:block}
-#pads.foot #sapa[hidden]{display:none}
+#pads.foot #gerak{display:flex;gap:10px;align-items:flex-end}
+#pads.foot #act:not([hidden]),#pads.foot #act2:not([hidden]),#pads.foot #solat:not([hidden]){display:block}
 #bag{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(166px + env(safe-area-inset-bottom,0px)*.6);max-width:min(300px,62vw);background:var(--panel);border-radius:12px;padding:7px 12px;font-size:14px;pointer-events:none}
 @media (max-height:500px){#bag{left:166px;bottom:18px;max-width:34vw}}
-#tools{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(84px + env(safe-area-inset-top,0px));display:grid;gap:8px}
-#tools{grid-auto-flow:column}
-#tools button{width:48px;height:48px;min-height:48px;padding:0;display:grid;place-items:center;border-radius:50%}
+#tools{display:grid;grid-auto-flow:column;gap:6px}
+#tools button{width:46px;height:46px;min-height:46px;padding:0;display:grid;place-items:center;border-radius:50%;position:relative}
 #tools button[aria-expanded=true]{background:var(--hot);color:#1c0d03}
-#fitur{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(140px + env(safe-area-inset-top,0px));z-index:2;width:190px;display:grid;gap:6px;padding:8px;background:rgba(16,32,24,.9);border:1.5px solid rgba(246,239,223,.28);border-radius:16px}
+#info.baru::after{content:"";position:absolute;top:1px;right:1px;width:12px;height:12px;border-radius:50%;background:var(--hot);border:2px solid #14251c}
+#fitur{position:relative;width:190px;display:grid;gap:6px;padding:8px;background:rgba(16,32,24,.94);border:1.5px solid rgba(246,239,223,.28);border-radius:16px}
 #fitur button{min-height:44px;padding:6px 12px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:rgba(246,239,223,.08);touch-action:manipulation}
 #fitur button::after{content:attr(data-s);font-size:13px;opacity:.85;font-weight:500}
 #fitur button[aria-pressed=true]{background:#2f6b45;border-color:#8fd0a4}
@@ -125,11 +136,14 @@ body.fitur #say{max-width:calc(100vw - 232px)}
 #stops h3{margin:8px 0 0;font-size:20px}
 #stops small{font-weight:500;font-size:14px;opacity:.85}
 </style>
+<div id="kanan">
 <div id="tools" hidden>
+  <button id="info" aria-label="Progres misi" aria-expanded="false" aria-controls="goal"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="5.600" r="2.100" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M9.500 10.800H12.300V18.600M9 18.800H15.400"/></svg></button>
   <button id="mobil" aria-label="Fitur truk" aria-expanded="false" aria-controls="fitur"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 5.5h11.500v3h3.600l3.9 4V17h-1.700a2.5 2.5 0 0 1-4.9 0H9.200a2.5 2.5 0 0 1-4.9 0H2zM15 10v2.700h4.100L16.5 10zM4 7.500v2.700h2.800V7.500zm4.5 0v2.700h3V7.500zM6.750 15.300a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.400zm10.1 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.400z"/></svg></button>
   <button id="cam" aria-label="Ganti kamera"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M4 6h9.500a2 2 0 0 1 2 2v2.300l4.6-2.900a.9.9 0 0 1 1.4.8v7.600a.9.9 0 0 1-1.4.8l-4.6-2.900V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg></button>
   <button id="gir" aria-label="Pengaturan"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.2 2h3.6l.5 2.6 1.7.7 2.2-1.5 2.5 2.5-1.5 2.2.7 1.7 2.6.5v3.6l-2.6.5-.7 1.7 1.5 2.2-2.5 2.5-2.2-1.5-1.7.7-.5 2.6h-3.6l-.5-2.6-1.7-.7-2.2 1.5-2.5-2.5 1.5-2.2-.7-1.7L2 14.3v-3.6l2.6-.5.7-1.7-1.5-2.2 2.5-2.5 2.2 1.5 1.7-.7zM12 8.6a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8z" transform="translate(0 -.5)"/></svg></button>
 </div>
+<div id="goal" role="group" aria-label="Progres misi" hidden><small id="gnum"></small><span id="gtext"></span><i><u id="gbar"></u></i></div>
 <div id="fitur" role="group" aria-label="Fitur truk" hidden>
   <button id="cut" aria-pressed="false">Pemotong semak</button>
   <button id="lampu" aria-pressed="false">Lampu</button>
@@ -137,6 +151,8 @@ body.fitur #say{max-width:calc(100vw - 232px)}
   <button id="awning" aria-pressed="false">Awning</button>
   <button id="serep" aria-pressed="false">Ban serep</button>
   <button id="pintusamping" aria-pressed="false">Pintu samping</button>
+</div>
+<div id="gauge" hidden><b class="n" id="kmh">0</b> km/jam<span id="tilt">Miring 0°</span></div>
 </div>
 <div id="pads" hidden>
   <div id="stick" aria-label="Tuas kemudi: atas maju, bawah mundur, samping belok"><div id="knob"></div></div>
@@ -146,7 +162,10 @@ body.fitur #say{max-width:calc(100vw - 232px)}
     <button id="act" class="go" hidden>Duduk</button>
     <button id="act2" hidden></button>
     <button id="solat" hidden></button>
-    <button id="sapa">Sapa sekitar</button>
+    <div id="gerak">
+      <button id="sapa" aria-label="Sapa sekitar"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="9.500" cy="5" r="2.600" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" d="M9.500 10V15M9.500 10.300 5.700 14.300M9.500 10.300 14.300 9.800 16 5M9.500 15 7 21.300M9.500 15 12.300 21.300"/><path fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" d="M18.700 6.600A5 5 0 0 0 18.300 2.400M21.300 7.300A8 8 0 0 0 20.800 1.500"/></svg></button>
+      <button id="lompat" aria-label="Lompat"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><circle cx="12.500" cy="3.700" r="2.400" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" d="M12.300 8.300 11.700 12.600M12.200 8.500 7.500 6.200 6 2.800M12.300 8.500 17 7.300 19.300 4M11.700 12.600 15.800 13.700 14.800 17.500M11.700 12.600 8.300 15.200 4.800 14.500"/><path fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" d="M8 21.500H16M5.500 18.800V20.800M18.500 18.800V20.800"/></svg></button>
+    </div>
   </div>
 </div>
 <div id="bag" hidden></div>
@@ -171,7 +190,7 @@ body.fitur #say{max-width:calc(100vw - 232px)}
 #cerita #siapa+#kata{margin-top:-8px}
 #cerita[hidden]{display:none}
 #lewati{justify-self:end}
-body.cerita #hud,body.cerita #tools,body.cerita #pads,body.cerita #say{visibility:hidden}
+body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibility:hidden}
 #cover{position:fixed;inset:0;display:grid;align-content:end;gap:12px;padding:24px max(20px,5vw) calc(28px + env(safe-area-inset-bottom,0px)*.6);background:linear-gradient(180deg,rgba(20,37,28,.05) 20%,rgba(14,28,20,.9) 72%);overflow:auto}
 #cover h1{font-size:clamp(44px,11vw,84px)}
 #cover p{margin:0;max-width:56ch}
@@ -194,7 +213,7 @@ body.cerita #hud,body.cerita #tools,body.cerita #pads,body.cerita #say{visibilit
   <p id="ctext">Bantu Ray menjadi anak mandiri di Kota Namlea.</p>
   <div id="load"><u></u></div>
   <div class="row"><button id="start" class="go" disabled>Memuat truk</button><button id="start0" hidden>Mulai dari awal</button><button id="penuh0" aria-pressed="false" hidden>Layar penuh</button></div>
-  <p class="note" id="cnote">Di ponsel pakai tuas dan tombol. Di komputer: WASD atau panah, Spasi untuk rem, C kamera, F pemotong, L lampu, V wiper, E parkir atau duduk. Geser layar untuk melihat sekeliling. Ini ilustrasi, bukan uji truk: pegas, traksi, dan batas gulingnya disederhanakan.</p>
+  <p class="note" id="cnote">Di ponsel pakai tuas dan tombol. Di komputer: WASD atau panah, Spasi untuk rem atau lompat, H menyapa, I misi, C kamera, F pemotong, L lampu, V wiper, E parkir atau duduk. Geser layar untuk melihat sekeliling. Ini ilustrasi, bukan uji truk: pegas, traksi, dan batas gulingnya disederhanakan.</p>
 </div>
 
 <div id="atur" role="dialog" aria-modal="true" aria-labelledby="aturjudul" hidden><div class="kotak">
@@ -225,6 +244,9 @@ body.cerita #hud,body.cerita #tools,body.cerita #pads,body.cerita #say{visibilit
 <script src="kota.js"></script>
 <script src="pelabuhan.js"></script>
 <script src="dermaga.js"></script>
+<script src="timur.js"></script>
+<script src="taman.js"></script>
+<script src="selatan.js"></script>
 <script src="orang.js"></script>
 <script src="tempat.js"></script>
 <script src="world.js"></script>

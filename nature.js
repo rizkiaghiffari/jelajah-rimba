@@ -88,6 +88,15 @@ const Nature = (() => {
     }
     return s.done()
   }
+  // Cemara: batang lurus, tajuk kerucut renggang dengan dahan mendatar yang ujungnya sedikit naik.
+  function cemara(n, big, sd) {
+    seed = sd; const s = shape(); s.limb('bark', V(0, -.3, 0), V(.05, 4.6, 0), .2, .12, 7, grey(.86)); s.limb('bark', V(.05, 4.6, 0), V(0, 9, .04), .12, .025, 6, grey(.8))
+    const jari = y => .14 + 1.85 * Math.pow(sm(9.8, 1.9, y), .85) * (.55 + .45 * sm(1.3, 2.7, y)); for (let i = 0; i < 16; i++) { const y = 2 + i * .4, a = i * 2.4, r = jari(y) * .85; s.limb('bark', V(0, y, 0), V(Math.cos(a) * r, y + .5 + .2 * r, Math.sin(a) * r), .035, .01, 4, grey(.7), .4) }
+    for (let i = 0; i < n; i++) { const u = (i + rnd()) / n, y = 1.9 + 7.4 * (1 - Math.sqrt(1 - u * .985)), a = i * 2.4 + R(-.5, .5), r = jari(y) * R(.3, 1), w = R(.8, 1.3) * big * (.5 + .5 * sm(9.8, 6, y)), at = V(Math.cos(a) * r, y + .3 * r, Math.sin(a) * r)
+      const m = new THREE.Matrix4().compose(at, new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(Math.cos(a), R(.5, 1.2), Math.sin(a)).normalize()).multiply(E(0, R(0, 6.28), 0)), V(w * .75, w * 1.2, 1)); m.multiply(new THREE.Matrix4().makeTranslation(0, -.45, 0))
+      s.card('leaf', m, p => V(p.x, .5, p.z).normalize(), p => grey(.4 + .6 * sm(.2, 1.7, Math.hypot(p.x, p.z)) * (.7 + .3 * sm(1, 8, p.y))), p => sm(2, 9, p.y) * .9) }
+    return s.done()
+  }
   // Glodokan tiang: tajuk kerucut ramping, daunnya menjuntai dari pucuk sampai dekat tanah.
   function glodokan(n, big, sd) {
     seed = sd; const s = shape(); s.limb('bark', V(0, -.3, 0), V(0, 8.4, 0), .15, .03, 6, grey(.7))
@@ -241,5 +250,5 @@ void main(){
  float x=abs(u.x-.5+(n-.5)*.7*u.y)*2.,h=1.-u.y,e=h*(1.-x*x*1.6)+(n-.5)*1.5*u.y;e=smoothstep(.12,.62,e)*smoothstep(0.,.08,u.y+.05)*smoothstep(1.,.6,u.y);
  vec3 c=mix(vec3(.9,.16,.02),vec3(1.,.72,.25),smoothstep(.25,.9,e*h*1.3));gl_FragColor=vec4(c*e*.62,e);}` })
 
-  return { flame, flameShape, time, atlas, broad, glodokan, kayuPutih, grass, bush, leafy, depth, soil, ripple, ground, rock, water, tile, SUN, rnd, set seed(v) { seed = v } }
+  return { flame, flameShape, time, atlas, broad, glodokan, cemara, kayuPutih, grass, bush, leafy, depth, soil, ripple, ground, rock, water, tile, SUN, rnd, set seed(v) { seed = v } }
 })()

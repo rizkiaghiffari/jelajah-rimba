@@ -27,6 +27,8 @@ Tombol **Layar penuh** menyembunyikan bilah browser. Di iPhone, pakai **Bagikan 
 | `kota.js`, `aspal.js`, `namlea.js` | Jaringan jalan, aspal, dan bangunan kota |
 | `pelabuhan.js`, `cerita.js` | Kedua pelabuhan, kapal ferry, dan cerita pembuka |
 | `penginapan.js`, `tempat.js` | Penginapan, swalayan, tempat makan, masjid, dan bundaran |
+| `timur.js`, `taman.js` | Namlea timur sampai Kantor Bupati, dan Taman Al Buruuj |
+| `selatan.js` | Namlea selatan sampai Simpang Lima Park |
 | `ruang.js` | Dinding dan perabot ruang dalam |
 | `mobil.js` | Mobil parkir |
 | `warga.js`, `orang.js` | Warga dan bentuk orang dewasa |
