@@ -2,12 +2,12 @@
 // Letaknya dari Google Maps. Bentuknya mengikuti ketel tradisional Pulau Buru di foto: pondok beratap daun sagu, ketel kayu bersabuk besi di atas tungku, bak pendingin, dan tumpukan daun.
 const Ketel = (() => {
   const Q = Math.PI / 2, LT = Kota.LOT; let sd = 2477; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, pilih = l => l[Math.floor(rnd() * l.length)]
-  const D = [{ id: 'ksagu', L: LT.ksagu, n: 'Ketel Pohon Sagu', d: 'penyulingan kayu putih di jalan tanah belakang Tatanggo', m: 1 }, { id: 'kpepaya', L: LT.kpepaya, n: 'Ketel Pohon Papaya', d: 'penyulingan kayu putih di ujung jalan ketel', m: -1 }, { id: 'kmere', L: LT.kmere, n: 'Ketel Mere dan Batu Karang', d: 'penyulingan kayu putih di Lorong Bandar Angin', m: 1 }]
+  const D = [{ id: 'ksagu', L: LT.ksagu, n: 'Ketel Pohon Sagu', d: 'penyulingan kayu putih di jalan tanah belakang Tatanggo', m: 1 }, { id: 'kpepaya', L: LT.kpepaya, n: 'Ketel Pohon Papaya', d: 'penyulingan kayu putih di ujung jalan ketel', m: -1 }, { id: 'kmere', L: LT.kmere, n: 'Ketel Mere dan Batu Karang', d: 'penyulingan kayu putih di Jl. Bandar Angin', m: 1 }]
   // m: 1 atau -1, bila -1 isi pondok dicerminkan. Timbangan: tempat menimbang dan menjual daun.
   for (const q of D) { q.T = (u, v) => q.L.t(u * q.m, v); q.timbang = q.T(3.3, 3.1); q.berdiri = q.T(3.3, 3.85); q.orang = null }
   const PARKIR = D.map(q => { const [x, z] = q.T(-3.6, 9); return { x, z, id: q.id, n: q.n, d: q.d, keran: q.T(9.6, .4), ka: q.L.a, jauh: 78, darat: 1, ketel: 1 } }), TITIK = {}; D.forEach((q, i) => { const [x, z] = q.T(-3.6, 9); TITIK[-730 - i] = [x, z, q.L.a + Q] })
   // Kebun kayu putih liar di lahan kosong: [x, z, jari-jari, jumlah, nama].
-  const KEBUN = [[-470, -652, 27, 11], [-560, -556, 30, 9], [-352, -478, 32, 8], [8, -122, 25, 7], [84, -114, 22, 7], [246, -110, 25, 8], [334, -92, 20, 6], [-1236, 200, 28, 11], [-1286, 314, 26, 8], [-1118, 166, 22, 7], [132, -792, 26, 8], [-1086, -1742, 25, 7]]
+  const KEBUN = [[-470, -652, 27, 11], [-560, -556, 30, 9], [-352, -478, 32, 8], [8, -122, 25, 7], [84, -114, 22, 7], [246, -110, 25, 8], [334, -92, 20, 6], [-1236, 200, 28, 11], [-1286, 314, 26, 8], [-1118, 166, 22, 7], [132, -792, 26, 8], [-1000, -1568, 26, 8]]
   const POHON = [], KG = 2.5, PENUH = 10, MUATAN = { truk: 60, mobil: 40, motor: 20 }, TUMBUH = 1440
 
   // ---- Keranjang bambu tinggi, lebar di atas, dianyam miring. r: jari-jari mulut.

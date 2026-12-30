@@ -14,7 +14,7 @@ const Derm = (() => {
   const kejalan = (x, z) => Math.min(Pel.jalan(x, z)[0], Kota.jalan(x, z)[0]), I = { gapura: 0, papan: dekat(R, [-520, -1497]), sen: di(R, 1500, 120), tk: di(R, 1532, 225), tkb: di(R, 1455, 258), naik: di(R, 1440, 240), rmh: di(R, 1362, 92), bl: di(R, 1310, 72), sp: di(R, 1150, 101) }
 
   // ---- Tumbuhan, dihitung sebelum dunia dibangun.
-  const POHON = [], PERDU = [], RUMPUT = [], GLODOK = []
+  const POHON = [], PERDU = [], RUMPUT = [], GLODOK = [], MED = []
   const rumah = [[...titik(R, I.tk - 2, 14.5)], [...titik(R, di(R, 1336, 77), -21.5)]] // rumah pirus dan rumah beratap biru
   const sah = (x, z, j) => kejalan(x, z) > j && !Pel.halaman(x, z) && Pel.dalam(x, z, Pel.PANTAI) && Pel.bebas(x, z, 2.4) && rumah.every(r => Math.hypot(r[0] - x, r[1] - z) > 9)
   const pohon = (x, z, s, k = 1) => { if (POHON.some(t => Math.hypot(t.x - x, t.z - z) < 3.4) || Pel.POHON.some(t => Math.hypot(t.x - x, t.z - z) < 3)) return; POHON.push({ x, z, s: s * (.9 + rnd() * .25), a: rnd() * 6, k, r: .36 }) }
@@ -31,9 +31,9 @@ const Derm = (() => {
     for (const [x, z] of susur(R, di(R, 1118, 109), di(R, 1010, 126), 1.5, -6.6)) PERDU.push({ x, z, s: 1.1 + rnd() * .3, a: rnd() * 6 })
     // Glodokan tiang: sebaris sebelum tikungan, dan berselang dengan perdu di median boulevard.
     for (const [x, z] of susur(R, di(R, 1512, 158), di(R, 1531, 222), 4.2, -5.1)) GLODOK.push({ x, z, s: 1 + rnd() * .2, a: rnd() * 6, k: 2, r: .3 })
-    for (const j of Kota.JALAN) { if (j.n == 'Jl. Pendidikan') continue; let jr = 0, lp = 14, n = 0; const t = j.t; for (let i = 1; i < t.length; i++) { const L = Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]); jr += L; lp += L; const [x, z] = t[i]; if (!Kota.median(x, z) || !Kota.median(...t[i - 1]) || Math.hypot(x + 522.6, z + 1472) < 4) continue; if (lp > 34) { lp = 0; jr = 3 } else if (jr > 7) { jr = 0; if (n++ % 2 == 0 && Math.hypot(x + 522.6, z + 1472) > 15) GLODOK.push({ x, z, s: .82 + rnd() * .2, a: rnd() * 6, k: 2, r: .3, med: 1 }) } } }
+    for (const j of Kota.JALAN) { if (j.n == 'Jl. Pendidikan') continue; let jr = 0, lp = 14, n = 0; const t = j.t; for (let i = 1; i < t.length; i++) { const L = Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]); jr += L; lp += L; const [x, z] = t[i]; if (!Kota.median(x, z) || !Kota.median(...t[i - 1]) || Math.hypot(x + 522.6, z + 1472) < 4) continue; if (lp > 34) { lp = 0; jr = 3 } else if (jr > 7) { jr = 0; if (j == Kawasan.YANI && x < -838 || j == Kawasan.AGUNG) { if (Math.hypot(x + 1398, z + 886) < 11) { MED.push({ x, z, med: 1 }); continue } const q = j == Kawasan.YANI ? 0 : n % 6, m = { x, z, a: rnd() * 6, r: .3, med: 1 }; n++; if (q == 0 || q == 3) POHON.push({ ...m, s: 1.08 + rnd() * .24, k: 0 }); else if (q == 1) POHON.push({ ...m, s: .85 + rnd() * .2, k: 2 }); else { PERDU.push({ x, z, s: 1.25 + rnd() * .3, a: rnd() * 6 }); if (q != 5) Kawasan.BUNGA.push([x, z]) } MED.push(m); continue } if (n++ % 2 == 0 && Math.hypot(x + 522.6, z + 1472) > 15) GLODOK.push({ x, z, s: .82 + rnd() * .2, a: rnd() * 6, k: 2, r: .3, med: 1 }) } } }
     for (const [x, y] of [[1350, 412], [1362, 424], [1258, 258], [1300, 300], [1380, 386]]) { const p = B(x, y); if (kejalan(...p) > 4) Pel.KELAPA.push({ x: p[0], z: p[1] }) } }
-  const adaGlod = (x, z) => GLODOK.some(g => g.med && Math.abs(g.x - x) < .01 && Math.abs(g.z - z) < .01)
+  const adaGlod = (x, z) => [...GLODOK, ...MED].some(g => g.med && Math.abs(g.x - x) < .01 && Math.abs(g.z - z) < .01)
 
   function build(scene, W) {
     const { keep, solids, base } = W, { box, cyl, geo, pelana, limas, papan } = Namlea.alat, M = World.M, merge = World.merge, datar = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })

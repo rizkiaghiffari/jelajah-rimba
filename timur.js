@@ -103,5 +103,6 @@ const Timur = (() => {
     for (const [x, z, r, j, w] of [[-1579, -1064.6, 0, 'suvBesar', '#23272b'], [-1583, -1064.6, 0, 'mpvBesar', '#e9e9e6'], [-1637, -1064.6, 0, 'mpvKecil', '#8d9398'], [-1641, -1064.6, 0, 'suvBadan', '#6b1f22'], [-1563, -1200, .2, 'pikap', '#e9e9e6']]) { Mobil.taruh(x, base(x, z) + .03, z, r, j, w); for (const q of [-1.1, 1.1]) padat(x + q * Math.sin(r), z + q * Math.cos(r), .95) }
     for (const [i, l] of L) { const [e, f] = i.split(',').map(Number), z = e * 70 + 35, g = merge(l, 1); g.computeBoundingBox(); const t = new THREE.Mesh(g, datar); t.castShadow = t.receiveShadow = true; scene.add(keep(t, z, true, g.boundingBox.min.x, g.boundingBox.max.x)); W.chunks[W.chunks.length - 1].far = 300 }
   }
+  for (const l of [POHON, PERDU, RUMPUT]) Kota.buangMart(l, .8)
   return { POHON, PERDU, RUMPUT, PARKIR, MULAI, RUMAH, build }
 })()

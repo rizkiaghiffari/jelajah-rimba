@@ -9,7 +9,7 @@ const Pasar = (() => {
   const neg = l => l.map(q => [-q[0], -q[1], ...q.slice(2)])
   const rangka = (x, z, a) => { const c = Math.cos(a), s = Math.sin(a); return { x, z, a, y: 0, t: (u, v) => [x + u * c + v * s, z - u * s + v * c] } }
   // [x, z, panjang, dalam, putaran, tinggi, atap, dinding, jenis atap] p pelana, l limas, d datar.
-  const BESAR = neg([[1135.4, 2176.8, 20, 6.6, 28, 3.8, '#8a4f47', '#efe6d0', 'p'], [1205, 2086, 15, 13, -14, 7.4, '#d9c4ba', '#f3efe6', 'd'], [1180, 2083, 32, 5.6, 69, 3.8, '#a5786c', '#efe6d0', 'p'], [1267.5, 2092, 14, 13, 0, 4, '#6d3f38', '#ece4d2', 'l'], [1296, 2091, 12, 6, -55, 3.6, '#7a4a40', '#ece4d2', 'p'],
+  const BESAR = neg([[1135.4, 2176.8, 20, 6.6, 28, 3.8, '#8a4f47', '#efe6d0', 'p'], [1205, 2086, 15, 13, -14, 7.2, '#7d6658', '#f4f2ec', 'l'], [1180, 2083, 32, 5.6, 69, 3.8, '#a5786c', '#efe6d0', 'p'], [1267.5, 2092, 14, 13, 0, 4, '#6d3f38', '#ece4d2', 'l'], [1296, 2091, 12, 6, -55, 3.6, '#7a4a40', '#ece4d2', 'p'],
     [1247.4, 2380, 13, 7, 90, 7, '#6f4640', '#d9cdb8', 'p'], [1247.6, 2400, 19, 7, 88, 6.4, '#7d4a42', '#e2d6bf', 'p'], [1287, 2181, 21, 17, 39, 7, '#a8737a', '#efe9de', 'l'], [1288, 2203, 16, 9.6, 48, 5, '#b0666a', '#efe9de', 'p'], [1238.4, 2216.4, 9, 14, 38, 7, '#b9bbb6', '#e2dfd4', 'd'], [1267, 2245, 11, 9, 38, 7.6, '#8f7f78', '#cfd6e0', 'l'], [1209, 2263, 18, 9, -36, 4.6, '#c06a58', '#f0e8d8', 'l'], [1226, 2266.5, 12, 8, 40, 4, '#c47a68', '#f0e8d8', 'p'],
     [1324, 2270, 20, 6, -48, 4, '#8a5048', '#efe6d0', 'p'], [1381, 2327, 17, 8, -48, 4.4, '#b5604e', '#efe4cc', 'l'], [1415, 2328, 19, 4.6, 40, 3.8, '#a5503f', '#efe4cc', 'p'], [1318, 2341, 17, 6.4, -30, 6.4, '#b5564c', '#f0e8d8', 'p'], [1368, 2391.5, 22, 15, 42, 6.6, '#c3c7c8', '#dfe4e6', 'p'],
     [1436, 2371, 27, 6.4, -52, 4, '#c0684c', '#f0e4c8', 'p'], [1446, 2361.5, 15, 5.6, 42, 4, '#b0564c', '#f0e4c8', 'p'], [1434.5, 2366, 9, 5, -52, 4, '#b0564c', '#f0e4c8', 'p'], [1423.5, 2383, 11, 6, 40, 3.8, '#a85048', '#f0e4c8', 'l'],
@@ -55,7 +55,7 @@ const Pasar = (() => {
     const diB = (x, z, r, u, v) => [x + u * Math.cos(r) + v * Math.sin(r), z - u * Math.sin(r) + v * Math.cos(r)]
     // ---- Laut di barat dan selatan kota lama.
     { const S = W.span, dal = (x, z) => { const d = Kota.pantai(x, z); return d > 8 ? 3 : -.9 - 3.6 * Math.min(1, Math.max(0, -d / 34)) }
-      for (const [xs, zs, f, zc] of [[[-1900, -1800, ...S(-1700, -900, 10), -840, -782], [...S(-2800, -2100, 10), ...S(-2080, -1860, 20)], dal, -2450], [[-2600, -2200, -1900, -1500, -1100, -782], [-3300, -3000, -2800], () => -4.6, -2900], [[-782, -500, -200, 180], [-3300, -2800, -2500, -2250], () => -4.6, -2700]]) { const m = W.pool(xs, zs, LAUT, () => [.03, .05], zc, f); m.frustumCulled = false; jauh(760) } }
+      for (const [xs, zs, f, zc] of [[[-1900, -1800, ...S(-1700, -900, 10), -840, -782], S(-2800, -2100, 10), dal, -2450], [[...S(-1700, -960, 20), ...S(-950, -782, 7)], S(-2100, -1846, 7), dal, -1975], [[-2600, -2200, -1900, -1500, -1100, -782], [-3300, -3000, -2800], () => -4.6, -2900], [[-782, -500, -200, 180], [-3300, -2800, -2500, -2250], () => -4.6, -2700]]) { const m = W.pool(xs, zs, LAUT, () => [.03, .05], zc, f); m.frustumCulled = false; jauh(760) } }
     // ---- Rumah dan toko. Yang jauh dari jalan dibuat lebih sederhana.
     { const CAT = ['#e6dcc2', '#cfe0d8', '#e8c9a8', '#dcd8ce', '#f0ead8', '#b9d3c4', '#e5b9a0', '#cdd9a8', '#d9cfe0', '#f2efe6', '#a9c4cf', '#e9d08a'], RAMAI = /Flamboyan|Beringin|Pasar|Pattimura|Terminal|Kenanga|Lorong pasar/
       for (const { x, z, w, d, a, c, jauh: jh, pt } of RUMAH) { const pg = pt < 3.5, y = pg ? 1.5 : alas(x, z, w, d, a), J = Kota.jalan(x, z), cat = pilih(CAT), ks = pilih(['#6b4a30', '#f4f0e4', '#46606a']), dekat = J[0] < 6.5, ramai = J[4] && RAMAI.test(J[4].n), dua = dekat && ramai && rnd() < .3, t = (dua ? 5.6 : 2.8) + rnd() * .3, toko = dekat && rnd() < (ramai ? .72 : .3), pj = Math.max(w, d) > 1.35 * Math.min(w, d), tg = Math.min(w, d) * .18 + .45, mel = d > w
@@ -114,5 +114,6 @@ const Pasar = (() => {
     for (const [i, l] of L) { const [e] = i.split(',').map(Number), z = e * 60 + 30, g = merge(l, 1); g.computeBoundingBox(); const t = new THREE.Mesh(g, datar); t.castShadow = t.receiveShadow = true; scene.add(keep(t, z, true, g.boundingBox.min.x, g.boundingBox.max.x)); jauh(270); l.length = 0 }
     L.clear()
   }
+  Kota.buangMart(RUMAH, r => Math.min(r.w, r.d) * .45); for (const l of [POHON, PERDU, RUMPUT]) Kota.buangMart(l, .8)
   return { RUMAH, POHON, PERDU, RUMPUT, PARKIR, MULAI, LAPAK, KIOS, LOT, build }
 })()
