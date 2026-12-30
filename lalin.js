@@ -6,7 +6,7 @@ const Lalin = (() => {
 
   // Penghalang diam (rumah, pagar, pohon, mobil parkir) dalam petak 6 m, ditambah sedikit demi sedikit seiring kota dibentuk.
   const PD = new Map(); let nd = 0
-  const catat = () => { const S = World.solids, b = min(S.length, nd + 9000); for (; nd < b; nd++) { const q = S[nd], r = min(q.r, 7) + .9; for (let i = floor((q.x - r) / 6); i <= floor((q.x + r) / 6); i++) for (let j = floor((q.z - r) / 6); j <= floor((q.z + r) / 6); j++) { const k = i * 8192 + j; PD.has(k) ? PD.get(k).push(q) : PD.set(k, [q]) } } }
+  const catat = () => { const S = World.solids, b = min(S.length, nd + 9000); for (; nd < b; nd++) { const q = S[nd], X = q.X0 ?? q.x, r = min(q.r, 7) + .9; for (let i = floor((X - r) / 6); i <= floor((X + r) / 6); i++) for (let j = floor((q.z - r) / 6); j <= floor((q.z + r) / 6); j++) { const k = i * 8192 + j; PD.has(k) ? PD.get(k).push(q) : PD.set(k, [q]) } } }
   const kena = (x, z, r) => { const l = PD.get(floor(x / 6) * 8192 + floor(z / 6)); if (l) for (const q of l) if (!q.d && hypot(q.x - x, q.z - z) < q.r + r) return true; return false }
 
   // ---- Isi tiap kawasan: sedikit jenis saja supaya ringan. Pasar dan pesisir lebih banyak motor, sekitar kantor lebih banyak mobil.
@@ -135,8 +135,8 @@ const Lalin = (() => {
   const tick = (dt, K) => { if (!scene) return; if (!K.aktif) { if (mobil.length || jalanKaki.length) kosongkan(); lama = null; return } if (nd < World.solids.length) catat(); if (!siap) { while (nd < World.solids.length) catat(); mulai() } jam += dt
     const p = K.p, baru = !lama || hypot(p.x - lama[0], p.z - lama[1]) > 60; if (baru || !dt) { K.vx = K.vz = 0 } else { K.vx = (p.x - lama[0]) / dt; K.vz = (p.z - lama[1]) / dt } if (K.kaki) K.vx = K.vz = 0; K.laju = hypot(K.vx, K.vz); lama = [p.x, p.z]; if (baru) { kosongkan(); while (nd < World.solids.length) catat() } K.arah = K.kam.getWorldDirection(V); const jarak = o => hypot(o.x - p.x, o.z - p.z); nyalakan(p)
     // Lingkaran pemain: kendaraan yang dipakai atau diparkir, dan Ray kalau sedang berjalan kaki.
-    K.OB = [...Truck.lingkarT(), ...Sewa.UNIT.filter(u => u.root.visible && abs(u.root.position.x - p.x) < 200 && abs(u.root.position.z - p.z) < 200).flatMap(u => u.lingkar())]; if (K.kaki) K.OB.push({ x: p.x, z: p.z, r: .35, kaki: 1 })
-    const r = kadar(K.jam) * (K.lite ? .67 : 1), [a, b] = TAKAR[ramai], nm = Math.round(a * r), no = Math.round(b * r), F = World.kabut + 14
+    K.OB = [...Truck.lingkarT(), ...Sewa.UNIT.filter(u => u.root.visible && abs(u.root.position.x - p.x) < 200 && abs(u.root.position.z - p.z) < 200).flatMap(u => u.lingkar()), ...Kaki5.lingkar()]; if (K.kaki) K.OB.push({ x: p.x, z: p.z, r: .35, kaki: 1 })
+    const r = kadar(K.jam) * (K.lite ? .67 : 1), [a, b] = TAKAR[ramai], nm = Math.round(a * r), no = (K.jam > 23.8 || K.jam < 4.4) && hypot(p.x - PantaiMP.L.x, p.z - PantaiMP.L.z) < 90 ? 0 : Math.round(b * r), F = World.kabut + 14
     for (let i = mobil.length - 1; i >= 0; i--) { const o = mobil[i]; if (!jalankan(o, dt, K) || jarak(o) > F || mobil.length > nm && jarak(o) > F * .8) { lepas(o); mobil.splice(i, 1) } }
     for (let i = jalanKaki.length - 1; i >= 0; i--) { const o = jalanKaki[i]; if (!langkah(o, dt, K) || jarak(o) > 130 || jalanKaki.length > no && jarak(o) > 90) { buang(o); jalanKaki.splice(i, 1) } }
     if ((tunda -= dt) < 0 || baru) { tunda = .35; for (let k = baru ? 40 : 1; k--;) { if (mobil.length < nm) { const w = kawasan(p.x, p.z), t = random() < w.motor ? 1 : 0, a = tempat(t, K, baru); if (a) { const s = pilih(w.S), o = t ? kendaraan(s, pilih(Mobil.CM[s]), floor(random() * PK.length)) : kendaraan(pilih(w.M), pilih(WM_)); if (pasang(o, a, K)) mobil.push(o); else lepas(o) } } if (jalanKaki.length < no) { const a = tempat(2, K, baru); if (a) { const o = orangBaru(K); if (pasang(o, a, K)) { jalanKaki.push(o); Warga.orang.push(o) } else scene.remove(o.g) } } } } }

@@ -394,5 +394,5 @@ const f = new THREE.Mesh(Nature.flameShape(), blaze); f.position.set(fx, fy + .1
     const quality = q => { for (const m of thin) m.count = Math.round(m.userData.n * q) }
     return { garap, tampil() { return antre.length }, apiUlang() { cz = 1e9 }, setBrush, tick, quality, fire, sky, stars, farM, water }
   }
-  return { get kabut() { return kabut }, set kabut(v) { if (Math.abs(v - kabut) > 6 || v == 260) kabut = v }, tapak, airDi, deck, diUtara, bukit, kaki, TEC, lantaiTec, POM, dek, tepi, fokus, PARKIR: Pel.PARKIR, DARAT, LAUT, LAHAN, h, base, cx, rocks, brush, trees, solid, solids, holes, boulders, gap, rise, near, build, merge, M, CAMPS, BRIDGES, BUKIT, END, START, sm }
+  return { segar() { ns = -1 }, get kabut() { return kabut }, set kabut(v) { if (Math.abs(v - kabut) > 6 || v == 260) kabut = v }, tapak, airDi, deck, diUtara, bukit, kaki, TEC, lantaiTec, POM, dek, tepi, fokus, PARKIR: Pel.PARKIR, DARAT, LAUT, LAHAN, h, base, cx, rocks, brush, trees, solid, solids, holes, boulders, gap, rise, near, build, merge, M, CAMPS, BRIDGES, BUKIT, END, START, sm }
 })()

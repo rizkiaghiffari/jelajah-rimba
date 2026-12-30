@@ -16,6 +16,7 @@ const Namlea = (() => {
     for (let i = 0; i < T.length - 1; i++) { const [a, b] = T[i], [c, d] = T[i + 1]; p.push(b, d, c, b, c, a, s(b, -1), s(c, -1), s(d, -1), s(b, -1), s(a, -1), s(c, -1), a, c, s(c, -1), a, s(c, -1), s(a, -1)) }
     const [a, b] = T[0]; p.push(b, a, s(a, -1), b, s(a, -1), s(b, -1)); return geo(p)
   }
+  const PAGAR = [] // pagar depan rumah: [x, z, x, z]
   const papan = (txt, w, h, bg, fg, sub) => { const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * h / w); const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, 1024, c.height); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; let f = c.height * (sub ? .5 : .72); do { f -= 3; g.font = `700 ${f}px "Barlow Condensed","Arial Narrow",sans-serif` } while (g.measureText(txt).width > 950); g.fillText(txt, 512, c.height * (sub ? .36 : .54)); if (sub) { g.font = `600 ${c.height * .23}px "Barlow Condensed","Arial Narrow",sans-serif`; g.fillText(sub, 512, c.height * .77, 950) } const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: t })) }
 
   function build(scene, K) {
@@ -115,7 +116,7 @@ const Namlea = (() => {
       for (const u of [-w * .34, w * .22]) q.push([box(1.5, 1.25, .06), kusen, M(u, 1.85, d / 2 + .01)], [box(1.3, 1.05, .08), '#33464c', M(u, 1.85, d / 2 + .015)]); for (const s of [-1, 1]) q.push([box(.08, 1, 1.2), '#33464c', M(s * w / 2, 1.8, -.5)])
       if (rnd() < .75) { q.push([box(w * .62, .1, 2.4), atap, M(-w * .1, 2.75, d / 2 + 1.1, 1, 1, 1, 0, .1)], [box(w * .62, .22, 2.3), '#b5ae9c', M(-w * .1, .16, d / 2 + 1.1)]); for (const s of [-1, 1]) q.push([box(.13, 2.5, .13), '#efe9da', M(-w * .1 + s * w * .28, 1.4, d / 2 + 2.05)]) }
       if (rnd() < .4) q.push([cyl(.55, 1.3, 12), '#d9782c', M(w / 2 - .8, h + 2.6, -d / 2 + .3)], [box(1.2, .1, 1.2), '#77766c', M(w / 2 - .8, h + 1.9, -d / 2 + .3)], ...[-.5, .5].map(s => [box(.1, h + 2, .1), '#77766c', M(w / 2 - .8 + s, (h + 2) / 2, -d / 2 + .3)]))
-      if (rnd() < .5) { const f = d / 2 + 4; for (let u = -w / 2 - .6; u <= w / 2 + .6; u += (w + 1.2) / 6) q.push([box(.1, .95, .1), '#efe9da', M(u, .4, f)]); q.push([box(w * .52, .07, .05), '#efe9da', M(-w * .28, .7, f)], [box(w * .3, .07, .05), '#efe9da', M(w * .4, .7, f)]) }
+      if (rnd() < .5) { const f = d / 2 + 4; { const c = Math.cos(a), n = Math.sin(a), b = w / 2 + .6; PAGAR.push([x - b * c + f * n, z + b * n + f * c, x + b * c + f * n, z - b * n + f * c]) } for (let u = -w / 2 - .6; u <= w / 2 + .6; u += (w + 1.2) / 6) q.push([box(.1, .95, .1), '#efe9da', M(u, .4, f)]); q.push([box(w * .52, .07, .05), '#efe9da', M(-w * .28, .7, f)], [box(w * .3, .07, .05), '#efe9da', M(w * .4, .7, f)]) }
       taruh(x, y, z, a, q); kelilingi(x, z, a, w, d)
     }
     const deret = (n, warna) => { const q = []; for (let i = 0; i < n; i++) { const u = (i - (n - 1) / 2) * 4.2, c = pilih(warna); q.push([box(4.15, 6.6, 9), c, M(u, 3.3, 0)], [box(3.5, 2.6, .1), pilih(['#5b7f8c', '#8c8f90', '#7f5b4a', '#a9adb0']), M(u, 1.5, 4.5)], [box(4.15, .12, 1.8), pilih(['#2f7f6d', '#c65a3c', '#d9a83c', '#3c6f9c']), M(u, 3.15, 5.3, 1, 1, 1, 0, .16)], [box(2.8, 1.2, .08), '#33464c', M(u, 5, 4.5)], [box(4.15, .5, .3), '#f0ead8', M(u, 6.7, 4.4)]); for (let k = -1; k <= 1; k++) q.push([box(.05, 2.6, .12), '#6b6f70', M(u + k * .9, 1.5, 4.51)]) } return q }
@@ -144,7 +145,7 @@ const Namlea = (() => {
       K.inst(merge(batang), daun, (o, e) => { o.position.set(e.x, base(e.x, e.z) - .05, e.z); o.rotation.set(0, e.a, 0); o.scale.setScalar(e.s) }, true, datar) }
 
     // ---- Papan jalan.
-    Pel.build(scene, K); Cerita.build(scene, K); Derm.build(scene, K); Inap.build(scene, K); Tempat.build(scene, K); Timur.build(scene, K); Taman.build(scene, K); Selatan.build(scene, K); Pasar.build(scene, K); Utara.build(scene, K); Pal5.build(scene, K); MerahPutih.build(scene, K); PantaiMP.build(scene, K); Jami.build(scene, K); Kawasan.build(scene, K); Bandar.build(scene, K); Indomart.build(scene, K); Swalayan.build(scene, K); Spbu.build(scene, K); Ketel.build(scene, K); Mobil.sebar(scene, K); Warga.build(scene, K); Lalin.build(scene)
+    Pel.build(scene, K); Cerita.build(scene, K); Derm.build(scene, K); Inap.build(scene, K); Tempat.build(scene, K); Timur.build(scene, K); Taman.build(scene, K); Selatan.build(scene, K); Pasar.build(scene, K); Utara.build(scene, K); Pal5.build(scene, K); MerahPutih.build(scene, K); PantaiMP.build(scene, K); Jami.build(scene, K); Kawasan.build(scene, K); Bandar.build(scene, K); Indomart.build(scene, K); Swalayan.build(scene, K); Spbu.build(scene, K); Ketel.build(scene, K); Mobil.sebar(scene, K); Warga.build(scene, K); Lalin.build(scene); Kaki5.build(scene)
   }
-  return { build, alat: { box, cyl, geo, pelana, limas, lambung, papan } }
+  return { PAGAR, build, alat: { box, cyl, geo, pelana, limas, lambung, papan } }
 })()
