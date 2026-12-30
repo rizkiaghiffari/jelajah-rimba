@@ -212,5 +212,5 @@ const Kaki5 = (() => {
   const lingkar = () => [...LAPAK.filter(l => l.mobil && l.v).flatMap(l => [-1.4, 0, 1.4].map(q => ({ x: l.v.x + sin(l.v.a) * q, z: l.v.z + cos(l.v.a) * q, r: .85 }))), ...tamu.map(g => ({ x: g.x, z: g.z, r: .32, kaki: 1 }))]
   const lapakDekat = (p, r = 1.9) => { let b = null, d = r; for (const l of LAPAK) { if (!l.buka || l.warung || !l.o) continue; const [x, z] = l.mobil ? l.antre[0].p : l.L.t(l.uc, 1.0), e = hypot(x - p.x, z - p.z); if (e < d) { d = e; b = l } } return b }
   const pmpBuka = () => { const S = SITUS.find(q => q.id == 'pmp'); return !!(S && S.warung && S.warung.buka) }
-  return { build, tick, lingkar, lapakDekat, pmpBuka, rangka, LAPAK, SITUS, tamu, INFO, menit, get akar() { return akar }, get tau() { return tau }, tahap: l => tahap(l, menit(tau)), jalur, get T() { return tick.t } }
+  return { build, tick, lingkar, lapakDekat, pmpBuka, rangka, LAPAK, SITUS, tamu, INFO, menit, get akar() { return akar }, get lampu() { return lampuT }, get tau() { return tau }, tahap: l => tahap(l, menit(tau)), jalur, get T() { return tick.t } }
 })()
