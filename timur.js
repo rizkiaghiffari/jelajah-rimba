@@ -13,7 +13,7 @@ const Timur = (() => {
     D: [[200, 695, 26, 46, m], [195, 780, 28, 52, m], [222, 797, 18, 24, m], [1132, 443, 13, 13, m]] }
   // Daerah yang tidak boleh ditumbuhi: [x, z, setengah lebar, setengah dalam].
   const KOSONG = [[X0, -1090, 47, 36], [X0, -1150, 38, 34], [-1462.5, -1058, 46, 46], [-1570.3, -962, 22, 23], [-1552, -1211, 20, 26], [-1581.3, -1031.3, 11, 11], [-1385, -1410, 24, 26], [X0, -1035, 14, 28], [-1476, -943, 57, 53]]
-  for (const [s, l] of Object.entries(RUMAH)) for (const q of l) { const [x, z] = ke(s, q[0], q[1]); q.push(x, z); KOSONG.push([x, z, q[2] * .183 + 1.5, q[3] * .183 + 1.5]) }
+  for (const [s, l] of Object.entries(RUMAH)) { for (const q of l) { const [x, z] = ke(s, q[0], q[1]); q.push(x, z) } RUMAH[s] = l.filter(q => !Kota.diMart(q[5], q[6], 2)); for (const q of RUMAH[s]) KOSONG.push([q[5], q[6], q[2] * .183 + 1.5, q[3] * .183 + 1.5]) }
   const sah = (x, z, j, r = 0) => Kota.jalan(x, z)[0] > j && KOSONG.every(q => Math.abs(q[0] - x) > q[2] + r || Math.abs(q[1] - z) > q[3] + r), POHON = [], PERDU = [], RUMPUT = []
   const pohon = (x, z, s, j = 2.4, k = 1) => { if (Kota.jalan(x, z)[0] > j && !POHON.some(t => Math.abs(t.x - x) < 3.4 && Math.hypot(t.x - x, t.z - z) < 3.4)) POHON.push({ x, z, s: s * (.85 + rnd() * .3), a: rnd() * 6, k, r: .36 }) }
   { // Rumpun pohon yang tampak gelap di citra: [x, z, setengah lebar, setengah dalam, jumlah, besar].

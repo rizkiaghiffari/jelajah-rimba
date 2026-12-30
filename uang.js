@@ -4,9 +4,9 @@ const Uang = (() => {
   const KAMAR = 300000, SOLAR = 6800, BENSIN = 10000, TANGKI = 120, BELANJA = 700000
   // Kiriman papa: 3 malam di Tectona, 2 kali tangki penuh, dan belanja dapur seminggu, dibulatkan ke atas.
   const KIRIMAN = Math.ceil((3 * KAMAR + 2 * TANGKI * SOLAR + BELANJA) / 50000) * 50000
-  const ION = { tomat: 8, wortel: 8, jagung: 6, kangkung: 5, bayam: 5, terong: 7, pisang: 15, jeruk: 15, mangga: 15, ikan: 30, ayam: 35, telur: 15, tempe: 8, susu: 10, jus: 12, roti: 18, merah: 150, biru: 150, kuning: 150 }
+  const ION = { tomat: 8, wortel: 8, jagung: 6, kangkung: 5, bayam: 5, terong: 7, pisang: 15, jeruk: 15, mangga: 15, ikan: 30, ayam: 35, telur: 15, tempe: 8, susu: 10, jus: 12, roti: 18, kentang: 12, kol: 10, apel: 25, anggur: 30, udang: 45, sosis: 20, tahu: 6, mi: 4, yoghurt: 10, air: 4, teh: 5, biskuit: 9, wafer: 8, keripik: 12, kacang: 8, cokelat: 14, merah: 150, biru: 150, kuning: 150 }
   // Indomart: pilihannya sedikit, harganya sedikit di atas Ion Market.
-  const MART = { roti: 19, susu: 11, jus: 13, telur: 17, pisang: 17, jeruk: 17 }
+  const MART = { roti: 19, susu: 11, jus: 13, telur: 17, pisang: 17, jeruk: 17, apel: 27, mi: 4.5, yoghurt: 11, air: 4.5, teh: 5.5, biskuit: 10, wafer: 9, keripik: 13, kacang: 9, cokelat: 15 }
   const PASAR = { tomat: 6, jagung: 5, kangkung: 4, bayam: 4, terong: 5, pisang: 12, jeruk: 12, mangga: 12, ikan: 25, ayam: 32, telur: 12, tempe: 6 }
   const MENU = {
     kopi: { roti: 18, pisang: 15, goreng: 25, cokelat: 18, kopisusu: 18, esteh: 8, alpukat: 18 },

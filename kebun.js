@@ -7,7 +7,11 @@ const Kebun = (() => {
     terong: { n: 'terong', j: 'sayur', c: '#5b2f6e', kerja: 'Petik terong' }, bayam: { n: 'bayam', j: 'sayur', c: '#3f7d35', kerja: 'Panen bayam' },
     pisang: { n: 'pisang', j: 'buah', c: '#f2d343', kerja: 'Petik pisang' }, jeruk: { n: 'jeruk', j: 'buah', c: '#f08c1e', kerja: 'Petik jeruk' }, mangga: { n: 'mangga', j: 'buah', c: '#e0a83a', kerja: 'Petik mangga' },
     ikan: { n: 'ikan', j: 'ikan', c: '#8fa3a8' },
-    ayam: { n: 'ayam', j: 'ayam', c: '#e8b9a0' }, telur: { n: 'telur', j: 'telur', c: '#d9a878' }, tempe: { n: 'tempe', j: 'tempe', c: '#e0cfa2' }, roti: { n: 'roti', j: 'roti', c: '#c98a45' }, susu: { n: 'susu', j: 'susu', c: '#f6f6f2' }, jus: { n: 'jus jambu', j: 'jus', c: '#e0607a' } }
+    ayam: { n: 'ayam', j: 'ayam', c: '#e8b9a0' }, telur: { n: 'telur', j: 'telur', c: '#d9a878' }, tempe: { n: 'tempe', j: 'tempe', c: '#e0cfa2' }, roti: { n: 'roti', j: 'roti', c: '#c98a45' }, susu: { n: 'susu', j: 'susu', c: '#f6f6f2' }, jus: { n: 'jus jambu', j: 'jus', c: '#e0607a' },
+    kentang: { n: 'kentang', j: 'kentang', c: '#c9a262' }, kol: { n: 'kol', j: 'sayur', c: '#a9c97a' }, apel: { n: 'apel', j: 'buah', c: '#c9302c' }, anggur: { n: 'anggur', j: 'buah', c: '#6b2f6f' },
+    udang: { n: 'udang', j: 'udang', c: '#ee8a5c' }, sosis: { n: 'sosis', j: 'sosis', c: '#b5472f' }, tahu: { n: 'tahu', j: 'tahu', c: '#f3eede' }, mi: { n: 'mi instan', j: 'mi', c: '#d8362a' },
+    yoghurt: { n: 'yoghurt', j: 'yoghurt', c: '#f2f4f6' }, air: { n: 'air mineral', j: 'air', c: '#b9dcea' }, teh: { n: 'teh botol', j: 'teh', c: '#8a4a1e' },
+    biskuit: { n: 'biskuit kelapa', j: 'camilan', c: '#d9b26a' }, wafer: { n: 'wafer cokelat', j: 'camilan', c: '#6b3a1c' }, keripik: { n: 'keripik singkong', j: 'camilan', c: '#e8b52c' }, kacang: { n: 'kacang atom', j: 'camilan', c: '#3f8f5a' }, cokelat: { n: 'cokelat', j: 'camilan', c: '#5a2f18' } }
   const TANAM = { 250: ['tomat', 'kangkung', 'pisang'], 436: ['wortel', 'jagung', 'jeruk'], 690: ['terong', 'bayam', 'mangga'] }
   const kucur = [], tas = {}, kulkas = {}, items = [], groups = []
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647

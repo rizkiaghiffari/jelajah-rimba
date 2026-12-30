@@ -30,6 +30,7 @@ const Utara = (() => {
   // Rumah dibaca sekali; sudut dan jaraknya ke jalan dihitung saat petaknya dibentuk.
   const RUMAH = Jiplak.RUMAH.split(' ').map(s => { const q = s.split(','), k = q[5].charCodeAt(0); return { x: +q[0], z: +q[1], w: +q[2], d: +q[3], a: q[4] * D2R, c: Jiplak.WARNA[k > 96 ? k - 97 : k - 39] } }).filter(r => !kena(r.x, r.z, 2) && Kota.lotDi(r.x, r.z)[0] > 3)
   const kunci = (x, z) => Math.floor(x / 80) + ',' + Math.floor(z / 80), petak = new Map(), ke = (m, k, v) => m.has(k) ? m.get(k).push(v) : m.set(k, [v])
+  Kota.buangMart(RUMAH, r => Math.min(r.w, r.d) * .45); { const l = BESAR.filter(q => !Kota.diMart(q[0], q[1], Math.min(q[2], q[3]) * .5)); BESAR.length = 0; BESAR.push(...l) }
   for (const r of RUMAH) ke(petak, kunci(r.x, r.z), r)
   const TK = new Map(); for (const j of Kota.JALANB) j.t.forEach((q, i) => { if (i % 3 == 0) ke(TK, Math.floor(q[0] / 40) + ',' + Math.floor(q[1] / 40), q) })
   const jalanDekat = (x, z) => { let e = 8100, n = null; const i = Math.floor(x / 40), j = Math.floor(z / 40); for (let a = -2; a < 3; a++) for (let b = -2; b < 3; b++) for (const q of TK.get((i + a) + ',' + (j + b)) || []) { const f = (q[0] - x) ** 2 + (q[1] - z) ** 2; if (f < e) { e = f; n = q } } return [Math.sqrt(e), n] }
