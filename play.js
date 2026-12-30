@@ -719,6 +719,7 @@
       for (const t of World.solid(P.z, P.x)) { if (t.d) continue; const d = Math.hypot(x - t.x, z - t.z), q = t.r + .24; if (d < q && d > 1e-4) { x = t.x + (x - t.x) / d * q; z = t.z + (z - t.z) / d * q } }
       [x, z] = Ruang.dorong(x, z); { const g = garisSepatu(x, z); if (g) { [x, z] = [P.x, P.z]; if (!(G.fw > performance.now())) { G.fw = performance.now() + 3600; say(g) } } }
       const c = dekatKu(); for (const [bx, bz, q] of c.x ? [] : [[8.2, c.z + 1.5, 1.05], ...(c.z == 436 ? [[9, c.z - 6, 1.35]] : c.z == 690 ? [[-13, c.z, .55]] : [])]) { const d = Math.hypot(x - bx, z - bz); if (d < q && d > 1e-4) { x = bx + (x - bx) / d * q; z = bz + (z - bz) / d * q } }
+      for (const t of Lalin.lingkar({ x, z }, 5)) { const d = Math.hypot(x - t.x, z - t.z), q = t.r + .2; if (d < q && d > 1e-4) { x = t.x + (x - t.x) / d * q; z = t.z + (z - t.z) / d * q } }
       for (const u of Sewa.UNIT) if (u.root.visible && Math.abs(u.root.position.x - x) < 6 && Math.abs(u.root.position.z - z) < 6) for (const t of u.lingkar()) { const d = Math.hypot(x - t.x, z - t.z), q = t.r + .2; if (d < q && d > 1e-4) { x = t.x + (x - t.x) / d * q; z = t.z + (z - t.z) / d * q } }
       e1.set(x, P.y, z); T.truk.worldToLocal(e1); if (Math.abs(e1.x) < 1.6 && e1.z > -4.4 && e1.z < 5.9) { const ox = 1.6 - Math.abs(e1.x), oz = Math.min(e1.z + 4.4, 5.9 - e1.z); if (ox < oz) e1.x = 1.6 * Math.sign(e1.x || 1); else e1.z = e1.z + 4.4 < 5.9 - e1.z ? -4.4 : 5.9; T.truk.localToWorld(e1); x = e1.x; z = e1.z }
       // Dermaga, tepi danau, dan batas perkemahan.
@@ -1180,6 +1181,7 @@
   const yakin = v => { $('baru').dataset.y = v ? 1 : ''; $('baru').textContent = v ? 'Tekan lagi untuk yakin' : 'Mulai dari awal' }
   $('baru').onclick = () => { if (!$('baru').dataset.y) { yakin(1); return kabar('Misi kembali ke kapal ferry. Simpanan yang ada tidak dihapus.') } tutupAtur(); pulihkan(awalan); mulaiCerita() }
   const mutu = v => { G.mutu = v; $('mutu').value = v; const penuh = Math.min(devicePixelRatio || 1, v == 'tinggi' ? 2.5 : 1.75); if (v == 'hemat') { G.lite = 1; W.quality(.5); dpr = Math.min(1, penuh) } else { G.lite = 0; W.quality(1); dpr = penuh } vw = 0 }
+  $('ramai').onchange = () => { Lalin.ramai = +$('ramai').value; ingat('ramai', Lalin.ramai) }
   $('mutu').onchange = () => { mutu($('mutu').value); ingat('gambar', G.mutu) }
   const cv = $('view'), pts = new Map(); let pinch = 0
   cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId) })
@@ -1210,6 +1212,7 @@
   const sfx = (k, d = .4) => {
     if (!au || !on) return; const C = au.C, t = C.currentTime, g = C.createGain(); g.connect(au.out)
     if (k == 'ting' || k == 'derit') { const o = C.createOscillator(); o.type = k == 'ting' ? 'sine' : 'sawtooth'; o.frequency.setValueAtTime(k == 'ting' ? 1320 : 150 + Math.random() * 70, t); if (k == 'derit') o.frequency.linearRampToValueAtTime(95, t + .16); g.gain.setValueAtTime(k == 'ting' ? .12 : .035, t); g.gain.exponentialRampToValueAtTime(.0008, t + (k == 'ting' ? .7 : .2)); o.connect(g); o.start(t); o.stop(t + .8); return }
+    if (k == 'tin') { for (const q of [415, 523]) { const o = C.createOscillator(); o.type = 'square'; o.frequency.value = q; o.connect(g); o.start(t); o.stop(t + .4) } for (const s of [0, .2]) { g.gain.setValueAtTime(.02, t + s); g.gain.setValueAtTime(0, t + s + .12) } return }
     if (k == 'klakson') { for (const q of [98, 131]) { const o = C.createOscillator(), f = C.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = q; f.type = 'lowpass'; f.frequency.value = 420; o.connect(f); f.connect(g); o.start(t); o.stop(t + 2.4) } g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .15); g.gain.setValueAtTime(.22, t + 1.8); g.gain.linearRampToValueAtTime(0, t + 2.3); return }
     const n = C.createBufferSource(), f = C.createBiquadFilter(), [ty, fr, v] = { air: ['bandpass', 1500, .16], desis: ['highpass', 3800, .08], siram: ['bandpass', 650, .3], geser: ['bandpass', 900, .1], gedebuk: ['lowpass', 130, 1.1] }[k]
     n.buffer = au.nb; n.loop = true; f.type = ty; f.frequency.value = fr; if (k == 'siram') f.frequency.linearRampToValueAtTime(260, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .05); g.gain.setValueAtTime(v, t + Math.max(.06, d - .2)); g.gain.linearRampToValueAtTime(0, t + d); n.connect(f); f.connect(g); n.start(t); n.stop(t + d + .1)
@@ -1222,7 +1225,8 @@
   const arah = V(20, 33, 18).normalize()
   function light() {
     const d = G.dusk, sk = W.sky.material.uniforms; sk.a.value = C('#7fb0c4', '#121c33', d); sk.b.value = C('#eadfbd', '#b0573a', Math.min(1, d * 1.4)).lerp(new THREE.Color('#3a2b40'), Math.max(0, d - .6) * 1.7)
-    scene.fog.color = C('#c6d2c4', '#3b3140', d); hemi.intensity = .74 - .24 * d; hemi.color = C('#e6efe2', '#7288bd', d); if (Tempat.didalam(cam.position.x, cam.position.y, cam.position.z)) { hemi.intensity = .98; hemi.color.set('#fff3dc') }
+    { const F = scene.fog, kt = diKota() && !G.kapal && G.mode != 'intro', a = kt ? 38 : 60, b = kt ? G.lite ? 150 : 178 : 260; if (F.near > 5) { F.near += (a - F.near) * .03; F.far += (b - F.far) * .03; if (Math.abs(b - F.far) < 1) F.far = b; World.kabut = F.far } G.kbt = (G.kbt || 0) + ((kt ? 1 : 0) - (G.kbt || 0)) * .03 }
+    scene.fog.color = C('#c6d2c4', '#3b3140', d).lerp(C('#c0d0d8', '#343246', d), G.kbt); hemi.intensity = .74 - .24 * d; hemi.color = C('#e6efe2', '#7288bd', d); if (Tempat.didalam(cam.position.x, cam.position.y, cam.position.z)) { hemi.intensity = .98; hemi.color.set('#fff3dc') }
     // Matahari terbit di timur (-x) dan terbenam di barat; malam hari diganti cahaya bulan.
     const th = (jamH() - 6.5) / 12.1 * Math.PI, bulan = d > .8; if (bulan) arah.set(-.45, .8, -.4).normalize(); else arah.set(-Math.cos(th), Math.max(.2, Math.sin(th) * 1.15), .5).normalize(); Nature.SUN.set(-Math.cos(th), Math.sin(th) * 1.15, .5).normalize(); sun.intensity = bulan ? .42 * World.sm(.8, .95, d) : .82 * (1 - World.sm(0, .8, d)); sun.color = bulan ? new THREE.Color('#a9bdf0') : C('#fff0cf', '#ff9a55', World.sm(.02, .7, d)); { const o = G.mode == 'intro' || (G.awal && Cerita.didalamKapal(S.p.x, S.p.z)) ? .8 : G.mode == 'drive' ? World.sm(.3, .8, d) : 0; G.nyala = G.lampu ?? o > .3; T.lampuDepan(G.lampu == null ? o : G.lampu ? 1 : 0) }
     W.stars.material.opacity = Math.max(0, d - .45) * 1.8; W.farM.material.color = C('#ffffff', '#3a3f5c', d); { const m = (G.mode == 'intro' && G.kapal.t > 17) || (G.awal && Cerita.didalamKapal(S.p.x, S.p.z)); if (m) { T.local(-1.5, 5, 6.5, W.fire.position); W.fire.distance = 24; W.fire.color.set('#fff1d6'); W.fire.intensity = 1.1; G.lk = 1 } else { if (G.lk) { G.lk = 0; W.fire.distance = 16; W.fire.color.set('#ff9a45'); W.apiUlang() } W.fire.intensity = .5 + 1.5 * d } }
@@ -1246,7 +1250,7 @@
       let drag = 0; fwd.set(0, 0, 1).applyQuaternion(S.q)
       World.brush.forEach((b, i) => { const dx = b.x - S.p.x, dz = b.z - S.p.z; if (b.cut || dx * dx + dz * dz > 49) return; const l = dx * fwd.x + dz * fwd.z, s = dx * fwd.z - dz * fwd.x; if (Math.abs(s) > 1.35) return; if (T.open.head > .8 && l > 4.2 && l < 5.6) { b.cut = true; if (b.trail) G.cutN++; W.setBrush(i); burst(b) } else if (l > -4.4 && l < 5.4) { if (b.down < 1) { b.down = Math.min(1, b.down + dt * (.4 + Math.abs(S.speed))); W.setBrush(i); drag += .55 * b.s } } })
       acc = Math.min(acc + dt, 1 / 20); const u = { gas: G.gas * (1 - Math.min(.55, drag * .12)), steer: G.steer, brake: G.brake, aspal: LZ() < -6 && World.tepi(S.p.x, S.p.z) < 5, cut: G.cut, drag: Math.min(.7, drag * .1) }
-      T.sekitar = [...Sewa.UNIT.filter(q => q != T.lain && q.root.visible).flatMap(q => q.lingkar()), ...(T.lain ? T.lingkarT() : [])]; while (acc >= 1 / 240) { T.step(1 / 240, u); acc -= 1 / 240 }
+      T.sekitar = [...Lalin.lingkar(S.p, 12), ...Sewa.UNIT.filter(q => q != T.lain && q.root.visible).flatMap(q => q.lingkar()), ...(T.lain ? T.lingkarT() : [])]; while (acc >= 1 / 240) { T.step(1 / 240, u); acc -= 1 / 240 }
       if (T.lain && !World.diUtara(S.p.x, S.p.z) && S.p.z > HUTANZ) { S.v.multiplyScalar(-.2); S.p.z = HUTANZ; if (!(G.bh > G.time)) { G.bh = G.time + 6; larang() } }
       T.pose(1 - Math.exp(-dt * 22))
       const tilt = Math.hypot(S.roll, S.pitch); G.maxTilt = Math.max(G.maxTilt, Math.min(90, tilt))
@@ -1264,7 +1268,7 @@
       if (S.bump) { if (S.bump == 'batu' && !(G.st > G.time)) { G.scr++; sfx('gedebuk'); say('Tersenggol batu besar. Ambil celah yang lebih lebar.', 1600) } if (S.bump == 'batu') G.st = G.time + 1.5; if (!(G.bt > G.time) && Math.abs(S.speed) < .6) { say(S.bump == 'gedung' ? 'Terhalang bangunan. Mundur sedikit.' : S.bump == 'batu' ? 'Terhalang batu besar. Mundur sedikit.' : Utara.sisa(S.p.x, S.p.z)[0] < 14 ? 'Jalannya ditutup sampai di sini. Putar balik, ya.' : 'Terhalang pohon. Mundur sedikit.', 1500); G.bt = G.time + 4 } S.bump = 0 }
     }
     T.want.step = T.want.door ? 1 : T.open.door > .45 ? T.want.step : 0 // tangga mengikuti pintu samping
-    G.time2 = (G.time2 || 0) + dt; Sewa.tick(dt, G.mode == 'foot' || G.mode == 'salat' ? H.position : S.p); T.wiper(dt, G.wiper && !T.lain); Warga.tick(dt, G.mode == 'foot' ? H.position : S.p)
+    G.time2 = (G.time2 || 0) + dt; Sewa.tick(dt, G.mode == 'foot' || G.mode == 'salat' ? H.position : S.p); T.wiper(dt, G.wiper && !T.lain); Warga.tick(dt, G.mode == 'foot' ? H.position : S.p, cam); Lalin.tick(dt, { p: posisi(), kam: cam, jam: jamH(), malam: G.dusk, lite: G.lite, aktif: diKota() && !G.kapal && G.mode != 'intro' && G.mode != 'title', kaki: G.mode == 'foot' || G.mode == 'salat', tin: () => sfx('tin') })
     if (G.jawab && (G.jawab.t -= dt) < 0) { const o = G.jawab.o; G.jawab = null; if (G.mode == 'foot') { if (o) say(`${o.nama}: "Waalaikumsalam! ${Warga.balas(o, H.position)}"`, 4200); else say(Danau.jauh && dekatKu() == C3[0] ? 'Tidak ada orang di dekat sini, tapi burung danau ikut menyahut.' : 'Belum ada orang di dekat sini. Dekati warga, lalu sapa lagi.', 3000) } }
     if ((G.ft = (G.ft || 0) - dt) < 0) { G.ft = .3; fitur() }
     let moved = false; for (const k in STEP) { const o = T.open, w = T.want; if (o[k] != w[k]) { o[k] += clamp(w[k] - o[k], -STEP[k] * dt, STEP[k] * dt); moved = true } }
@@ -1356,7 +1360,7 @@
     const res = await fetch('truck.json'), rd = res.body.getReader(), parts = []; let n = 0
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; $('load').firstElementChild.style.width = Math.min(100, n / 4800) + '%'; $('start').textContent = `Memuat game ${Math.min(99, Math.round(n / 4800))}%` }
     scene.add(T.build(JSON.parse(await new Blob(parts).text()))); Cabin.build(T.node); Hero.build(); scene.add(H); Sewa.build(scene); Kebun.pasang(scene, H); Hero.J.handL.add(Kebun.keranjang); Kebun.keranjang.position.y = -.06; Kebun.keranjang.traverse(o => o.frustumCulled = false)
-    { const v = ambil('volume'), q = ambil('gambar'); if (v != null) $('vol').value = v; if (q == 'hemat' || q == 'tinggi') mutu(q) }
+    { const v = ambil('volume'), q = ambil('gambar'); if (v != null) $('vol').value = v; if (q == 'hemat' || q == 'tinggi') mutu(q); const r = ambil('ramai'); if (r >= 0 && r != null) Lalin.ramai = r; $('ramai').value = Lalin.ramai }
     awalan = JSON.parse(JSON.stringify(rekam())); const dariHot = saved && saved.cp >= 0, d = dariHot ? saved : bacaSimpanan()
     if (d) pulihkan(d); else { respawn(titik()); kapalLaut() } yaw = S.yaw; $('load').hidden = true; $('start').disabled = false; $('start').textContent = d ? 'Lanjutkan' : 'Mulai jelajah'
     if (d) { $('start0').hidden = false; $('start0').onclick = () => { pulihkan(awalan); G.awal = 0; kapalLaut(); begin() } } requestAnimationFrame(loop)

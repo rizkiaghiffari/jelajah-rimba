@@ -148,7 +148,7 @@ const Namlea = (() => {
       K.inst(merge(batang), daun, (o, e) => { o.position.set(e.x, base(e.x, e.z) - .05, e.z); o.rotation.set(0, e.a, 0); o.scale.setScalar(e.s) }, true, datar) }
 
     // ---- Papan jalan.
-    Pel.build(scene, K); Cerita.build(scene, K); Derm.build(scene, K); Inap.build(scene, K); Tempat.build(scene, K); Timur.build(scene, K); Taman.build(scene, K); Selatan.build(scene, K); Pasar.build(scene, K); Utara.build(scene, K); Pal5.build(scene, K); MerahPutih.build(scene, K); PantaiMP.build(scene, K); Jami.build(scene, K); Ketel.build(scene, K); Mobil.sebar(scene, K); Warga.build(scene, K)
+    Pel.build(scene, K); Cerita.build(scene, K); Derm.build(scene, K); Inap.build(scene, K); Tempat.build(scene, K); Timur.build(scene, K); Taman.build(scene, K); Selatan.build(scene, K); Pasar.build(scene, K); Utara.build(scene, K); Pal5.build(scene, K); MerahPutih.build(scene, K); PantaiMP.build(scene, K); Jami.build(scene, K); Ketel.build(scene, K); Mobil.sebar(scene, K); Warga.build(scene, K); Lalin.build(scene)
   }
   return { build, alat: { box, cyl, geo, pelana, limas, lambung, papan } }
 })()

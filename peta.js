@@ -34,8 +34,8 @@ const Peta = (() => {
       lot2: Kota.RATA.map(l => { const [a, b, c, d] = l.rata; return poli([[a, c], [b, c], [b, d], [a, d]].map(q => l.t(...q)), true) }), median: Kota.JALAN.filter(j => j.k == 'boulevard').map(j => poli(j.t.filter(q => Math.hypot(q[0] - Kota.C[0], q[1] - Kota.C[1]) > 27 && Math.hypot(q[0] - Kota.C2[0], q[1] - Kota.C2[1]) > 20 && Math.hypot(q[0] + 1343, q[1] + 1918) > 20 && Math.hypot(q[0] - Kota.P[0], q[1] - Kota.P[1]) > 17))) }
     // Jaringan jalan untuk mencari rute: titik tiap jalan disambung berurutan, lalu antarjalan disambung di persimpangan.
     { const N = [], E = [], sisi = (a, b, w = 1) => E[a].push([b, Math.hypot(N[a][0] - N[b][0], N[a][1] - N[b][1]) * w]), D = (a, b) => Math.hypot(N[a][0] - N[b][0], N[a][1] - N[b][1]), LT = Kota.LOT, ujung = []
-      const ruas = (t, lompat, jangkau, satu) => { const a = N.length, id = E.id = (E.id || 0) + 1; t.forEach((q, i) => { if (i % lompat && i != t.length - 1) return; N.push([q[0], q[1], id]); E.push([]); const k = N.length - 1; if (k > a) { sisi(k, k - 1); if (!satu) sisi(k - 1, k) } }); if (satu) { E[a].push([N.length - 1, .01]) } else ujung.push([a, jangkau], [N.length - 1, jangkau]) }
-      ruas(utama, 1, 9); Kota.JALAN.slice(1).forEach(j => ruas(j.t, j.cincin ? 1 : 3, 9, j.cincin)); Kota.JALANB.forEach(j => j.k != 'landasan' && ruas(j.t, 3, 9)); J.forEach(j => ruas(j.t, 3, 9))
+      const info = E.info = [], ruas = (t, lompat, jangkau, satu, j) => { const a = N.length, id = E.id = (E.id || 0) + 1; info[id] = j || null; t.forEach((q, i) => { if (i % lompat && i != t.length - 1) return; N.push([q[0], q[1], id]); E.push([]); const k = N.length - 1; if (k > a) { sisi(k, k - 1); if (!satu) sisi(k - 1, k) } }); if (satu) { E[a].push([N.length - 1, .01]) } else ujung.push([a, jangkau], [N.length - 1, jangkau]) }
+      ruas(utama, 1, 9, 0, Kota.JALAN[0]); Kota.JALAN.slice(1).forEach(j => ruas(j.t, j.cincin ? 1 : 3, 9, j.cincin, j)); Kota.JALANB.forEach(j => j.k != 'landasan' && ruas(j.t, 3, 9, 0, j)); J.forEach(j => ruas(j.t, 3, 9))
       for (const l of [[T.t(1.2, 18.5), T.t(0, 30)], [LT.ion.t(-5, 12.6), LT.ion.t(-5, 24)], [LT.citra.t(-4, 11.4), LT.citra.t(-4, 21)], [LT.ikhwan.t(0, 20.4), LT.ikhwan.t(0, 30)], [LT.buruuj.t(2, 63), LT.buruuj.t(11.5, 77), [-1406, -975], [-1415, -975]]]) { ruas(l, 1, 40); if (l.length < 3) ujung.splice(-2, 1) }
       const KT = new Map(); N.forEach((q, a) => { const i = Math.floor(q[0] / 7), j = Math.floor(q[1] / 7); for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) for (const b of KT.get((i + u) * 9999 + j + v) || []) if (N[a][2] != N[b][2] && D(a, b) < 7) { sisi(a, b, 1.3); sisi(b, a, 1.3) } const k = i * 9999 + j; KT.has(k) ? KT.get(k).push(a) : KT.set(k, [a]) })
       for (const [a, r] of ujung) { let m = r, k = -1; for (let b = 0; b < N.length; b++) if (N[b][2] != N[a][2] && D(a, b) < m) { m = D(a, b); k = b } if (k >= 0) { sisi(a, k); sisi(k, a) } }
@@ -91,5 +91,5 @@ const Peta = (() => {
     if (o.kotak) { const a = rot - Math.PI / 2, [x, y] = keTepi(Math.cos(a), Math.sin(a), 9); g.beginPath(); g.arc(x, y, 7.5, 0, 7); g.fillStyle = '#16261c'; g.fill(); g.fillStyle = '#fff'; g.font = '700 10px Barlow,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('U', x, y + .5) }
   }
   const ket = (k, c) => `<svg class="ik" viewBox="0 0 24 24" style="background:${c}" aria-hidden="true"><path d="${IK[k]}"/></svg>`
-  return { gambar, ruteKe, bangun, ket }
+  return { gambar, ruteKe, bangun, ket, jaring: () => { if (!L) siapkan(); return L } }
 })()

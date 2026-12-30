@@ -166,6 +166,7 @@ const World = (() => {
     for (let i = 0; i < 1700; i++) { const p = T[Math.floor(r() * T.length)], a = r() * 6.283, d = 13 + r() * 95, x = p[0] + Math.cos(a) * d, z = p[1] + Math.sin(a) * d; if (z > -30 || z < -1480 || bukit(x, z) > .5 || !boleh(x, z, 5) || trees.some(t => Math.abs(t.x - x) < 7 && (t.x - x) ** 2 + (t.z - z) ** 2 < 46)) continue; r() < .55 ? trees.push({ x, z, s: .6 + r() * .55, a: r() * 6, k: r() < .45 ? 0 : 1, r: .34 }) : perdu.push({ x, z, s: .8 + r(), a: r() * 6 }) } }
   trees.push(...Tempat.POHON, ...Derm.POHON, ...Derm.GLODOK, ...Timur.POHON, ...Taman.POHON, ...Selatan.POHON, ...Pasar.POHON, ...Pal5.POHON, ...MerahPutih.POHON, ...PantaiMP.POHON, ...Jami.POHON); perdu.push(...Derm.PERDU, ...Timur.PERDU, ...Taman.PERDU, ...Selatan.PERDU, ...Pasar.PERDU); turf.push(...Derm.RUMPUT, ...Timur.RUMPUT, ...Taman.RUMPUT, ...Selatan.RUMPUT, ...Pasar.RUMPUT)
   // Benda padat di sekitar truk, dihitung ulang tiap beberapa meter.
+  let kabut = 260 // jarak pandang: bagian kota di balik kabut tidak digambar, dan yang sangat jauh dilepas dari memori gambar
   const solids = [...trees, ...boulders]; let nz = 1e9, nx = 1e9, nl = [], ns = 0
   const solid = (z, x = fx) => { if (solids.length != ns || Math.abs(z - nz) > 3 || ((z < 0 || x < -240) && Math.abs(x - nx) > 3)) { nz = z; nx = x; ns = solids.length; nl = solids.filter(t => Math.abs(t.z - z) < 13 && (z > 0 && x > -240 || Math.abs(t.x - x) < 14)) } return nl }
 
@@ -194,7 +195,7 @@ const World = (() => {
     const cols = [...us.slice(1).reverse().map(u => -u), ...us], rows = []
     for (let z = -24; z <= END + 40; z += z > 302 && z < 349 ? .3 : z > -6 && z < END ? .75 : 3) rows.push(z)
     const P = new Float32Array(rows.length * cols.length * 3), C = new Float32Array(P.length), D = new Float32Array(rows.length * cols.length), I = [], chunks = []
-    const keep = (o, z, sh, x0, x1) => { chunks.push({ o, z, sh, x0: x0 ?? (z > -9 ? -140 : null), x1: x1 ?? 420 }); return o }
+    const keep = (o, z, sh, x0, x1) => { o.traverse(q => { if (q.geometry) q.geometry.userData.pk = (q.geometry.userData.pk || 0) + 1 }); chunks.push({ o, z, sh, x0: x0 ?? (z > -9 ? -140 : null), x1: x1 ?? 420 }); return o }
     // Potongan di kota tanpa rentang x: rentangnya dibaca dari bentuknya sendiri. z yang jatuh di luar bentuknya ikut dibetulkan.
     const antre = []; let siapA = [], ax = 1e9, az = 1e9
     // Bagian kota yang baru dibentuk sedikit demi sedikit saat pemain mendekat, supaya permainan cepat dibuka. n: urutan di petak yang sama.
@@ -362,7 +363,7 @@ const f = new THREE.Mesh(Nature.flameShape(), blaze); f.position.set(fx, fy + .1
       
       if (Math.abs(z - cz) < 2 && Math.abs(fx - cX) < 2) return; cz = z; cX = fx; const c = near0(z), i = CAMPS.indexOf(c); fire.position.copy(flames[i].position); fire.position.y += .9
       { const k = fx < -240 ? 1 : Math.max(1 - sm(-70, 0, z), 0), q = 1 + 1.1 * k; for (const m of [sky, stars, farM]) { m.scale.setScalar(q); m.position.set(fx * k, 0, z - 130 * q) } sky.position.z = z } { const X = z < 4 || fx < -240 ? fx : 0, d = Math.hypot(BUKIT.x - X, BUKIT.z - z), a = Math.atan2(BUKIT.x - X, BUKIT.z - z); tat.visible = d > 226; tat.position.set(X + 236 * Math.sin(a), 0, z + 236 * Math.cos(a)); tat.rotation.y = a + Math.PI }
-      for (const k of chunks) { const d = Math.hypot(k.tetap ? 0 : k.z - z, Math.max(0, k.x0 - fx, fx - k.x1)); k.o.visible = d < (k.far || 215) + 30 * (k.far ? 0 : 1); if (k.sh) k.o.castShadow = d < 62 }
+      for (const k of chunks) { const d = Math.hypot(k.tetap ? 0 : k.z - z, Math.max(0, k.x0 - fx, fx - k.x1)); k.o.visible = d < Math.min((k.far || 215) + 30 * (k.far ? 0 : 1), kabut + 48); if (k.o.visible) k.lepas = 0; else if (d > 430 && !k.lepas && !k.rinci) { k.lepas = 1; k.o.traverse(q => { if (q.geometry && q.geometry.userData.pk == 1) q.geometry.dispose() }) } if (k.rinci && k.o.visible) { const g = k.rinci[d < k.rinci[2] + (k.o.geometry == k.rinci[0] ? 3 : 0) ? 0 : 1]; if (k.o.geometry != g) k.o.geometry = g } if (k.sh) k.o.castShadow = d < 62 }
       for (const l of lods) l.m.geometry = Math.abs(l.z - z) < 62 && (l.x == null || Math.abs(l.x - fx) < 105) ? l.hi : l.lo
     }
 
@@ -390,5 +391,5 @@ const f = new THREE.Mesh(Nature.flameShape(), blaze); f.position.set(fx, fy + .1
     const quality = q => { for (const m of thin) m.count = Math.round(m.userData.n * q) }
     return { garap, tampil() { return antre.length }, apiUlang() { cz = 1e9 }, setBrush, tick, quality, fire, sky, stars, farM, water }
   }
-  return { tapak, airDi, deck, diUtara, bukit, kaki, TEC, lantaiTec, POM, dek, tepi, fokus, PARKIR: Pel.PARKIR, DARAT, LAUT, LAHAN, h, base, cx, rocks, brush, trees, solid, solids, holes, boulders, gap, rise, near, build, merge, M, CAMPS, BRIDGES, BUKIT, END, START, sm }
+  return { get kabut() { return kabut }, set kabut(v) { if (Math.abs(v - kabut) > 6 || v == 260) kabut = v }, tapak, airDi, deck, diUtara, bukit, kaki, TEC, lantaiTec, POM, dek, tepi, fokus, PARKIR: Pel.PARKIR, DARAT, LAUT, LAHAN, h, base, cx, rocks, brush, trees, solid, solids, holes, boulders, gap, rise, near, build, merge, M, CAMPS, BRIDGES, BUKIT, END, START, sm }
 })()

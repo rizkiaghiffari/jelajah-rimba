@@ -58,7 +58,7 @@ const Utara = (() => {
       tempel(l, x, y, z, a, q); if (jh < 42) dinding(x, z, a, w, d)
       if (dekat && rnd() < .2) { const [X, Z] = diB(x, z, a, w * .32, d / 2 + 1.5); if (Kota.jalan(X, Z)[0] > .9) r.motor = [X, Z, a + .3] } }
     for (const [k, R] of petak) { const [a, b] = k.split(',').map(Number); nanti((a + .5) * 80, (b + .5) * 80, 2, () => { const l = [], H = []; for (const r of R) rumah(l, H, r); pasang(l, (b + .5) * 80)
-      const mt = R.filter(r => r.motor).map(r => [r.motor[0], base(...r.motor) + .03, r.motor[1], r.motor[2], pilih(Object.keys(Mobil.MOTOR)), pilih(['#b3202a', '#1b1d20', '#eef0ee', '#27406e'])]); if (mt.length) { const m = new THREE.Mesh(Mobil.gabung(mt), Mobil.bahan()); scene.add(keep(m, (b + .5) * 80, false, a * 80, a * 80 + 80)); jauh(110); for (const q of mt) padat(q[0], q[2], .5) } }) }
+      const mt = R.filter(r => r.motor).map(r => [r.motor[0], base(...r.motor) + .03, r.motor[1], r.motor[2], pilih(Object.keys(Mobil.MOTOR)), pilih(['#b3202a', '#1b1d20', '#eef0ee', '#27406e'])]); for (const q of mt) { Mobil.pasang(scene, W, q); padat(q[0], q[2], .5) } }) }
     // ---- Garis tengah jalan dan tiang listrik per petak.
     { const per = new Map(); for (const j of Kota.JALANB) { if (j.k == 'tanah') continue; j.t.forEach((q, i) => { if (i && i < j.t.length - 1) ke(per, kunci(q[0], q[1]), [j, i]) }) }
       const putih = new THREE.MeshLambertMaterial({ color: '#e9e6da', side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 })
