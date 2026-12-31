@@ -4,7 +4,7 @@ const Landmark = (() => {
   const pk = Pel.PARKIR, L = Kota.LOT, U = Utara.UJUNG, kP = id => { const p = pk.find(q => q.id == id); return [p.x, p.z] }, S = z => [World.cx(z), z]
   // [nama, ikon, warna, letak, kode teleportasi (0: titik jalan terdekat), ulasan]
   const D = [
-    ['Pelabuhan Laut Namlea', 'kapal', W.kapal, [pk[0].x, pk[0].z], -701, 'Tempat KM Nggapulu, KM Sangiang, dan KM Labobar sandar. Jadwalnya ada di papan dekat dermaga. Ray juga bisa memancing dan membeli bekal di depan tangga kapal.'],
+    ['Pelabuhan Laut Namlea', 'kapal', W.kapal, [pk[0].x, pk[0].z], -701, 'Tempat KM Nggapulu, KM Sangiang, dan KM Labobar sandar, juga KM Cantika Lestari yang berangkat ke Ambon setiap malam pukul 20.30. Jadwalnya ada di papan dekat dermaga. Ray juga bisa memancing dan membeli bekal di depan tangga kapal.'],
     ['Pelabuhan Ferry Namlea', 'kapal', W.kapal, [pk[1].x, pk[1].z], -702, 'KMP Wayangan tiba dari Ambon sekitar pukul 05.00 sampai 06.00 dan berangkat lagi sekitar 19.30 sampai 20.00. Dua jam sebelum berangkat, pedagang nasi bungkus, camilan, dan minuman berjualan di samping haluan.'],
     ['Tectona Homestay', 'hotel', W.hotel, [pk[2].x, pk[2].z], -704, 'Penginapan bertaman hijau di tepi jalan ke pelabuhan. Pesan kamar di lobi, lalu istirahat di kamar yang sedang kosong (101-110 di lantai 1, 201-211 di lantai 2). Sarapan gratis pukul 07.00-10.00 di ruang makan. Di resepsionis juga bisa sewa motor atau mobil untuk keliling kota.'],
     ['Gapura Kota Namlea', 'gapura', W.gapura, S(-1472), -706, 'Gerbang selamat datang di ujung boulevard Jl. Yos Sudarso, setelah tanjakan dari pelabuhan.'],
