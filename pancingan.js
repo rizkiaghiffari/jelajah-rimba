@@ -1,0 +1,14 @@
+// Tas pancing selempang: berisi joran teleskopik. Bentuknya dibuat dari kode, tanpa merek. Sumbu panjang tasnya +y, saku di +z.
+const TasPancing = (() => {
+  const PJ = .78, M = (...a) => World.M(...a), V = (x, y, z) => new THREE.Vector3(x, y, z), cy = (a, b, h, n = 16) => new THREE.CylinderGeometry(a, b, h, n)
+  const bahan = () => new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 14, specular: '#1c1f22', side: THREE.DoubleSide })
+  // Pita tali: penampang gepeng mengikuti lengkung.
+  const pita = (pts, w, tutup, k) => { const c = new THREE.CatmullRomCurve3(pts.map(p => V(...p)), tutup), n = 48, P = [], ix = []; for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n), t = c.getTangent(i / n), s = V(p.x, 0, p.z).normalize(), b = V().crossVectors(t, s).normalize(); for (const e of [-1, 1]) P.push(p.x + b.x * w * e, p.y + b.y * w * e, p.z + b.z * w * e); if (i) { const a = i * 2; ix.push(a - 2, a - 1, a, a, a - 1, a + 1) } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(ix); g.computeVertexNormals(); return [g, k, M(0, 0, 0)] }
+  const buat = () => { const g = new THREE.Group(), l = [], t = (q, c, ...m) => l.push([q, c, M(...m)]), hj = '#24485e', ht = '#1b2329', or = '#e07a2f'
+    t(cy(.052, .046, PJ - .06), hj, 0, 0, 0, 1, 1, .82); t(cy(.053, .053, .05), ht, 0, PJ / 2 - .035, 0, 1, 1, .84); t(cy(.047, .047, .06), ht, 0, -PJ / 2 + .04, 0, 1, 1, .84); for (const s of [-1, 1]) t(new THREE.SphereGeometry(s > 0 ? .052 : .046, 14, 8), ht, 0, s * (PJ / 2 - .02), 0, 1, .42, .82)
+    t(new THREE.BoxGeometry(.062, .27, .03), '#2f5a74', 0, .02, .05); t(new THREE.BoxGeometry(.066, .05, .034), or, 0, .15, .05); t(new THREE.BoxGeometry(.006, PJ - .16, .006), or, .045, 0, .018); for (const y of [-.24, .27]) t(new THREE.TorusGeometry(.05, .006, 6, 18).rotateX(Math.PI / 2), or, 0, y, 0, 1, 1, .84); t(new THREE.TorusGeometry(.045, .007, 6, 12, Math.PI).rotateZ(-Math.PI / 2), ht, .045, .02, 0)
+    const badan = new THREE.Mesh(World.merge(l), bahan()), lepas = new THREE.Mesh(World.merge([pita([[-.045, .27, 0], [-.09, .2, .02], [-.12, .05, .03], [-.105, -.1, .025], [-.045, -.24, 0]], .012, false, '#2b3238')]), bahan()); for (const m of [badan, lepas]) { m.castShadow = true; m.frustumCulled = false; g.add(m) } g.lepas = lepas; return g }
+  // Tali yang melingkar di badan: dari bahu kanan, menyilang dada, ke pinggul kiri. Koordinat dada Ray.
+  const tali = () => { const m = new THREE.Mesh(World.merge([pita([[-.15, .335, -.13], [-.115, .335, -.04], [-.085, .285, .085], [-.03, .19, .132], [.045, .075, .138], [.115, -.04, .118], [.165, -.1, .03], [.165, -.13, -.07], [.125, -.13, -.15]], .016, false, '#6b7a84')]), bahan()); m.castShadow = true; m.frustumCulled = false; m.visible = false; return m }
+  return { buat, tali, PJ }
+})()

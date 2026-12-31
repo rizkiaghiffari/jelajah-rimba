@@ -9,7 +9,7 @@ const Indomart = (() => {
   const PARKIR = T.map(q => { const v = q.hal - 2.7, [x, z] = q.L.t(0, v); return { x, z, id: 'im' + q.i, mart: q, n: q.m + ' ' + q.n, d: q.d, keran: q.L.t(-6.7, 1.2), jauh: 34, darat: 1 } }), TITIK = {}
   T.forEach((q, i) => { TITIK[kode(i)] = [...q.L.t(-.5, q.hal - 2.7), q.L.a + Q] })
   // Denah untuk langkah Ray dan kamera di dalam toko: [u0, u1, v0, v1, tinggi].
-  const RAK = [-1.5, 2], DENAH = [[-U - .15, -U + .13, -V, .15], [U - .13, U + .15, -V, .15], [-U, U, -V - .15, -V + .13], [-U, PU[0], -.1, .1], [PU[1], U, -.1, .1], ...RAK.map(u => [u - .5, u + .5, -9.4, -4.6, 1.75]), [-5.5, .5, -V, -11.2, 2.2], [1.1, 5.9, -V, -11.45, 1.9], [-5.9, -5.35, -9.7, -4.4, 1.9], [4.75, 5.9, -9.2, -6.8, 1.05], [5.25, 5.9, -5.7, -3.1, 1.9], [-4.9, -2, -2.5, -1.75, 1.05], [4.2, 5.7, -1.6, -.7, 1], [-6.2, -5.8, 1.5, 1.9], [5.8, 6.2, 1.5, 1.9], [2.7, 4.3, .5, 1.1, 1.1]]
+  const RAK = [-1.5, 2], DENAH = [[-U - .15, -U + .13, -V, .15], [U - .13, U + .15, -V, .15], [-U, U, -V - .15, -V + .13], [-U, PU[0], -.1, .1], [PU[1], U, -.1, .1], ...RAK.map(u => [u - .5, u + .5, -9.4, -4.6, 1.75]), [-5.5, .5, -V, -11.2, 2.2], [1.1, 5.9, -V, -11.45, 1.9], [-5.9, -5.35, -9.7, -4.4, 1.9], [4.75, 5.9, -9.2, -6.8, 1.05], [5.25, 5.9, -5.7, -3.1, 1.9], [-4.9, -2, -2.5, -1.75, 1.05], [4.2, 5.7, -1.6, -.7, 1], [-6.2, -5.8, 1.5, 1.9], [5.8, 6.2, 1.5, 1.9], [2.7, 4.3, 1.08, 1.68, 1.1]]
   const WARNA = ['#d8362a', '#f0b429', '#2f7fc1', '#4b9b4a', '#f2f0e8', '#e2742a', '#7a4aa0', '#c9356e', '#2fa39a', '#8a5a34']
   let sd = 881; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, pilih = l => l[Math.floor(rnd() * l.length)]
 
@@ -30,7 +30,7 @@ const Indomart = (() => {
     t(box(2 * U, .24, .24), putih, 0, 2.98, 0); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) t(box(.07, 2.8, .2), i % 2 ? '#d9cf9f' : '#c6bb88', s * (5.88 - i * .08), y0 + 1.4, .2 + .06 * (i % 2)); for (let i = 0; i < 4; i++) t(box(.07, 2.8, .2), i % 2 ? '#d9cf9f' : '#c6bb88', -.3 + i * .08, y0 + 1.4, .2)
     // Poster polos berwarna di kaca, krat jingga, dan galon di teras.
     for (const [u, c] of [[-4.9, jingga], [-3.8, '#f4d35e'], [-2.7, '#5bb5c9'], [3.1, '#f4d35e'], [4.3, jingga]]) { t(box(.85, .55, .02), c, u, 2.72, .1); t(box(.6, .1, .022), '#ffffff', u, 2.8, .105); t(box(.4, .08, .022), '#ffffff', u, 2.63, .105) }
-    for (let i = 0; i < 4; i++) for (const u of [3.1, 3.9]) { t(box(.62, .24, .42), al ? i % 2 ? '#3f8f5a' : '#357a4c' : i % 2 ? '#e8641f' : '#d95814', u, y0 + .13 + i * .25, .8); t(box(.5, .03, .3), al ? '#24583a' : '#a8430f', u, y0 + .25 + i * .25, .8) }
+    for (let i = 0; i < 4; i++) for (const u of [3.1, 3.9]) { t(box(.62, .24, .42), al ? i % 2 ? '#3f8f5a' : '#357a4c' : i % 2 ? '#e8641f' : '#d95814', u, y0 + .13 + i * .25, 1.36); t(box(.5, .03, .3), al ? '#24583a' : '#a8430f', u, y0 + .25 + i * .25, 1.36) }
     // Rak tengah, rak dinding, dan isinya.
     for (const u of RAK) { t(box(.06, 1.6, 4.8), '#e9ebe8', u, y0 + .82, -7); t(box(.94, .14, 4.8), '#8d9896', u, y0 + .07, -7); for (const h of [.15, .55, .95, 1.33]) { t(box(.92, .03, 4.8), '#d3d7d4', u, y0 + h, -7); for (const s of [-1, 1]) t(box(.012, .035, 4.8), '#fff4d0', u + s * .466, y0 + h, -7) } for (const v of [-9.4, -4.6]) t(box(.94, 1.6, .03), '#e9ebe8', u, y0 + .82, v); t(box(.96, .2, .05), biru, u, y0 + 1.72, -4.6) }
     for (const [u, a, b] of [[-5.62, -9.7, -4.4], [5.62, -5.7, -3.1]]) { const s = -Math.sign(u); t(box(.05, 1.8, b - a), '#e9ebe8', u - s * .23, y0 + .9, (a + b) / 2); for (const h of [.15, .55, .95, 1.35]) { t(box(.48, .03, b - a), '#d3d7d4', u, y0 + h, (a + b) / 2); t(box(.012, .035, b - a), '#fff4d0', u + s * .246, y0 + h, (a + b) / 2) } for (const v of [a, b]) t(box(.48, 1.8, .03), '#e9ebe8', u, y0 + .9, v); t(box(.06, .22, b - a), u < 0 ? biru : jingga, u - s * .2, y0 + 1.85, (a + b) / 2) }
@@ -61,7 +61,7 @@ const Indomart = (() => {
     const kaca = new THREE.MeshLambertMaterial({ color: '#a9c9d2', transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide })
     for (const { i: no, L, n, hal } of T) {
       const padat = (u, v, r) => { const [x, z] = L.t(u, v); solids.push({ x, z, r, s: 2 }) }, deret = (a, b, c, d, r = .4) => { const m = Math.ceil(Math.hypot(c - a, d - b) / .75); for (let i = 0; i <= m; i++) padat(a + (c - a) * i / m, b + (d - b) * i / m, r) }
-      deret(-U, 0, -U, -V); deret(U, 0, U, -V); deret(-U, -V, U, -V); deret(-5.6, 0, .1, 0, .22); deret(2.45, 0, 5.6, 0, .22); padat(-U, 1.7, .22); padat(U, 1.7, .22); padat(3.5, .8, .5); padat(-6.7, .95, .28)
+      deret(-U, 0, -U, -V); deret(U, 0, U, -V); deret(-U, -V, U, -V); deret(-5.6, 0, .1, 0, .22); deret(2.45, 0, 5.6, 0, .22); padat(-U, 1.7, .22); padat(U, 1.7, .22); padat(3.5, 1.36, .5); padat(-6.7, .95, .28)
       Peta.bangun.push([...L.t(0, -V / 2), L.a, 2 * U, V])
       // Motor pelanggan diparkir di sisi kanan halaman.
       const jm = Math.min(3, hal > 8 ? 3 : 2); for (let i = 0; i < jm; i++) { const [x, z] = L.t(3.4 + i * .95, 3.05); Mobil.motor(x, L.y + .04, z, L.a + Math.PI + .12); padat(3.4 + i * .95, 3.05, .45) }
