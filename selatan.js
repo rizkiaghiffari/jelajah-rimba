@@ -24,7 +24,7 @@ const Selatan = (() => {
   const tepiTaman = d => Pagar.jauhi([...TEPI0, TEPI0[0]], -1324.5, -1891, d)
   const RUMAH = [], POHON = [], PERDU = [], RUMPUT = [], lama = Timur.RUMAH, KOSONG = []
   const kosongi = (x, z, w, d) => KOSONG.push([x, z, w, d])
-  for (const q of [...BESAR, ...LAP]) { const r = Math.abs(q[4] * D2R), c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r)); kosongi(q[0], q[1], (q[2] * c + q[3] * s) / 2, (q[2] * s + q[3] * c) / 2) } for (const q of MASJID) kosongi(q[0], q[1], q[2] * .72, q[2] * .72); kosongi(-1331, -1962, 14, 7); kosongi(-1322, -1893, 12, 20); kosongi(LIMA.x, LIMA.z, 15, 13); kosongi(-1338, -1859, 9, 5)
+  for (const q of [...BESAR, ...LAP]) { const r = Math.abs(q[4] * D2R), c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r)); kosongi(q[0], q[1], (q[2] * c + q[3] * s) / 2, (q[2] * s + q[3] * c) / 2) } for (const q of MASJID) kosongi(q[0], q[1], q[2] * .72, q[2] * .72); MASJID.splice(0, 9, MASJID[1]); kosongi(-1331, -1962, 14, 7); kosongi(-1322, -1893, 12, 20); kosongi(LIMA.x, LIMA.z, 15, 13); kosongi(-1338, -1859, 9, 5)
   const kena = (x, z, r) => KOSONG.some(q => Math.abs(q[0] - x) < q[2] + r && Math.abs(q[1] - z) < q[3] + r)
   { const kotakLama = []; for (const k in lama) for (const q of lama[k]) kotakLama.push(q.slice(-2)); const jalanDi = Kota.JALAN.filter(j => j.selatan || j.timur || /Kantor|Pilar/.test(j.n)).flatMap(j => j.t), tua = new Map()
     for (const s of DATA.split(' ')) { let [x, z, w, d, r, c] = s.split(','); x = -x; z = -z; w = +w; d = +d; if (Math.min(w, d) < 3.2 || Math.max(w, d) / Math.min(w, d) > 4.2) continue; if (kena(x, z, 1.4) || kotakLama.some(q => Math.hypot(q[0] - x, q[1] - z) < 6.5)) continue

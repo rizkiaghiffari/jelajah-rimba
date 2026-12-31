@@ -23,7 +23,7 @@ const Tempat = (() => {
   const GERBANG = [-1409.4, -975], [GU, GV] = BUR.balik(...GERBANG), GR = -Q - BUR.a
   LANTAI.push(...Indomart.LANTAI, ...Swalayan.LANTAI); KOTAK.push(...Indomart.KOTAK, ...Swalayan.KOTAK)
   const RATA = [ION, CIT, IKH, BUR, Kota.LOT.jami, ...Kota.MART, ...Kota.SWALAYAN]
-  const lantai = (x, z) => { let ada = 0; for (const L of RATA) if (Math.abs(x - L.x) < 60 && Math.abs(z - L.z) < 60) ada = 1; if (!ada) return null; let L0 = null, p; for (const [L, a, b, c, d, h] of LANTAI) { if (L != L0) { p = L.balik(x, z); L0 = L } if (p[0] > a && p[0] < b && p[1] > c && p[1] < d) return L.y + h } return null }
+  const lantai = (x, z) => { let ada = 0; for (const L of RATA) if (Math.abs(x - L.x) < 60 && Math.abs(z - L.z) < 60) ada = 1; if (!ada) return null; let L0 = null, p; for (const [L, a, b, c, d, h] of LANTAI) { if (Math.abs(x - L.x) > 95 || Math.abs(z - L.z) > 95) continue; if (L != L0) { p = L.balik(x, z); L0 = L } if (p[0] > a && p[0] < b && p[1] > c && p[1] < d) return L.y + h } return null }
   const halang = (x, y, z) => { let L0 = null, p; for (const [L, a, b, c, d, h, h0 = -9] of KOTAK) { if (Math.abs(x - L.x) > 50 || Math.abs(z - L.z) > 50) continue; if (L != L0) { p = L.balik(x, z); L0 = L } if (p[0] > a && p[0] < b && p[1] > c && p[1] < d && y - L.y < h && y - L.y > h0) return true } return false }
 
   function build(scene, K) {
@@ -224,15 +224,29 @@ const Tempat = (() => {
     // ---- Jamaah: orang dewasa bersendi yang mengikuti gerakan sholat.
     // Petugas di tiap tempat berdiri lewat Warga.
   }
-  // Sikap orang dewasa: tinggi dan maju pinggul, condong badan, paha, lutut, telapak, lengan [ayun, rapat, siku], kepala, toleh.
-  const B = (y, z, c, p, l, k, a, r, s, h = 0, w = 0, t = 0) => ({ y, z, c, p, l, k, a, r, s, h, w, t }), TG = B(.905, 0, 0, 0, 0, 0, .02, -.08, -.12, .28)
-  const SK = { tegak: TG, sTakbir: B(.905, 0, 0, 0, 0, 0, -.75, .25, -2.25, .1), sSedekap: B(.905, 0, 0, 0, 0, 0, -.28, .5, -1.62, .35), sRukuk: B(.88, -.16, 1.5, .18, 0, -.18, -1.3, 0, -.12, -.1), sItidal: TG, sTangan: B(.55, .0, 1.72, -1.15, 1.75, -.55, -1.85, 0, -.1, -.35), sLutut: B(.47, .4, 1.62, -.02, 1.58, .9, -1.75, 0, -.12, -.3), sSujud: B(.49, .34, 2.18, -.18, 1.75, .9, -2.75, -.12, -1.15, -.35), sDuduk: B(.19, .13, .06, -1.42, 2.98, 1.4, -.55, 0, -.55, .3) }
+  // Sikap orang dewasa saat sholat. Badan: tinggi (y) dan maju (z) pinggul, condong badan (c), paha (p), lutut (l), telapak (k), kepala (h) dan toleh (w).
+  // Tangan kiri lalu kanan: letak pergelangan [menyamping, tinggi, maju], arah jari, arah jempol, dan arah siku; dihitung supaya telapaknya benar-benar sampai di tempatnya.
+  const B = (y, z, c, p, l, k, h, w, kiri, kanan) => { const o = { y, z, c, p, l, k, h, w }; [kiri, kanan || kiri.map(q => [-q[0], q[1], q[2]])].forEach((t, s) => t.forEach((q, i) => q.forEach((v, j) => { o['LR'[s] + (i * 3 + j)] = v }))); return o }
+  const LANTAI_ = (x, z, siku) => [[x, .035, z], [0, 0, 1], [-1, 0, 0], siku], lurus = [[.255, .925, .035], [0, -1, .06], [0, 0, 1], [.25, 0, -1]], TG = B(.905, 0, 0, 0, 0, 0, .28, 0, lurus)
+  const SK = { tegak: TG, sItidal: TG, sTakbir: B(.905, 0, 0, 0, 0, 0, .1, 0, [[.31, 1.49, .1], [-.18, 1, .05], [-1, 0, 0], [.55, -1, -.1]]),
+    sSedekap: B(.905, 0, 0, 0, 0, 0, .35, 0, [[.085, 1.185, .125], [-1, .04, .05], [0, 1, 0], [1, -.75, -.2]], [[-.075, 1.215, .16], [1, -.04, .02], [0, 1, 0], [-1, -.75, -.2]]),
+    sRukuk: B(.885, -.16, 1.5, -.18, 0, .18, -.1, 0, [[.115, .555, .02], [0, -1, .12], [-1, 0, 0], [1, .1, -.3]]),
+    sTangan: B(.57, -.12, 1.72, -1.15, 1.75, -.55, -.35, 0, LANTAI_(.2, .39, [.6, .2, -1])), sLutut: B(.5, .4, 1.62, -.02, 1.58, .9, -.3, 0, LANTAI_(.21, .8, [.6, 0, -1])),
+    sSujud: B(.5, .34, 2.18, -.18, 1.75, .9, -.35, 0, LANTAI_(.225, .75, [.8, .55, -.75])), sDuduk: B(.19, .13, .06, -1.42, 2.98, 1.4, .3, 0, [[.115, .275, .37], [0, -.1, 1], [-1, 0, 0], [.8, -.1, -.6]]) }
   SK.sKepal = SK.sLutut; SK.sBangkit = SK.sTangan; SK.sKanan = { ...SK.sDuduk, w: -1.25, h: .1 }; SK.sKiri = { ...SK.sDuduk, w: 1.25, h: .1 }
-  for (const [n, t] of [['sTakbir', 1.5], ['sRukuk', 1.2], ['sTangan', 1.5], ['sLutut', 1.5], ['sSujud', 1.5], ['sDuduk', 1.45], ['sSedekap', .5]]) SK[n].t = t; SK.sKanan.t = SK.sKiri.t = 1.45
-  // Memasang sikap c ke badan J. n membedakan napas tiap orang.
-  let jam = 0; const terap = (o, c, n) => { const nafas = .012 * Math.sin(jam * 1.7 + n); o.pinggul.position.set(.006 * Math.sin(jam * .6 + n * 2), c.y, c.z); o.pinggul.rotation.set(0, 0, 0); o.badan.rotation.set(c.c + nafas, 0, 0); o.kepala.rotation.set(c.h, c.w, 0); for (const [n, s] of [['L', 1], ['R', -1]]) { o['a' + n].rotation.set(c.a, 0, s * -c.r * .6); o['f' + n].rotation.set(c.s, 0, s * -c.r * 1.5); o['t' + n].rotation.y = -s * c.t; o['p' + n].rotation.set(c.p, 0, 0); o['b' + n].rotation.x = c.l; o['k' + n].rotation.x = c.k } }
+  // Memasang sikap c ke badan. n membedakan napas tiap orang.
+  const v3 = () => new THREE.Vector3(), S0 = v3(), W0 = v3(), D0 = v3(), E0 = v3(), P0 = v3(), F0 = v3(), J0 = v3(), X0 = v3(), Y0 = v3(), Z0 = v3(), M0 = new THREE.Matrix4(), qB = new THREE.Quaternion(), qA = new THREE.Quaternion(), qF = new THREE.Quaternion(), qT = new THREE.Quaternion(), U1 = .28, U2 = .23
+  // Kerangka tulang: -y searah tulang, z sedekat mungkin dengan arah z yang diminta.
+  const kerangka = (q, arah, z) => { Y0.copy(arah).normalize().negate(); Z0.copy(z).addScaledVector(Y0, -z.dot(Y0)); if (Z0.lengthSq() < 1e-5) Z0.set(0, 1, 0).addScaledVector(Y0, -Y0.y); Z0.normalize(); X0.crossVectors(Y0, Z0); return q.setFromRotationMatrix(M0.makeBasis(X0, Y0, Z0)) }
+  let jam = 0; const terap = (o, c, n) => { const nafas = .012 * Math.sin(jam * 1.7 + n) * (c.y > .6 ? 1 : .3); o.pinggul.position.set(.006 * Math.sin(jam * .6 + n * 2), c.y, c.z); o.pinggul.rotation.set(0, 0, 0); o.badan.rotation.set(c.c + nafas, 0, 0); o.kepala.rotation.set(c.h, c.w, 0); qB.copy(o.badan.quaternion)
+    for (const [n, s] of [['L', 1], ['R', -1]]) { o['p' + n].rotation.set(c.p, 0, 0); o['b' + n].rotation.x = c.l; o['k' + n].rotation.x = c.k
+      S0.set(s * .2, .47, 0).applyQuaternion(qB); S0.y += .05; S0.add(o.pinggul.position); const v = i => c[n + i]; W0.set(v(0), v(1), v(2)); F0.set(v(3), v(4), v(5)); J0.set(v(6), v(7), v(8)); P0.set(v(9), v(10), v(11))
+      D0.subVectors(W0, S0); let d = D0.length(); D0.divideScalar(d || 1); d = Math.max(.09, Math.min(U1 + U2 - .004, d)); const a = (U1 * U1 + d * d - U2 * U2) / (2 * d), t = Math.sqrt(Math.max(0, U1 * U1 - a * a)); P0.addScaledVector(D0, -P0.dot(D0)).normalize(); E0.copy(D0).multiplyScalar(a).addScaledVector(P0, t); W0.copy(D0).multiplyScalar(d)
+      // Lengan atas, lengan bawah (separuh puntiran telapak), lalu telapak.
+      D0.set(0, 0, 1).applyQuaternion(qB); kerangka(qA, E0, D0); W0.sub(E0); D0.set(0, 0, 1).applyQuaternion(qA).add(P0.copy(J0).normalize()); kerangka(qF, W0, D0); kerangka(qT, F0, J0)
+      o['t' + n].quaternion.copy(qF).invert().multiply(qT); o['f' + n].quaternion.copy(qA).invert().multiply(qF); o['a' + n].quaternion.copy(qB).invert().multiply(qA) } }
   const tick = dt => { jam += dt }
   // Kamera di dalam ruang berlampu: cahayanya tetap terang pada malam hari.
 const didalam = (x, y, z) => Ruang.terang(x, y, z)
-  return { KOTAK, LANTAI, GERBANG, didalam, POHON, build, tick, SK, terap, lantai, halang, PINTU, DUDUK, MASJID, LT, SMP, ION, CIT, BUR, IKH, MSJ }
+  return { KOTAK, LANTAI, RATA, GERBANG, didalam, POHON, build, tick, SK, terap, lantai, halang, PINTU, DUDUK, MASJID, LT, SMP, ION, CIT, BUR, IKH, MSJ }
 })()
