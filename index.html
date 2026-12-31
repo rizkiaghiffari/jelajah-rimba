@@ -242,6 +242,34 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
   <p class="note" id="cnote">Di ponsel pakai tuas dan tombol. Di komputer: WASD atau panah, Spasi untuk rem atau lompat, H menyapa, I misi, C kamera, F pemotong, L lampu, V wiper, E parkir atau duduk. Geser layar untuk melihat sekeliling.</p>
 </div>
 
+<style>
+#karakter{position:fixed;inset:0;z-index:4;display:grid;grid-template-rows:minmax(0,44%) minmax(0,56%)}
+#karakter[hidden]{display:none}body.buat #hud,body.buat #kanan,body.buat #pads,body.buat #say,body.buat #camp,body.buat #bag,body.buat #transfer{visibility:hidden}
+#kputar{touch-action:none;cursor:grab;position:relative}
+#ksiapa{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;padding:5px 14px;border-radius:99px;background:rgba(14,28,20,.72);font-weight:600;font-size:15px;pointer-events:none;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+#kpanel{background:#183024;border-top:1.5px solid rgba(246,239,223,.28);border-radius:20px 20px 0 0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;align-content:start;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));gap:10px;min-height:0}
+#kpanel h2{font-size:28px;text-wrap:balance}
+#kisi{grid-row:3}#kaksi{grid-row:4}#ktab[hidden],#kacak[hidden]{display:none!important}
+#ktab{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(10,20,14,.5)}
+#ktab button{border:0;background:none;min-height:44px;padding:6px 2px;font-size:15px;border-radius:11px;touch-action:manipulation}#ktab button[aria-selected=true]{background:var(--sand);color:#1b2c22}#ktab button[hidden]{display:none}
+#kisi{overflow:auto;overscroll-behavior:contain;display:grid;gap:16px;align-content:start;padding:2px 2px 8px}
+#kisi h3{margin:0 0 7px;font:600 15px/1.3 Barlow,"Segoe UI",sans-serif;display:flex;justify-content:space-between;gap:10px}#kisi output{font-variant-numeric:tabular-nums;color:#ffd9a8}
+#kisi input[type=text]{width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(246,239,223,.4);background:var(--deep);color:var(--ink);font:600 19px Barlow,"Segoe UI",sans-serif}
+#kisi input:focus-visible{outline:3px solid #ffd58a;outline-offset:1px}
+.kpil{display:flex;flex-wrap:wrap;gap:8px}.kpil button{min-height:44px;padding:6px 13px;font-size:15px;display:flex;align-items:center;gap:8px;background:rgba(246,239,223,.08);touch-action:manipulation}.kpil button[aria-checked=true]{background:#f6efdf;color:#1b2c22;border-color:#f6efdf}.kpil i{width:22px;height:22px;border-radius:50%;flex:none;border:1.5px solid rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.kges{display:grid;grid-template-columns:48px 1fr 48px;gap:10px;align-items:center}.kges button{padding:0;font-size:24px;touch-action:manipulation}.kges input{width:100%;min-height:44px;accent-color:var(--hot);touch-action:pan-y}
+#kaksi{display:grid;grid-template-columns:auto 1fr;gap:9px}#kaksi button{touch-action:manipulation;min-height:52px}#kmulai{font-size:19px}
+#kalat{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:grid;gap:8px;justify-items:end}#kalat button{min-height:44px;font-size:15px;touch-action:manipulation}
+@media (orientation:portrait){#karakter.satu{grid-template-rows:minmax(0,30%) minmax(0,70%)}}#karakter.satu h2{font-size:23px}
+@media (orientation:landscape){#karakter{grid-template-rows:none;grid-template-columns:minmax(0,1fr) min(54%,460px)}#kpanel{border-top:0;border-left:1.5px solid rgba(246,239,223,.28);border-radius:20px 0 0 20px;height:100dvh}}
+@media (max-height:500px){#kpanel h2{display:none}#kisi{grid-row:2}#kaksi{grid-row:3}#kpanel{grid-template-rows:auto minmax(0,1fr) auto}}
+</style>
+<div id="tirai" aria-hidden="true" style="position:fixed;inset:0;z-index:2;background:#0b1410;opacity:0;pointer-events:none;transition:opacity .55s"></div>
+<div id="karakter" role="dialog" aria-modal="true" aria-labelledby="kjudul" hidden>
+  <div id="kputar"><div id="ksiapa"></div><div id="kalat"><button id="kacak" type="button">Acak tampilan</button><button id="kasal" type="button">Pakai Ray</button></div></div>
+  <div id="kpanel"><h2 id="kjudul">Siapa yang akan menjelajah?</h2><div id="ktab" role="tablist"></div><div id="kisi"></div><div id="kaksi"><button id="kbatal" type="button">Kembali</button><button id="kmulai" type="button" class="go">Mulai petualangan</button></div></div>
+</div>
+
 <div id="atur" role="dialog" aria-modal="true" aria-labelledby="aturjudul" hidden><div class="kotak">
   <h2 id="aturjudul">Pengaturan</h2>
   <p class="kecil">Permainan dijeda.</p>
@@ -250,6 +278,8 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
   <label>Volume <input id="vol" type="range" min="0" max="100" value="70"></label>
   <label>Gambar <select id="mutu"><option value="auto">Otomatis</option><option value="hemat">Ringan, lebih lancar</option><option value="tinggi">Paling tajam</option></select></label>
   <label>Keramaian <select id="ramai"><option value="0">Sepi</option><option value="1">Sedang</option><option value="2">Ramai</option></select></label>
+  <hr>
+  <button id="ubahkar">Ubah karakter</button>
   <hr>
   <div class="brs"><button id="simpan">Simpan permainan</button><button id="muat">Muat simpanan</button></div>
   <p class="kecil" id="infosimpan" role="status"></p>
@@ -317,6 +347,9 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 <script src="danau.js"></script>
 <script src="cabin.js"></script>
 <script src="hero.js"></script>
+<script src="adzan.js"></script>
+<script src="jamaah.js"></script>
+<script src="karakter.js"></script>
 <script src="play.js"></script>
 <script src="layar.js"></script>
 </body>

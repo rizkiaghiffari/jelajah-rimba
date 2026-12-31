@@ -222,23 +222,17 @@ const Tempat = (() => {
     { const m = new THREE.Mesh(World.merge([[cyl(.2, .012, 24), '#6b4a30', M(0, 0, 0)], [new THREE.TorusGeometry(.2, .012, 6, 24).rotateX(Q), '#54381f', M(0, .008, 0)]]), lam); m.visible = false; scene.add(m); SMP.nampan = m }
 
     // ---- Jamaah: orang dewasa bersendi yang mengikuti gerakan sholat.
-    const baju = ['#f3f3ee', '#d9e4ea', '#c9b48a', '#4b6b5a', '#8f3a3a', '#33425a', '#e7ddc2', '#6b5a7a'], sarung = ['#5a3b34', '#2f4a5a', '#4a5a3a', '#6b4a6b', '#33363d', '#7a5a3a']
-    for (let i = 0; i < 12; i++) { const J = Orang.buat({ kulit: pilih(['#a9714b', '#b97f57', '#8f5d3c']), baju: i ? baju[i % baju.length] : '#f6f6f2', sarung: i ? sarung[i % sarung.length] : '#e9e7de', panjang: i % 3 != 2, peci: i % 4 == 1 ? '#f4f4ee' : 1, sepatu: '#a9714b' }); J.c = {}; J.lag = i ? .1 + rnd() * .5 : 0; J.kec = i ? 5 + rnd() * 2 : 7; J.n = i; J.g.visible = false; scene.add(J.g); ORANG.push(J) }
     // Petugas di tiap tempat berdiri lewat Warga.
   }
   // Sikap orang dewasa: tinggi dan maju pinggul, condong badan, paha, lutut, telapak, lengan [ayun, rapat, siku], kepala, toleh.
-  const ORANG = [], B = (y, z, c, p, l, k, a, r, s, h = 0, w = 0, t = 0) => ({ y, z, c, p, l, k, a, r, s, h, w, t }), TG = B(.905, 0, 0, 0, 0, 0, .02, -.08, -.12, .28)
+  const B = (y, z, c, p, l, k, a, r, s, h = 0, w = 0, t = 0) => ({ y, z, c, p, l, k, a, r, s, h, w, t }), TG = B(.905, 0, 0, 0, 0, 0, .02, -.08, -.12, .28)
   const SK = { tegak: TG, sTakbir: B(.905, 0, 0, 0, 0, 0, -.75, .25, -2.25, .1), sSedekap: B(.905, 0, 0, 0, 0, 0, -.28, .5, -1.62, .35), sRukuk: B(.88, -.16, 1.5, .18, 0, -.18, -1.3, 0, -.12, -.1), sItidal: TG, sTangan: B(.55, .0, 1.72, -1.15, 1.75, -.55, -1.85, 0, -.1, -.35), sLutut: B(.47, .4, 1.62, -.02, 1.58, .9, -1.75, 0, -.12, -.3), sSujud: B(.49, .34, 2.18, -.18, 1.75, .9, -2.75, -.12, -1.15, -.35), sDuduk: B(.19, .13, .06, -1.42, 2.98, 1.4, -.55, 0, -.55, .3) }
   SK.sKepal = SK.sLutut; SK.sBangkit = SK.sTangan; SK.sKanan = { ...SK.sDuduk, w: -1.25, h: .1 }; SK.sKiri = { ...SK.sDuduk, w: 1.25, h: .1 }
   for (const [n, t] of [['sTakbir', 1.5], ['sRukuk', 1.2], ['sTangan', 1.5], ['sLutut', 1.5], ['sSujud', 1.5], ['sDuduk', 1.45], ['sSedekap', .5]]) SK[n].t = t; SK.sKanan.t = SK.sKiri.t = 1.45
-  let aktif = null, nama = 'tegak', sejak = 0, jam = 0; const antre = []
-  const tampil = id => { aktif = id && MASJID[id]; if (!aktif) { ORANG.forEach(o => o.g.visible = false); return } const A = aktif, L = A.L; antre.length = 0; nama = 'tegak'
-    ORANG.forEach((o, i) => { const s1 = i < 8, u = i == 0 ? 0 : s1 ? (i - 4) * .78 : [-1.56, -.78, .78, 1.56][i - 8], v = i == 0 ? A.imam[1] : s1 ? A.saf1 : A.saf2, [x, z] = L.t(u, v); o.g.position.set(x, L.y + A.lt + .02, z); o.g.rotation.y = L.a + Math.PI; o.g.visible = true; o.s = 'tegak'; o.c = { ...SK.tegak }; terap(o) }) }
-  const terap = o => { const c = o.c; const nafas = .012 * Math.sin(jam * 1.7 + o.n); o.pinggul.position.set(.006 * Math.sin(jam * .6 + o.n * 2), c.y, c.z); o.badan.rotation.x = c.c + nafas; o.kepala.rotation.set(c.h, c.w, 0); for (const [n, s] of [['L', 1], ['R', -1]]) { o['a' + n].rotation.set(c.a, 0, s * -c.r * .6); o['f' + n].rotation.set(c.s, 0, s * -c.r * 1.5); o['t' + n].rotation.y = -s * c.t; o['p' + n].rotation.x = c.p; o['b' + n].rotation.x = c.l; o['k' + n].rotation.x = c.k } }
-  // Makmum mengikuti imam sedikit terlambat.
-  const tick = (dt, sikap) => { if (!aktif) return; jam += dt; if (sikap && SK[sikap] && sikap != nama) { nama = sikap; antre.push([jam, sikap]); if (antre.length > 12) antre.shift() }
-    for (const o of ORANG) { for (const [t, s] of antre) if (jam - t >= o.lag) o.s = s; const T = SK[o.s], k = 1 - Math.exp(-dt * o.kec * .75); for (const q in T) o.c[q] += (T[q] - o.c[q]) * k; terap(o) } }
+  // Memasang sikap c ke badan J. n membedakan napas tiap orang.
+  let jam = 0; const terap = (o, c, n) => { const nafas = .012 * Math.sin(jam * 1.7 + n); o.pinggul.position.set(.006 * Math.sin(jam * .6 + n * 2), c.y, c.z); o.pinggul.rotation.set(0, 0, 0); o.badan.rotation.set(c.c + nafas, 0, 0); o.kepala.rotation.set(c.h, c.w, 0); for (const [n, s] of [['L', 1], ['R', -1]]) { o['a' + n].rotation.set(c.a, 0, s * -c.r * .6); o['f' + n].rotation.set(c.s, 0, s * -c.r * 1.5); o['t' + n].rotation.y = -s * c.t; o['p' + n].rotation.set(c.p, 0, 0); o['b' + n].rotation.x = c.l; o['k' + n].rotation.x = c.k } }
+  const tick = dt => { jam += dt }
   // Kamera di dalam ruang berlampu: cahayanya tetap terang pada malam hari.
 const didalam = (x, y, z) => Ruang.terang(x, y, z)
-  return { KOTAK, LANTAI, GERBANG, didalam, POHON, build, tick, tampil, lantai, halang, PINTU, DUDUK, MASJID, LT, SMP, ION, CIT, BUR, IKH, MSJ, get aktif() { return !!aktif } }
+  return { KOTAK, LANTAI, GERBANG, didalam, POHON, build, tick, SK, terap, lantai, halang, PINTU, DUDUK, MASJID, LT, SMP, ION, CIT, BUR, IKH, MSJ }
 })()
