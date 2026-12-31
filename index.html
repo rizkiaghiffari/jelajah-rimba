@@ -42,6 +42,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 #hud #peta{width:min(156px,calc(100vw - 232px));aspect-ratio:3/2;height:auto;min-height:0;padding:0;border-radius:14px;overflow:hidden;border:3px solid rgba(20,34,25,.92);box-shadow:0 0 0 1.5px rgba(246,239,223,.55);background:#4e6440}
 #mini{position:static;width:100%;height:100%;display:block;pointer-events:none}
 #jam{background:var(--panel);border-radius:10px;padding:4px 11px;font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#jam{display:flex;align-items:center;gap:9px;line-height:1.2}#jam span{font-weight:500;font-size:13px}#jam em{font-style:normal}@media (max-width:430px){#jam em{display:block}#jam u{font-size:17px;padding-left:8px}#jam{gap:8px;padding:4px 9px}}#jam i{font-style:normal;display:block;opacity:.85}#jam u{text-decoration:none;font-size:18px;font-weight:700;padding-left:9px;border-left:1px solid rgba(246,239,223,.3)}
 #jam:empty{display:none}
 #say{align-self:start;background:rgba(16,32,24,.9);padding:9px 16px;border-radius:12px;max-width:min(420px,calc(100vw - 24px));opacity:0;transition:opacity .25s;pointer-events:none}
 #say.on{opacity:1}
@@ -65,7 +66,7 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
 <div id="hud" hidden>
   <div id="kiri">
     <button id="peta" aria-label="Buka peta penuh"><canvas id="mini" width="312" height="208"></canvas></button>
-    <b id="jam" aria-label="Hari dan jam"></b>
+    <b id="jam" aria-label="Tanggal dan jam"></b>
     <div id="saldo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500A2.500 2.500 0 0 1 6.500 4H17v3H6.600a.6.6 0 0 0 0 1.200H20V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM16.500 12.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z"/></svg><b aria-label="Saldo rekening Ray"></b><i id="mutasi" aria-hidden="true"></i></div>
     <div id="say" role="status"></div></div>
 </div>
@@ -333,6 +334,7 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 <script src="cerita.js"></script>
 <script src="lapak.js"></script>
 <script src="kakilima.js"></script>
+<script src="tanggal.js"></script>
 <script src="feri.js"></script>
 <script src="pelni.js"></script>
 <script src="selimut.js"></script>
