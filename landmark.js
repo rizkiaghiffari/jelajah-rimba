@@ -19,7 +19,7 @@ const Landmark = (() => {
     ['Simpang A. Yani', 'tugu', W.tugu, S(-1222), -1222, 'Simpang empat di ujung boulevard. Ke timur menuju Ion Market, ke utara menuju Tatanggo.'],
     ['Tugu Tani', 'tugu', W.tugu, Kota.C, -711, 'Monumen petani di tengah bundaran, penanda Pulau Buru sebagai lumbung padi. Jam 17.00 sampai 02.00 pedagang kaki lima berjejer di trotoar barat, paling ramai jam 20.00 sampai tengah malam.'],
     ['Masjid Agung Al Buruuj', 'masjid', W.masjid, [L.buruuj.x, L.buruuj.z], -710, 'Masjid terbesar di Kota Namlea, berkubah besar dan berhalaman luas. Sepatunya dilepas di tangga.'],
-    ['Taman Al Buruuj', 'taman', W.taman, [L.taman.x, L.taman.z], -714, 'Taman bermain di sebelah masjid agung. Ada ayunan, jungkat-jungkit, perosotan, dan kuda-kudaan.'],
+    ['Taman Al Buruuj', 'taman', W.taman, [L.taman.x, L.taman.z], -714, 'Taman bermain di sebelah masjid agung. Ada ayunan, jungkat-jungkit, perosotan, dan kuda-kudaan. Ramai sejak jam 16.00, puncaknya 16.30 sampai 18.30, dan sampai malam pada hari Kamis, Sabtu, dan Minggu.'],
     ['Kantor Bupati Buru', 'kantor', W.kantor, [-1609.4, -1083], -713, 'Pusat pemerintahan Kabupaten Buru, dengan halaman lebar yang boleh dipakai parkir.'],
     ['Pendopo Bupati', 'kantor', W.kantor, [-1930, -176], 0, 'Rumah dinas bupati di Jl. Pemda, dikelilingi halaman hijau.'],
     ['Kantor DPRD', 'kantor', W.kantor, [-2166, -1557], -723, 'Gedung wakil rakyat Kabupaten Buru di Jl. Laraba.'],

@@ -50,7 +50,7 @@ const Pel = (() => {
   const [px, pz] = B(812, 478), [ax, az] = D(1012, 412), [t1x, t1z] = B(840, 440), [t2x, t2z] = D(905, 300)
   const PARKIR = [{ x: px, z: pz, n: 'Pelabuhan Laut Namlea', d: 'area parkir di dalam pelabuhan', keran: [t1x - 14, t1z + 4], jauh: 250 }, { x: ax, z: az, n: 'Pelabuhan Ferry Namlea', d: 'area parkir penyeberangan', keran: [t2x, t2z], jauh: 170 }]
   { const [x, z] = B(903, 482); PARKIR[0].keran = [x, z] }
-  const p1 = B(869, 392), p2 = D(836, 239), p3 = B(1325, 72), TITIK = { '-703': [KAPAL.e[0] + KAPAL.u[0] * 30, KAPAL.e[1] + KAPAL.u[1] * 30, Math.atan2(-KAPAL.u[0], -KAPAL.u[1])], '-700': [...p3, Math.PI / 2 + .12], '-701': [...p1, Math.PI], '-702': [...p2, Math.atan2(ax - p2[0], az - p2[1])] }
+  const p1 = B(869, 392), p2 = D(836, 239), p3 = B(1325, 72), TITIK = { '-703': [KAPAL.e[0] + KAPAL.u[0] * 57.4, KAPAL.e[1] + KAPAL.u[1] * 57.4, Math.atan2(-KAPAL.u[0], -KAPAL.u[1])], '-700': [...p3, Math.PI / 2 + .12], '-701': [...p1, Math.PI], '-702': [...p2, Math.atan2(ax - p2[0], az - p2[1])] }
   // Titik memancing yang ditunjuk misi: [x, z, arah hadap, tempat].
   const PANCING = [[...E(996, 500.3), Math.PI, 0], [...(([x, z]) => [x - .14, z + .8])(B(630, 663)), 2.967, 0], [-593.6 - .75, -1848.5, Math.PI / 2, 1]]
   const kiri = FERI.reduce((m, q, i) => i && Math.abs(q[1] + 1848.5) < Math.abs(m[1] + 1848.5) ? q : m, FERI[0]); { let x = -580; while (keFeri(x, -1848.5) > LF) x -= .1; PANCING[2][0] = x - .85 }

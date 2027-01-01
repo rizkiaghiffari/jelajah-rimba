@@ -69,8 +69,8 @@ const JamToko = (() => {
     const s = H.s, t = (e - g.a) / LAJU; let x, z, a, jl = 0; if (g.R) { const d = t * g.v; [x, z] = di(g.R, d); a = arahJ(g.R, d); jl = 1 } else { [x, z] = g.p; a = g.h }
     const d = hypot(x - K.kam.position.x, z - K.kam.position.z); if (d > 62) { if (q.o) { q.o.g.visible = false; if (q.o.am) q.o.am.visible = false; if (q.o.bm) q.o.bm.visible = false } return }
     if (g.R && !g.tarik && K.kaki) { const dx = K.p.x - x, dz = K.p.z - z, f = dx * sin(a) + dz * cos(a), k = dx * cos(a) - dz * sin(a); let g0 = 0; if (f > -.4 && f < 1.4 && abs(k) < .6) g0 = k > 0 ? -.48 : .48; if (f > .05 && f < .55 && abs(k - (q.gs || 0)) < .34) q.tunda += dt * LAJU * K.lj; q.gs = (q.gs || 0) + cl(g0 - (q.gs || 0), -dt * .9, dt * .9); x += cos(a) * q.gs; z -= sin(a) * q.gs }
-    if (!q.o) q.o = A.orangBaru({ ...q.w }); const o = q.o, D = (l, y, f) => A.depan(o, l, y, f), jaga = g.j == 'jaga'; if (jaga) { if (kasirKini != o) { kasirKini = o; s.setKasir(o) } if (o.jt != 1) { o.raih = null; o.jt = 1 } } else { o.jt = 0; o.raih = null }
-    const tr = o.g.visible ? o.g.position.x : x, y = tinggi(s, x, z); if (g.sapu) a += .25 * sin(t * 2.2); A.taruh(o, x, z, y, a, dt, jl); o.irama = g.sapu ? 5 : o.rok ? 9 : 7.4
+    if (!q.o) q.o = A.orangBaru({ ...q.w }); const o = q.o, D = (l, y, f) => A.depan(o, l, y, f), jaga = g.j == 'jaga'; if (jaga) { if (kasirKini != o) { kasirKini = o; s.setKasir(o) } if (o.jt != 1) { o.raih = null; o.jt = 1 } } else { o.jt = 0; o.raih = q.rl || null }
+    const tr = o.g.visible ? o.g.position.x : x, y = tinggi(s, x, z); if (g.sapu) a += .25 * sin(t * 2.2); A.taruh(o, x, z, y, a, dt, jl); if (!jaga) o.raih = null; o.irama = g.sapu ? 5 : o.rok ? 9 : 7.4
     const al = pakaiAlat(o, g.sapu || (g.j == 'tata' ? 'kardus' : g.j == 'lap' ? 'lap' : '')); if (al) al.visible = true
     if (g.sapu) { const w = .16 * sin(t * 3.1), P = D(.02 + w, .02, .62), S = D(-.06, 1.3, .2); VD.set(S[0] - P[0], S[1] - P[1], S[2] - P[2]); const L = VD.length(); VD.divideScalar(L); al.position.set(...P); al.quaternion.setFromUnitVectors(VY, VD); const T1 = k => [P[0] + VD.x * k, P[1] + VD.y * k, P[2] + VD.z * k]; if (!(o.w > 0)) o.raih = { R: T1(1.15), L: T1(.82), cx: .12 } }
     else if (g.tarik != null) { const u = H.s.daun[g.tarik], E = u[0] + Math.sign(u[1] - u[0]) * lebar(s, g.tarik, m), [ex, ez] = s.L.t(E, VG + .06), dx = ex - x, dz = ez - z, kiri = dx * cos(a) - dz * sin(a) > 0; o.raih = { [kiri ? 'L' : 'R']: [ex, s.L.y + 1.12, ez], cx: .1 } }
@@ -79,6 +79,7 @@ const JamToko = (() => {
     else if (g.j == 'hitung') o.raih = { R: D(-.12 + .05 * sin(t * 4), .88, .32), L: D(.12, .88, .32), cx: .16 }
     else if (g.j == 'setor') { if (t % 9 > 4) o.raih = { R: D(-.1, 1.02 + .06 * sin(t * 3), .32), cx: .03 } }
     else if (g.j == 'tata') { const c = (t % 4.6) / 4.6, n = floor(t / 4.6), k1 = hl(c / .2) * (1 - hl((c - .26) / .22)), k2 = hl((c - .42) / .2) * (1 - hl((c - .72) / .2)), P0 = D(-.1, .95, .28), P1 = D(-.36, .42, .28), th = [1.4, 1.0, .62][n % 3], P2 = D(-.08 + .1 * ((n * 5) % 3 - 1), th, .5), P = P0.map((v, j) => v + (P1[j] - v) * k1 + (P2[j] - v) * k2); o.raih = { R: P, L: D(.16, .95 - .2 * k1 + .1 * k2, .3), cx: .06 + .62 * k1 + (th < .7 ? .4 : .08) * k2 }; al.position.set(...D(-.44, .0, .22)); al.rotation.y = a; const bm = pakaiBarang(o, ISI[(n + q.id) % ISI.length]); bm.visible = c > .24 && c < .68; if (bm.visible) { const G = Warga.genggam(o, 'R'); bm.position.set(G[0], G[1] - .06, G[2]); bm.rotation.y = a + PI } }
+    if (!jaga && !o.raih && q.ph && q.ph.L && !(o.w > 0)) o.raih = q.ph; q.rl = jaga ? null : o.raih
     if (g.j != 'tata' && o.bm) pakaiBarang(o, '')
   }
 

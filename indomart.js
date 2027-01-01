@@ -25,7 +25,7 @@ const Indomart = (() => {
     t(box(2 * U + 1, .07, 2.3), '#aab0ac', 0, 3.1, 1.2, 1, 1, 1, 0, .06); for (let i = 0; i < 32; i++) t(box(.05, .03, 2.3), '#aeb4b0', -6.3 + i * .407, 3.15, 1.2, 1, 1, 1, 0, .06); t(box(2 * U + 1, .12, .08), '#d8cba4', 0, 3.02, 2.3); for (const u of [-U, U]) { t(box(.16, 3, .16), '#e6e2d4', u, 1.5, 1.7); t(box(.4, .3, .4), '#c9c5b8', u, .15, 1.7) }
     for (const u of [-4.8, -2.4, 0, 2.4, 4.8]) { t(box(.05, .05, 1), '#c9ccca', u, 5.3, .75, 1, 1, 1, 0, -.35); t(box(.32, .1, .2), '#e2c14a', u, 5.46, 1.22, 1, 1, 1, 0, .5) }
     }
-    // Kaca depan bersekat, pintu geser terbuka, dan pintu besi lipat di sisi-sisinya.
+    // Kaca depan bersekat, pintu kaca di tengah (pintukaca.js), dan pintu besi lipat di sisi-sisinya.
     for (const [a, b] of [[-5.5, PU[0]], [PU[1], 5.5]]) { for (let u = a; u <= b + .01; u += (b - a) / Math.round((b - a) / 1.1)) t(box(.06, 2.75, .08), '#dfe2e0', u, y0 + 1.38, 0); for (const y of [.06, 1.9, 2.74]) t(box(b - a, .07, .08), '#dfe2e0', (a + b) / 2, y0 + y, 0) } t(box(PU[1] - PU[0], .12, .1), '#dfe2e0', 1.3, y0 + 2.45, 0)
     t(box(2 * U, .24, .24), putih, 0, 2.98, 0); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) t(box(.07, 2.8, .2), i % 2 ? '#d9cf9f' : '#c6bb88', s * (5.88 - i * .08), y0 + 1.4, .2 + .06 * (i % 2)); for (let i = 0; i < 4; i++) t(box(.07, 2.8, .2), i % 2 ? '#d9cf9f' : '#c6bb88', -.3 + i * .08, y0 + 1.4, .2)
     // Poster polos berwarna di kaca, krat jingga, dan galon di teras.
