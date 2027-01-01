@@ -50,7 +50,7 @@ const Tempat = (() => {
       for (let i = 0; i < 6; i++) t(box(.1, .014, 4.4), '#efece2', -14.4 + i * 2.7, .06, 6.6)
       t(box(2 * U, .2, V + 3.4), '#d9d5ca', 0, y0 - .1, (3.4 - V) / 2); for (let u = -12; u <= 12; u += 1.5) for (let v = -23; v < 3; v += 1.5) if ((u / 1.5 + v / 1.5) & 1) t(box(1.46, .006, 1.46), '#c4beb1', u, y0 + .003, v)
       // Dinding, atap dua pelana memanjang ke belakang, dan langit-langit.
-      t(box(.25, 6, V), krem, -U, 3, -V / 2); t(box(.25, 6, V), krem, U, 3, -V / 2); t(box(2 * U, 6, .25), krem, 0, 3, -V); o.terang(box(2 * U - .3, .08, V - .3), '#d9d7ce', 0, 3.72, -V / 2); for (const s of [-1, 1]) t(pelana(V + .8, U + .4, 2), '#7d858b', s * U / 2, 5.95, -V / 2 - .1, 1, 1, 1, Q)
+      t(box(.25, 6, V), krem, -U, 3, -V / 2); t(box(.25, 6, V), krem, U, 3, -V / 2); Toilet.dinding(t, box, krem, 'u', -V, .25, -U, U, 0, 6, Toilet.SW.u); o.terang(box(2 * U - .3, .08, V - .3), '#d9d7ce', 0, 3.72, -V / 2); for (const s of [-1, 1]) t(pelana(V + .8, U + .4, 2), '#7d858b', s * U / 2, 5.95, -V / 2 - .1, 1, 1, 1, Q)
       // Muka: serambi bertiang ganda, lis cokelat, bidang nama di tengah, mozaik warna di kedua ujungnya.
       t(box(2 * U + 1, 1.15, 3.8), krem, 0, 4.25, 1.75); for (const [y, h, d] of [[3.68, .14, .14], [4.86, .2, .3]]) t(box(2 * U + 1 + d, h, 3.8 + d), coklat, 0, y, 1.75); t(box(2 * U + .6, 2.1, .5), '#efe6d2', 0, 5.9, .2); t(box(2 * U + .8, .22, .8), coklat, 0, 7.02, .2)
       t(box(20.5, 2.9, .6), abu, 0, 6.35, .5); t(box(21.3, .3, 1.1), '#9c6b4a', 0, 7.92, .5); t(box(20.9, .16, .9), '#7d5138', 0, 7.68, .5)

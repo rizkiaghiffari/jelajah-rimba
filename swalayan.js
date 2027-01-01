@@ -42,7 +42,7 @@ const Swalayan = (() => {
   // ---- Bangunan. Bagian yang sama: lantai, dinding, atap, langit-langit, lampu, dan halaman.
   const dalamB = () => { const { box } = Namlea.alat, M = World.M, l = [], k = [], t = (g, c, ...m) => l.push([g, c, M(...m)]); isi(t, LT, '#c9382e', '#d9d4c8'); for (let u = -12; u <= 12; u += 1.5) for (let v = -23; v < 0; v += 1.5) if ((u / 1.5 + v / 1.5) & 1) t(box(1.46, .006, 1.46), '#dcd8cc', u, LT + .003, v); for (const u of [-10.8, -6.3, -1.8, 2.7, 7.2, 11]) for (let v = -21; v < -2; v += 3.2) k.push([box(.16, .03, 1.7), '#ffffff', M(u, 3.66, v)]); return { isi: World.merge(l), lampu: World.merge(k) } }
   const lipat = (t, box, u0, u1, y, h, v, c1, c2) => { const n = 5; for (const [a, s] of [[u0, 1], [u1, -1]]) for (let i = 0; i < n; i++) t(box(.06, h, .3), i % 2 ? c1 : c2, a + s * (.06 + i * .11), y + h / 2, v + .1 * (i % 2)) }
-  const kulit = (t, box, dinding, tinggi) => { t(box(2 * U + .4, .2, V + 3.6), '#cfcabd', 0, 0, (3.4 - V) / 2); t(box(.25, tinggi, V), dinding, -U, tinggi / 2, -V / 2); t(box(.25, tinggi, V), dinding, U, tinggi / 2, -V / 2); t(box(2 * U, tinggi, .25), dinding, 0, tinggi / 2, -V) }
+  const kulit = (t, box, dinding, tinggi) => { t(box(2 * U + .4, .2, V + 3.6), '#cfcabd', 0, 0, (3.4 - V) / 2); t(box(.25, tinggi, V), dinding, -U, tinggi / 2, -V / 2); t(box(.25, tinggi, V), dinding, U, tinggi / 2, -V / 2); Toilet.dinding(t, box, dinding, 'u', -V, .25, -U, U, 0, tinggi, Toilet.SW.u) }
   const RUPA = [
     // City Mart: bidang kotak abu-abu tinggi menekuk ke bawah di sisi kanan, bibir miring di atas pintu, tiang krem, dan pintu besi lipat.
     (t, H, hal) => { const { box, cyl, pelana } = Namlea.alat, abu = '#a9adb2', gelap = '#7d8287', krem = '#ead9b0'

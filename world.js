@@ -56,7 +56,7 @@ const World = (() => {
   const jarak = (x, z) => z > 24 && !diUtara(x, z) ? 1e9 : tepi(x, z)
   // Lahan rumah sakit, 0..1.
   const lahan = (x, z) => x < 9 || x > 104 || z < -60 || z > 48 ? 0 : sm(9, 15, x) * (1 - sm(82, 104, x)) * sm(-60, -46, z) * (1 - sm(19, 48, z)) * (z > 4 ? sm(3, 8, Math.abs(x - cx(z))) : 1)
-  const dek = (x, z) => Kota.lantaiMP(x, z) ?? Pattimura.lantai(x, z, base) ?? Pel.dek(x, z), bauran = (x, z) => Math.max(sm(-1474, -1500, z) * sm(-880, -784, x), sm(-402, -372, x) * sm(-1400, -1440, z))
+  const dek = (x, z) => (typeof PerahuSewa != 'undefined' ? PerahuSewa.lantai(x, z) : null) ?? Kota.lantaiMP(x, z) ?? Pattimura.lantai(x, z, base) ?? Pel.dek(x, z), bauran = (x, z) => Math.max(sm(-1474, -1500, z) * sm(-880, -784, x), sm(-402, -372, x) * sm(-1400, -1440, z))
   // Pom bensin di jalan kota: halamannya rata.
   const POM = (() => { const z = -1098, a = Math.atan(selatan(z + 1) - selatan(z - 1)), c = Math.cos(a), s = Math.sin(a), b = a - Math.PI / 2, X = selatan(z) + 19 * c, Z = z - 19 * s, t = (u, v) => [X + u * Math.cos(b) + v * Math.sin(b), Z - u * Math.sin(b) + v * Math.cos(b)]; return { x: X, zz: Z, z, y: Kota.jalan(selatan(z), z)[1], a: b, t, jalur: t(0, 5.6), kait: t(0, 2.62), siap: t(-.5, 3.3) } })()
   // Tectona Homestay di sisi timur jalan. t(u, v): v ke arah jalan, u menyusuri jalan.
@@ -392,7 +392,7 @@ const f = new THREE.Mesh(Nature.flameShape(), blaze); f.position.set(fx, fy + .1
     sg.setAttribute('position', new THREE.Float32BufferAttribute(sv, 3))
     const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: '#fff3d6', size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false })); scene.add(stars)
     const quality = q => { for (const m of thin) m.count = Math.round(m.userData.n * q) }
-    return { garap, tampil() { return antre.length }, apiUlang() { cz = 1e9 }, setBrush, tick, quality, fire, sky, stars, farM, water }
+    return { garap, tampil() { return antre.length }, apiUlang() { cz = 1e9 }, setBrush, tick, quality, fire, sky, stars, farM, tat, water }
   }
   return { segar() { ns = -1 }, get kabut() { return kabut }, set kabut(v) { if (Math.abs(v - kabut) > 6 || v == 260) kabut = v }, tapak, airDi, deck, diUtara, bukit, kaki, TEC, lantaiTec, POM, dek, tepi, fokus, PARKIR: Pel.PARKIR, DARAT, LAUT, LAHAN, h, base, cx, rocks, brush, trees, solid, solids, holes, boulders, gap, rise, near, build, merge, M, CAMPS, BRIDGES, BUKIT, END, START, sm }
 })()
