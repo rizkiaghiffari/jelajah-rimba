@@ -90,6 +90,8 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
 #pads.foot #act:not([hidden]),#pads.foot #act2:not([hidden]),#pads.foot #solat:not([hidden]){display:block}
 #bag{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(166px + env(safe-area-inset-bottom,0px)*.6);max-width:min(300px,62vw);background:var(--panel);border-radius:12px;padding:7px 12px;font-size:14px;pointer-events:none}
 @media (max-height:500px){#bag{left:166px;bottom:18px;max-width:34vw}}
+#mnbar{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(70px + env(safe-area-inset-top,0px));z-index:4;background:rgba(16,32,24,.92);border:1.5px solid rgba(246,239,223,.28);border-radius:14px;padding:9px 11px;display:grid;gap:7px;justify-items:center;font-weight:700;font-size:15px}
+#mnbar[hidden]{display:none}#mnbar i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid #fff;vertical-align:-1px}#mnbar small{display:block;font-weight:500;font-size:12px;text-align:center}#mnbar button{min-height:38px;padding:6px 14px;font-size:14px}
 #tools{display:grid;grid-auto-flow:column;gap:6px}
 #tools button{width:46px;height:46px;min-height:46px;padding:0;display:grid;place-items:center;border-radius:50%;position:relative}
 #tools button[aria-expanded=true]{background:var(--hot);color:#1c0d03}
@@ -171,6 +173,7 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
   </div>
 </div>
 <div id="bag" hidden></div>
+<div id="mnbar" hidden><div id="mnskor" role="status"></div><button id="mnstop">Berhenti main</button></div>
 <div id="camp" hidden></div>
 <div id="fade" aria-hidden="true"></div>
 
@@ -308,6 +311,7 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 <script src="timur.js"></script>
 <script src="taman.js"></script>
 <script src="selatan.js"></script>
+<script src="pattimura.js"></script>
 <script src="pasar.js"></script>
 <script src="utara.js"></script>
 <script src="pal5.js"></script>
@@ -335,10 +339,14 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 <script src="cerita.js"></script>
 <script src="lapak.js"></script>
 <script src="kakilima.js"></script>
+<script src="lapangan.js"></script>
 <script src="tanggal.js"></script>
 <script src="feri.js"></script>
 <script src="pelni.js"></script>
 <script src="cantika.js"></script>
+<script src="pentol.js"></script>
+<script src="danaurana.js"></script>
+<script src="jagaspbu.js"></script>
 <script src="selimut.js"></script>
 <script src="penginapan.js"></script>
 <script src="ruang.js"></script>

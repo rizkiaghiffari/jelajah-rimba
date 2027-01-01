@@ -15,7 +15,7 @@ const World = (() => {
   // Tanah yang digambar rapat, jadi bisa diinjak Ray. Jauh dari jalan hanya ada lembar renggang.
   let petakAda = null; const tapak = (x, z) => z > -22 && !diUtara(x, z) ? Math.abs(x) < 120 && z < 712 : z < -1400 && z > -1968 && x > -782 && x < -124 || !petakAda || petakAda(x, z)
   // Permukaan air di titik ini: laut, danau, sungai, atau air di bawah jembatan. null kalau daratan.
-  const airDi = (x, z) => { if (Pelni.badan(x, z) || Cantika.badan(x, z)) return null; let y = LAUT; if (z > -8 && !diUtara(x, z)) { const b = BRIDGES.find(b => Math.abs(b.z - z) < b.H); if (b) y = rise(b.z) - 2.95; else if (z > 164 && z < 180) y = base(cx(172), 172) + .34; else if (z > 226 && z < 278 && x > -73 && x < -11) y = .12; else return null } else if (dek(x, z) !== null) return null; return base(x, z) < y - .12 ? y : null }
+  const airDi = (x, z) => { if (Pelni.badan(x, z) || Cantika.badan(x, z) || DanauRana.badan(x, z)) return null; let y = LAUT; if (z > -8 && !diUtara(x, z)) { const b = BRIDGES.find(b => Math.abs(b.z - z) < b.H); if (b) y = rise(b.z) - 2.95; else if (z > 164 && z < 180) y = base(cx(172), 172) + .34; else if (z > 226 && z < 278 && x > -73 && x < -11) y = .12; else return null } else if (dek(x, z) !== null) return null; return base(x, z) < y - .12 ? y : null }
   const win = (a, b, z, e) => sm(a - e, a, z) * (1 - sm(b, b + e, z))
   const level = z => Math.max(win(238, 262, z, 16), win(362, 454, z, 16), win(582, 624, z, 16), win(672, 800, z, 16))
   const rise = z => .5 * sm(222, 238, z) + 1.6 * sm(266, 298, z) + 3.4 * sm(562, 590, z) + 1.6 * sm(626, 668, z)
@@ -56,7 +56,7 @@ const World = (() => {
   const jarak = (x, z) => z > 24 && !diUtara(x, z) ? 1e9 : tepi(x, z)
   // Lahan rumah sakit, 0..1.
   const lahan = (x, z) => x < 9 || x > 104 || z < -60 || z > 48 ? 0 : sm(9, 15, x) * (1 - sm(82, 104, x)) * sm(-60, -46, z) * (1 - sm(19, 48, z)) * (z > 4 ? sm(3, 8, Math.abs(x - cx(z))) : 1)
-  const dek = (x, z) => Kota.lantaiMP(x, z) ?? Pel.dek(x, z), bauran = (x, z) => Math.max(sm(-1474, -1500, z) * sm(-880, -784, x), sm(-402, -372, x) * sm(-1400, -1440, z))
+  const dek = (x, z) => Kota.lantaiMP(x, z) ?? Pattimura.lantai(x, z, base) ?? Pel.dek(x, z), bauran = (x, z) => Math.max(sm(-1474, -1500, z) * sm(-880, -784, x), sm(-402, -372, x) * sm(-1400, -1440, z))
   // Pom bensin di jalan kota: halamannya rata.
   const POM = (() => { const z = -1098, a = Math.atan(selatan(z + 1) - selatan(z - 1)), c = Math.cos(a), s = Math.sin(a), b = a - Math.PI / 2, X = selatan(z) + 19 * c, Z = z - 19 * s, t = (u, v) => [X + u * Math.cos(b) + v * Math.sin(b), Z - u * Math.sin(b) + v * Math.cos(b)]; return { x: X, zz: Z, z, y: Kota.jalan(selatan(z), z)[1], a: b, t, jalur: t(0, 5.6), kait: t(0, 2.62), siap: t(-.5, 3.3) } })()
   // Tectona Homestay di sisi timur jalan. t(u, v): v ke arah jalan, u menyusuri jalan.
