@@ -153,8 +153,8 @@ const Truck = (() => {
     F.set(0, -MASS * 9.81, 0); To.set(0, 0, 0)
     f.set(0, 0, 1).applyQuaternion(S.q); up.set(0, 1, 0).applyQuaternion(S.q); S.speed = S.v.dot(f)
     const lim = 32 * Math.PI / 180 * (1 - .45 * Math.min(1, Math.abs(S.speed) / 8)); S.steer += Math.max(-1.1 * dt, Math.min(1.1 * dt, u.steer * lim - S.steer))
-    const top = u.gas < 0 ? 2.4 : u.cut ? 1.4 : u.aspal ? 10.5 : 7.5, goal = u.gas * top
-    let drive = Math.max(-1, Math.min(1, (goal - S.speed) * 1.1)) * MASS * 3.1; if (!u.gas) drive = -S.speed * MASS * .25
+    const top = u.gas < 0 ? 2.4 : u.cut ? 1.4 : (u.aspal ? 10.5 : 7.5) * (1 + .12 * (u.mutu || 0)), goal = u.gas * top
+    let drive = Math.max(-1, Math.min(1, (goal - S.speed) * 1.1)) * MASS * 3.1 * (1 + .2 * (u.mutu || 0)); if (!u.gas) drive = -S.speed * MASS * .25
     S.air = 0; S.slip = 0
     for (const w of W) {
       r.copy(w.l).applyQuaternion(S.q); const x = S.p.x + r.x, y = S.p.y + r.y, z = S.p.z + r.z

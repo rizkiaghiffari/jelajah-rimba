@@ -73,8 +73,8 @@ const Sewa = (() => {
   // Berkendara: arah mengikuti roda depan, menempel di tanah, dan berhenti kalau menyentuh bangunan atau undakan.
   const step = (u, dt, m) => {
     const s0 = Math.sin(u.yaw), c0 = Math.cos(u.yaw); let v = S.v.x * s0 + S.v.z * c0, x = S.p.x + (u.dx || 0), z = S.p.z + (u.dz || 0); const av = Math.abs(v), lim = u.motor ? .62 * (1 - .74 * Math.min(1, av / 9)) : .6 * (1 - .68 * Math.min(1, av / 10))
-    S.steer += cl(m.steer * lim - S.steer, -2.6 * dt, 2.6 * dt); const top = m.gas < 0 ? u.mundur : m.aspal ? u.top : 6, goal = m.gas * top
-    if (m.brake) v -= Math.sign(v) * Math.min(av, 7.5 * m.brake * dt); else if (m.gas) v += cl((goal - v) * 1.5, -5, u.acc) * dt; else v -= v * .5 * dt; if (m.drag) v -= v * m.drag * 2 * dt
+    S.steer += cl(m.steer * lim - S.steer, -2.6 * dt, 2.6 * dt); const top = m.gas < 0 ? u.mundur : m.aspal ? u.top * (1 + .12 * (m.mutu || 0)) : 6 * (1 + .08 * (m.mutu || 0)), goal = m.gas * top
+    if (m.brake) v -= Math.sign(v) * Math.min(av, 7.5 * m.brake * dt); else if (m.gas) v += cl((goal - v) * 1.5, -5, u.acc * (1 + .2 * (m.mutu || 0))) * dt; else v -= v * .5 * dt; if (m.drag) v -= v * m.drag * 2 * dt
     u.yaw += v / u.L * Math.tan(S.steer) * dt; const s = Math.sin(u.yaw), c = Math.cos(u.yaw); let nx = x + s * v * dt, nz = z + c * v * dt
     // Undakan dan lantai bangunan.
     if (av > .02) { const a = Math.sign(v) * (u.motor ? .95 : u.pj), h0 = World.h(nx + s * a * .55, nz + c * a * .55), h1 = World.h(nx + s * a * 1.08, nz + c * a * 1.08), g = Math.abs(a) * .53; if (h1 - h0 > .22 + g * .6 || lantaiLain(nx + s * a, nz + c * a)) { S.bump = 'gedung'; nx = x; nz = z; v *= -.15 } }

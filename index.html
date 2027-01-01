@@ -99,6 +99,12 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
 #gerak button{width:58px;height:58px;padding:0;place-items:center;border-radius:50%;display:grid}
 #gerak #lompat{width:70px;height:70px}
 #gerak button[hidden]{display:none}
+#gerak #lari{width:70px;height:70px;position:relative;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#lari::before{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(#8fd39a calc(var(--n,1)*360deg),rgba(246,239,223,.16) 0);-webkit-mask:radial-gradient(circle,transparent 34px,#000 35px);mask:radial-gradient(circle,transparent 34px,#000 35px);pointer-events:none}
+#lari.tipis::before{background:conic-gradient(#f0b94a calc(var(--n,1)*360deg),rgba(246,239,223,.16) 0)}#lari.habis::before{background:conic-gradient(#e5745a calc(var(--n,1)*360deg),rgba(246,239,223,.16) 0)}#lari.habis svg{opacity:.45}#lari.tekan{background:var(--hot);color:#1c0d03}
+#badan i{position:absolute;right:3px;top:3px;width:11px;height:11px;border-radius:50%;border:1.5px solid #16261c;display:none}#badan.awas i{display:block;background:#f0b94a}#badan.buruk i{display:block;background:#f0674a}
+#sehat{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:14px;background:rgba(10,20,14,.72);overflow:auto}#sehat[hidden]{display:none}#sehat>div{display:grid;gap:11px;width:min(430px,100%);padding:18px;background:#16261c;border:1.5px solid rgba(246,239,223,.28);border-radius:18px}#sehat h2{margin:0;font-size:26px;line-height:1.1}#sehat p{margin:0;font-size:16px;line-height:1.4}
+#sehatb{display:grid;gap:9px}#sehatb>div{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:16px;line-height:1.25}#sehatb b{font-weight:600}#sehatb span{font-size:14px;opacity:.85;text-align:right}#sehatb i{grid-column:1/-1;height:9px;border-radius:6px;background:rgba(246,239,223,.16);overflow:hidden}#sehatb u{display:block;height:100%;border-radius:6px;background:#8fd39a}#sehatb .n1 u{background:#f0b94a}#sehatb .n2 u{background:#f0674a}#sehatt{display:grid;gap:8px}#sehatt button{min-height:46px}
 #pads.foot #pedal,#pads.foot #park,#pads.foot #kemudi,#pads:not(.foot) #stick{display:none}
 #pads.foot #right{grid-template-columns:auto}
 #pads.foot #gerak{display:flex;gap:10px;align-items:flex-end}
@@ -109,6 +115,7 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
 #mnbar[hidden]{display:none}#mnbar i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid #fff;vertical-align:-1px}#mnbar small{display:block;font-weight:500;font-size:12px;text-align:center}#mnbar button{min-height:38px;padding:6px 14px;font-size:14px}
 #tools{display:grid;grid-auto-flow:column;gap:6px}
 #tools button{width:46px;height:46px;min-height:46px;padding:0;display:grid;place-items:center;border-radius:50%;position:relative}
+@media (max-width:440px){#tools{gap:4px}#tools button{width:42px;height:42px;min-height:42px}}@media (max-width:379px){#tools button{width:38px;height:38px;min-height:38px}#tools svg{width:24px;height:24px}}
 #tools button[aria-expanded=true]{background:var(--hot);color:#1c0d03}
 #info.baru::after{content:"";position:absolute;top:1px;right:1px;width:12px;height:12px;border-radius:50%;background:var(--hot);border:2px solid #14251c}
 #fitur{position:relative;width:190px;display:grid;gap:6px;padding:8px;background:rgba(16,32,24,.94);border:1.5px solid rgba(246,239,223,.28);border-radius:16px}
@@ -159,6 +166,7 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
 <div id="tools" hidden>
   <button id="info" aria-label="Progres misi" aria-expanded="false" aria-controls="goal"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="5.600" r="2.100" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M9.500 10.800H12.300V18.600M9 18.800H15.400"/></svg></button>
   <button id="mobil" aria-label="Fitur truk" aria-expanded="false" aria-controls="fitur"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 5.5h11.500v3h3.600l3.9 4V17h-1.700a2.5 2.5 0 0 1-4.9 0H9.200a2.5 2.5 0 0 1-4.9 0H2zM15 10v2.700h4.100L16.5 10zM4 7.500v2.700h2.800V7.500zm4.5 0v2.700h3V7.500zM6.750 15.300a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.400zm10.1 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.400z"/></svg></button>
+  <button id="badan" aria-label="Kesehatan badan"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="4.300" r="2.700" fill="currentColor"/><path fill="currentColor" d="M8.600 7.800h6.800a2.300 2.300 0 0 1 2.200 1.700l1.300 5a1.150 1.150 0 0 1-2.200.6l-1.300-4.400v10.100a1.400 1.400 0 0 1-2.800 0v-5.300h-1.200v5.300a1.400 1.400 0 0 1-2.800 0V10.700L7.300 15.100a1.150 1.150 0 0 1-2.200-.6l1.300-5a2.300 2.300 0 0 1 2.200-1.700z"/></svg><i></i></button>
   <button id="cam" aria-label="Ganti kamera"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M4 6h9.500a2 2 0 0 1 2 2v2.300l4.6-2.900a.9.9 0 0 1 1.4.8v7.600a.9.9 0 0 1-1.4.8l-4.6-2.900V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg></button>
   <button id="gir" aria-label="Pengaturan"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.2 2h3.6l.5 2.6 1.7.7 2.2-1.5 2.5 2.5-1.5 2.2.7 1.7 2.6.5v3.6l-2.6.5-.7 1.7 1.5 2.2-2.5 2.5-2.2-1.5-1.7.7-.5 2.6h-3.6l-.5-2.6-1.7-.7-2.2 1.5-2.5-2.5 1.5-2.2-.7-1.7L2 14.3v-3.6l2.6-.5.7-1.7-1.5-2.2 2.5-2.5 2.2 1.5 1.7-.7zM12 8.6a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8z" transform="translate(0 -.5)"/></svg></button>
 </div>
@@ -178,12 +186,13 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
   <div id="kemudi"><div id="sein"><button id="seinL" aria-label="Sein kiri" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12 12 4V8.800H21.500V15.200H12V20Z"/></svg></button><button id="seinR" aria-label="Sein kanan" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.500 12 12 4V8.800H2.500V15.200H12V20Z"/></svg></button></div>
   <div id="setir" role="slider" aria-label="Setir, putar untuk belok" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><svg viewBox="-80 -80 160 160" aria-hidden="true"><defs><radialGradient id="sg1" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#4c5257"/><stop offset="1" stop-color="#1b1e21"/></radialGradient></defs><circle r="78" fill="rgba(10,20,15,.28)"/><g id="roda"><circle r="67" fill="none" stroke="#15181a" stroke-width="19"/><circle r="67" fill="none" stroke="#33393e" stroke-width="14"/><circle r="70.500" fill="none" stroke="#5b636a" stroke-width="2" opacity=".8"/><circle r="60.800" fill="none" stroke="#8f979d" stroke-width=".9" stroke-dasharray="2.600 2.200" opacity=".75"/><g stroke="#15181a" stroke-width="1.500" fill="url(#sg1)"><path d="M-61-9C-44-12-34-15-24-13L-22 12C-34 11-46 9-60 8Z"/><path d="M61-9C44-12 34-15 24-13L22 12C34 11 46 9 60 8Z"/><path d="M-11 18 11 18 9 61C3 62.500-3 62.500-9 61Z"/></g><path d="M-45-3-33-5M45-3 33-5M-45 2-33 2.500M45 2 33 2.500" stroke="#aeb6bb" stroke-width="2.600" stroke-linecap="round"/><path d="M-25-17C-15-25 15-25 25-17C30-4 27 12 17 22C8 27-8 27-17 22C-27 12-30-4-25-17Z" fill="url(#sg1)" stroke="#15181a" stroke-width="1.800"/><path d="M-9-1V5H-4L3 10.500V-6.500L-4-1ZM7-3.500C9.500-1 9.500 5 7 7.500" fill="#c9d0d3" stroke="#c9d0d3" stroke-width="1.200" stroke-linecap="round" stroke-linejoin="round"/><rect x="-5.500" y="-77" width="11" height="20" rx="2.500" fill="#e8762d"/></g></svg></div></div>
   <div id="right">
+    <button id="telp" class="go" hidden>Telepon penjual BBM</button>
     <button id="park" class="go" hidden>Parkir di sini</button>
     <div id="pedal"><button id="brake" aria-label="Rem"><svg viewBox="0 0 70 66" aria-hidden="true"><path d="M31 44H39L41 65H29Z" fill="#6e767b"/><rect x="2" y="3" width="66" height="44" rx="8" fill="#22272a" stroke="#aab2b6" stroke-width="2.600"/><g fill="#8d969b"><rect x="9" y="10" width="52" height="5" rx="2.500"/><rect x="9" y="19" width="52" height="5" rx="2.500"/><rect x="9" y="28" width="52" height="5" rx="2.500"/><rect x="9" y="37" width="52" height="4" rx="2"/></g></svg><span class="r0">Rem</span><span class="r1">Mundur</span></button><button id="gas" aria-label="Gas"><svg viewBox="0 0 46 100" aria-hidden="true"><path d="M6 97 40 97 43 90 3 90Z" fill="#6e767b"/><path d="M11 4C18 1.500 28 1.500 35 4C38 5 39 8 39 11L42 86C42 90 40 92 36 92H10C6 92 4 90 4 86L7 11C7 8 8 5 11 4Z" fill="#22272a" stroke="#aab2b6" stroke-width="2.600"/><g fill="#8d969b"><rect x="13" y="12" width="20" height="5" rx="2.500"/><rect x="12.500" y="22" width="21" height="5" rx="2.500"/><rect x="12" y="32" width="22" height="5" rx="2.500"/><rect x="11.500" y="42" width="23" height="5" rx="2.500"/><rect x="11" y="52" width="24" height="5" rx="2.500"/><rect x="10.500" y="62" width="25" height="5" rx="2.500"/><rect x="10" y="72" width="26" height="5" rx="2.500"/><rect x="10" y="82" width="26" height="4" rx="2"/></g></svg><span>Gas</span></button></div>
     <button id="act" class="go" hidden>Duduk</button>
     <button id="act2" hidden></button>
     <button id="solat" hidden></button>
-    <div id="gerak">
+    <div id="gerak"><button id="lari" aria-label="Tahan untuk berlari"><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><circle cx="15.200" cy="4" r="2.200" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" d="M13.200 8.200 9.800 13.200l4 2.500.4 5.300M9.800 13.200 8 17.400H3.600M13.200 8.200 8.600 8 6.400 11M13.200 8.200l2.600 3.400 3.400.2"/></svg></button>
       <button id="sapa" aria-label="Sapa sekitar"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="9.500" cy="5" r="2.600" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" d="M9.500 10V15M9.500 10.300 5.700 14.300M9.500 10.300 14.300 9.800 16 5M9.500 15 7 21.300M9.500 15 12.300 21.300"/><path fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" d="M18.700 6.600A5 5 0 0 0 18.300 2.400M21.300 7.300A8 8 0 0 0 20.800 1.500"/></svg></button>
       <button id="lompat" aria-label="Lompat"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><circle cx="12.500" cy="3.700" r="2.400" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" d="M12.300 8.300 11.700 12.600M12.200 8.500 7.500 6.200 6 2.800M12.300 8.500 17 7.300 19.300 4M11.700 12.600 15.800 13.700 14.800 17.500M11.700 12.600 8.300 15.200 4.800 14.500"/><path fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" d="M8 21.500H16M5.500 18.800V20.800M18.500 18.800V20.800"/></svg></button>
     </div>
@@ -215,6 +224,7 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
 #proyek h2{margin:0;font-size:28px;line-height:1.1;text-wrap:balance}#proyek p{margin:0;font-size:17px;line-height:1.45}
 #proyek .pita{height:16px;margin:0 -20px 4px;background:repeating-linear-gradient(-45deg,#e8681c 0 18px,#f4f2ea 18px 36px)}
 #proyek .rek{padding:12px 14px;border-radius:12px;background:rgba(246,239,223,.1)}#proyek .rek b{display:block;font-size:24px;letter-spacing:.02em;user-select:text;-webkit-user-select:text}
+#telpon{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:rgba(10,20,14,.72);overflow:auto}#telpon[hidden]{display:none}#telpon>div{display:grid;gap:12px;width:min(420px,100%);padding:20px;background:#16261c;border:1.5px solid rgba(246,239,223,.28);border-radius:18px}#telpon h2{margin:0;font-size:26px;line-height:1.1}#telpon p{margin:0;font-size:17px;line-height:1.45}#telponb{display:grid;gap:8px}#telponb .bbmp{height:auto;padding:10px 14px;text-align:left}#telponb .bbmp small{display:block;font-size:14px;font-weight:500;line-height:1.35;opacity:.85;margin-top:2px;white-space:normal}#telponb button:disabled{opacity:.45}#telp:disabled{opacity:1;background:#16261c;color:#f6efdf;border-color:rgba(246,239,223,.28)}#telpon button{min-height:48px;touch-action:manipulation}
 #proyek button{min-height:48px;touch-action:manipulation}
 #lewati{justify-self:end}
 body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibility:hidden}
@@ -250,6 +260,8 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 #load{height:6px;border-radius:3px;background:rgba(246,239,223,.2);max-width:420px;overflow:hidden}
 #load u{display:block;height:100%;width:0;background:var(--hot)}
 </style>
+<div id="sehat" role="dialog" aria-modal="true" aria-labelledby="sehatj" hidden><div><h2 id="sehatj">Kesehatan</h2><p id="sehatk"></p><div id="sehatb"></div><p id="sehatp"></p><div id="sehatt"></div></div></div>
+<div id="telpon" role="dialog" aria-modal="true" aria-labelledby="telponjudul" hidden><div><h2 id="telponjudul">Telepon penjual BBM</h2><p id="telpont"></p><div id="telponb"></div><button id="telponx">Batal</button></div></div>
 <div id="proyek" role="dialog" aria-modal="true" aria-labelledby="proyekjudul" hidden><div><p class="pita" aria-hidden="true"></p><h2 id="proyekjudul">Jalan ditutup</h2><p>Bagian ini masih dalam pengerjaan tim developer.</p><p>Untuk membuat game ini tetap gratis, silakan berkontribusi ke rekening:</p><p class="rek"><b>BNI <span id="rek">0699910821</span></b>a/n Rizki Adriadi Ghiffari</p><button id="proyeks">Salin nomor rekening</button><button id="proyekx" class="go">Kembali ke jalan</button></div></div>
 <div id="transfer" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 3h3v9.200l3.300-3.300 2.100 2.100L12 17.900 5.100 11l2.100-2.100 3.300 3.300zM4 19h16v2.500H4z"/></svg><p>Transfer dari Papa<strong id="tjumlah"></strong><span id="tsaldo"></span></p></div>
 <div id="cerita" aria-live="polite" hidden><p id="siapa" hidden></p><p id="kata"></p><button id="lewati">Lewati cerita</button></div>
@@ -260,7 +272,7 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
   <p id="ctext">Bantu Ray menjadi anak mandiri di Kota Namlea.</p>
   <div id="load"><u></u></div>
   <div class="row"><button id="start" class="go" disabled>Memuat game</button><button id="start0" hidden>Mulai dari awal</button><button id="penuh0" aria-pressed="false" hidden>Layar penuh</button></div>
-  <p class="note" id="cnote">Di ponsel: tuas untuk berjalan, setir dan pedal untuk berkendara. Di komputer: WASD atau panah, Spasi untuk rem atau lompat, H menyapa, I misi, C kamera, F pemotong, L lampu, Z dan X sein, V wiper, E parkir atau duduk. Geser layar untuk melihat sekeliling.</p>
+  <p class="note" id="cnote">Di ponsel: tuas untuk berjalan, setir dan pedal untuk berkendara. Di komputer: WASD atau panah, Spasi untuk rem atau lompat, H menyapa, I misi, C kamera, F pemotong, L lampu, Z dan X sein, V wiper, E parkir atau duduk. Geser layar untuk melihat sekeliling; kamera kembali ke belakang pemain saat bergerak. Pilihan kamera bebas ada di tombol kamera dan pengaturan.</p>
 </div>
 
 <style>
@@ -298,6 +310,7 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
   <div class="brs"><button id="snd" aria-pressed="false">Suara mati</button><button id="penuh" aria-pressed="false" hidden>Layar penuh</button></div>
   <label>Volume <input id="vol" type="range" min="0" max="100" value="70"></label>
   <label>Gambar <select id="mutu"><option value="auto">Otomatis</option><option value="hemat">Ringan, lebih lancar</option><option value="tinggi">Paling tajam</option></select></label>
+  <label>Kamera <select id="kammode"><option value="adaptif">Adaptif, kembali ke belakang pemain</option><option value="bebas">Bebas, tetap di tempat digeser</option></select></label>
   <label>Keramaian <select id="ramai"><option value="0">Sepi</option><option value="1">Sedang</option><option value="2">Ramai</option></select></label>
   <hr>
   <button id="ubahkar">Ubah karakter</button>
@@ -317,6 +330,7 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="nature.js"></script>
+<script src="potan.js"></script>
 <script src="tubuh.js"></script>
 <script src="petadata.js"></script>
 <script src="peta.js"></script>
@@ -337,6 +351,7 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 <script src="orang.js"></script>
 <script src="busana.js"></script>
 <script src="barang.js"></script>
+<script src="rsud.js"></script>
 <script src="indomart.js"></script>
 <script src="swalayan.js"></script>
 <script src="tempat.js"></script>
@@ -355,6 +370,7 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 <script src="lalin.js"></script>
 <script src="aspal.js"></script>
 <script src="namlea.js"></script>
+<script src="bbm.js"></script>
 <script src="cerita.js"></script>
 <script src="lapak.js"></script>
 <script src="kakilima.js"></script>
@@ -368,6 +384,7 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 <script src="pentol.js"></script>
 <script src="danaurana.js"></script>
 <script src="jagaspbu.js"></script>
+<script src="panggilbbm.js"></script>
 <script src="selimut.js"></script>
 <script src="penginapan.js"></script>
 <script src="ruang.js"></script>
@@ -375,12 +392,14 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 <script src="jamtoko.js"></script>
 <script src="pintukaca.js"></script>
 <script src="jagaketel.js"></script>
+<script src="hallokopi.js"></script>
 <script src="tapak.js"></script>
 <script src="truck.js"></script>
 <script src="sewa.js"></script>
 <script src="pancingan.js"></script>
 <script src="kebun.js"></script>
 <script src="uang.js"></script>
+<script src="sehat.js"></script>
 <script src="danau.js"></script>
 <script src="berenang.js"></script>
 <script src="perahusewa.js"></script>
