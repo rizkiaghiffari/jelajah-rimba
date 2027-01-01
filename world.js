@@ -180,7 +180,7 @@ const World = (() => {
       const q = g.index ? g.toNonIndexed() : g; if (m) q.applyMatrix4(m)
       col.set(hex); const a = q.attributes.position.array
       for (let i = 0; i < a.length; i++) p.push(a[i])
-      for (let i = 0; i < a.length / 3; i++) c.push(col.r, col.g, col.b)
+      const w = q.attributes.rupa && q.attributes.rupa.array; for (let i = 0; i < a.length / 3; i++) if (w) { const j = i * 4; w[j + 3] ? c.push(w[j], w[j + 1], w[j + 2]) : c.push(Math.min(1, col.r * w[j]), Math.min(1, col.g * w[j + 1]), Math.min(1, col.b * w[j + 2])) } else c.push(col.r, col.g, col.b)
     }
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); if (!hemat) { g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g }
@@ -273,11 +273,11 @@ const World = (() => {
     const green = Nature.leafy(leafMap), low2 = Nature.leafy(leafMap, .42, .8), dep = Nature.depth(leafMap), tc = new THREE.Color()
     const tint = (a, b, e) => tc.setHSL(0, 0, 1).lerp(new THREE.Color(Math.sin(e.a * 9) > 0 ? a : b), .55 * Math.abs(Math.sin(e.a * 31)))
     const kinds = [[0, 0, Nature.kayuPutih(66, 1, 11), Nature.kayuPutih(26, 1.5, 11)], [0, 1, Nature.kayuPutih(58, 1.08, 23), Nature.kayuPutih(24, 1.55, 23)], [1, 0, Nature.broad(84, 1, 31), Nature.broad(34, 1.5, 32)], [1, 1, Nature.broad(76, 1.06, 45), Nature.broad(30, 1.6, 46)], [2, 0, Nature.glodokan(150, 1, 81), Nature.glodokan(54, 1.6, 82)], [2, 1, Nature.glodokan(140, 1.05, 83), Nature.glodokan(50, 1.65, 84)], [3, 0, Nature.cemara(150, 1, 91), Nature.cemara(50, 1.65, 92)], [3, 1, Nature.cemara(138, 1.06, 93), Nature.cemara(46, 1.7, 94)]]
-    const tanamPohon = l => { for (const [k, v, hi, lo] of kinds) inst(hi, l.filter(e => e.k == k && (e.a * 10 | 0) % 2 == v), (o, e) => { o.position.set(e.x, base(e.x, e.z) - .1, e.z); o.rotation.set(Math.sin(e.a * 7) * .035, e.a, Math.cos(e.a * 5) * .035); o.scale.set(e.s, e.s * (k ? 1.05 : 1.12) * (.92 + .16 * Math.abs(Math.sin(e.a * 3))), e.s) }, true, green, { lo, dep, tint: e => k == 3 ? tint('#9fb58c', '#8aa884', e) : k == 2 ? tint('#b9cf9a', '#9fbf8c', e) : k ? tint('#e9d98a', '#a9c98a', e) : tint('#d3dcc0', '#e8e4bd', e) }) }; tanamPohon([...trees, ...lereng])
+    const tanamPohon = l => { for (const [k, v, hi, lo] of kinds) inst(hi, l.filter(e => e.k == k && (e.a * 10 | 0) % 2 == v), (o, e) => { o.position.set(e.x, base(e.x, e.z) - .1, e.z); o.rotation.set(Math.sin(e.a * 7) * .035, e.a, Math.cos(e.a * 5) * .035); o.scale.set(e.s, e.s * (k ? 1.05 : 1.12) * (.92 + .16 * Math.abs(Math.sin(e.a * 3))), e.s) }, true, green, { lo, dep, tint: e => k == 3 ? tint('#9fb58c', '#8aa884', e) : k == 2 ? tint('#b9cf9a', '#9fbf8c', e) : k ? tint('#e9d98a', '#a9c98a', e) : tint('#d3dcc0', '#e8e4bd', e) }) }; tanamPohon([...trees, ...lereng, ...(typeof Inap == 'undefined' ? [] : Inap.pohon())])
 
     const bm = new Map(), stand = (o, b) => { o.position.set(b.x, base(b.x, b.z), b.z); o.rotation.y = b.a; o.scale.setScalar(b.s * 1.12) }
     for (const [v, geo] of [Nature.bush(61), Nature.grass(5, 62, 1.45), Nature.bush(63)].entries()) for (const [k, q] of inst(geo, brush.filter((b, i) => i % 3 == v), stand, true, low2, { dep, tint: e => tint('#e6dc8e', '#a5cc92', e) })) bm.set(k, q)
-    const gRumput = Nature.grass(3, 71), gPerdu = Nature.bush(61), tanamRumput = l => inst(gRumput, l, (o, b) => { o.position.set(b.x, base(b.x, b.z) - .02 + (b.y || 0), b.z); o.rotation.y = b.a; o.scale.set(b.s, b.s * .82, b.s) }, false, low2, { far: 112, tint: e => e.kering ? tint('#ffe9a8', '#f0cf86', e) : tint('#f0dc92', '#a8cf8e', e) }); tanamRumput(turf)
+    const gRumput = Nature.grass(3, 71), gPerdu = Nature.bush(61), tanamRumput = l => inst(gRumput, l, (o, b) => { o.position.set(b.x, base(b.x, b.z) - .02 + (b.y || 0), b.z); o.rotation.y = b.a; o.scale.set(b.s, b.s * .82, b.s) }, false, low2, { far: 112, tint: e => e.kering ? tint('#ffe9a8', '#f0cf86', e) : tint('#f0dc92', '#a8cf8e', e) }); tanamRumput(turf); if (typeof Inap != 'undefined') tanamRumput(Inap.rumput())
     const tanamPerdu = l => inst(gPerdu, l, stand, false, low2, { dep, tint: e => tint('#d9dcae', '#b4c79c', e) }); tanamPerdu(perdu)
     Utara.tanam(nanti, { pohon: tanamPohon, perdu: tanamPerdu, rumput: tanamRumput, solids })
     const o = new THREE.Object3D()

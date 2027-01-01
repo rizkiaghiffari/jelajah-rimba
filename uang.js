@@ -14,7 +14,7 @@ const Uang = (() => {
     timur: { rujak: 15, pisang: 15, goreng: 25, ikan: 35, selasih: 15, selasihbiru: 15, kelapa: 15, esteh: 7 },
     pmp: { pisang: 12, kentang: 15, roti: 12, mi: 15, mikuah: 15, guraka: 10, tehpanas: 5, kopisusu: 10, esteh: 6, esjeruk: 10, kelapa: 15 },
     pentol: { kuah: 10, goreng: 10, pedas: 10 }, camilan: { pisang: 5, kacang: 5, keripik: 10, roti: 8, telur: 4 }, minuman: { air: 5, teh: 6, sirup: 5, jeruk: 7, melon: 7 } }
-  const SEWA = { mio: 100000, vario: 120000, innova: 600000, rush: 450000 }
+  const SEWA = { mio: 100000, vario: 120000, beat: 110000, innova: 600000, rush: 450000 }
   const barang = (k, di) => (di == 'mart' ? MART : di ? PASAR : ION)[k] * 1e3, menu = (t, k) => k ? MENU[t][k] * 1e3 : 0
   // Harga jual ikan. Air tawar: per sentimeter. Laut: per ekor untuk ukuran sedang, mengikuti kisaran harga di pasar Ambon yang dilaporkan berita.
   // Ikan yang lebih panjang naik lebih cepat dari panjangnya karena beratnya jauh bertambah.

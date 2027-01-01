@@ -39,7 +39,7 @@ const Bandar = (() => {
       // Atap keliling di antara dua lantai dan jendela kaca lebar.
       for (const s of [-1, 1]) { t(box(16.8, .14, 1.7), '#8a6f5e', 0, 3.72, s * 7.1, 1, 1, 1, 0, s * .3); t(box(1.7, .14, 14.8), '#8a6f5e', s * 8.1, 3.72, 0, 1, 1, 1, 0, 0, -s * .3) } for (const v of [-4.9, 4.9]) { t(box(.1, 2.3, 2.4), '#2f464e', -7.56, 1.55, v); for (const o of [-.8, 0, .8]) t(box(.12, 2.3, .06), '#efe9da', -7.58, 1.55, v + o) } t(box(.1, 2.6, 2.8), '#6b4326', -7.57, 1.4, 0); for (const o of [-.66, .66]) t(box(.12, 2.3, 1.1), '#3a5a63', -7.6, 1.4, o)
       // Halaman rumput, perdu, dan palem di depan.
-      for (const s of [-1, 1]) for (let i = 0; i < 7; i++) t(new THREE.IcosahedronGeometry(.42, 1), ['#4c7a38', '#5a8840', '#b9447a'][i % 3], -9 - i * .9, .3, s * 6.2)
+      for (const s of [-1, 1]) for (let i = 0; i < 7; i++) t(...Nature.rimbun(.42, ['#4c7a38', '#5a8840', '#b9447a'][i % 3]), -9 - i * .9, .3, s * 6.2)
       for (const [u, v] of [[-15, 7.4], [-15.4, -7.6], [-9.4, 9.2]]) { const h = 4.2, [X, Z] = T(u, v), d = base(X, Z) - y; t(cyl(.13, h, 8, .2), '#8b7a63', u, d + h / 2, v); for (let i = 0; i < 10; i++) { const a = i * .63; for (let j = 0; j < 3; j++) t(box(.95, .04, .34 - j * .08), j ? '#5a8f3c' : '#4a7d34', u + Math.cos(a) * (.45 + j * .8), d + h + .35 - j * j * .3, v - Math.sin(a) * (.45 + j * .8), 1, 1, 1, a, 0, .1 - j * .38) } padat(X, Z, .3) }
       pasang(l, HTL.x, HTL.z, 18, 280); { const [x, z] = T(-13.85, 0); tulis('GRAND SARAH', 5, .55, '#e9dfc4', '#6b3a20', '', x, y + 4, z, HTL.a - Q) } })
   }

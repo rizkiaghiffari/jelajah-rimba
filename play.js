@@ -957,7 +957,7 @@
     return { kata, f: (dt, t) => { let i = 0; while (i < F.length - 2 && t > F[i + 1][0]) i++; const [t0, A] = F[i], [t1, B] = F[i + 1], w = clamp((t - t0) / (t1 - t0), 0, 1), u = halus(w), o = {}; tiap && tiap(t, dt); const m = k => campur3(v(A[k]), v(B[k]), u), n = k => A[k] + (B[k] - A[k]) * u, P = m('r'); H.position.set(...P); hadapkan(putar(A.a, B.a, u)); for (const k of ['cx', 'hx', 'y', 'pk', 'pL', 'pR', 'gL', 'gR', 'hw']) o[k] = n(k)
       o.kL = m('kL'); o.kR = m('kR'); o.kL[1] += B.aL * Math.sin(Math.PI * w); o.kR[1] += B.aR * Math.sin(Math.PI * w); const tg = k => campur3(A[k] ? v(A[k]) : tanganBebas(k), B[k] ? v(B[k]) : tanganBebas(k), u); o.L = tg('L'); o.R = tg('R'); const q = [Math.cos(face), 0, -Math.sin(face)]; o.dL = o.gL > .6 ? q.map(e => -e) : null; o.dR = o.gR > .6 ? q : null; o.qR = B.tekan ? 'tekan' : null; for (const k of ['L', 'R']) if (B[k]) o[k] = tepat(k, o[k], A[k] ? 1 : u, 0, k == 'R' && B.tekan ? 0 : 2); badanKe(o); return t > F[F.length - 1][0] } } }
   const MT = u => ({ B: (x, y, z) => () => { const q = titikU(u, x, y, z); return [q.x, q.y, q.z] }, T: (x, z, h = 0) => () => { const [X, Z, y] = tanahU(u, x, z); return [X, y + h, Z] }, G: s => () => { const q = titikU(u, ...u.genggam(s)); return [q.x, q.y, q.z] } })
-  const KAKIM = [[.095, .5, .125], [-.095, .5, .125]] // telapak kaki saat berkendara, sedikit di atas pijakan
+  const KAKIM = [[.1, .35, .14], [-.1, .35, .14]] // telapak kaki saat berkendara, sedikit di atas pijakan
   const DUDUKM = u => { const { B, G } = MT(u); return { r: B(u.kursi.x, u.kursi.y, u.kursi.z), a: u.yaw, y: -.4, pk: 0, kL: B(...KAKIM[0]), kR: B(...KAKIM[1]), L: G(1), R: G(-1), gL: .92, gR: .92, cx: .38, hx: -.24 } }
   const naikMotor = u => { const { B, T, G } = MT(u), a = u.yaw, D = DUDUKM(u), JOK = B(.075, u.J.yj + .024, -.1); return lakon([
     [0, { r: T(.46, .02), a, kL: T(.52, .02, .05), kR: T(.4, .02, .05) }],
@@ -1370,7 +1370,7 @@
   let Feri_ = null
   const pal = new THREE.Vector3(), bisaIsi = () => { if (G.isi || !Cerita.dekatPom(S.p.x, S.p.z)) return false; const b = tangki(); return b.isi < b.penuh * .967 && (G.awal && !T.lain ? !G.done.bensin || G.solar < 90 : true) }
   // Tangki kendaraan yang sedang dipakai: solar untuk campervan, bensin untuk sewaan. boros: liter per meter.
-  const BBM = { mio: [4.2, .0006], vario: [5.5, .0006], innova: [52, .005], rush: [45, .005] }
+  const BBM = { mio: [4.2, .0006], vario: [5.5, .0006], beat: [4.2, .0006], innova: [52, .005], rush: [45, .005] }
   const tangki = () => { const u = T.lain; if (!u) return { nama: 'solar', isi: G.solar, penuh: Uang.TANGKI, boros: .01, harga: Uang.SOLAR, atur(v) { G.solar = v } }; G.bbm = G.bbm || {}; const [p, w] = BBM[u.id]; if (G.bbm[u.id] == null) G.bbm[u.id] = p * .5; return { nama: 'bensin', isi: G.bbm[u.id], penuh: p, boros: w, harga: Uang.BENSIN, atur(v) { G.bbm[u.id] = v } } }, lt = (v, b) => b.penuh < 10 ? v.toFixed(1).replace('.', ',') : id(v)
   const lepasSewa = () => { if (tpMobil()) G.tp = 'bagasi'; turunkanIkan(); for (const u of Sewa.UNIT) if (BK.rak && BK.rak[u.id]) { BK.rak[u.id].siap = 0; BK.rak[u.id].f = null } T.pakai(null); if (Sewa.milik) Sewa.pulang(Sewa.milik); Sewa.milik = '' }
   const kapalLaut = () => { lepasTepi(); lepasSewa(); respawn(-703); pal.copy(S.p); G.kapal = { t: 0 }; Cerita.setAtas(true); geserKapal(Cerita.adegan(0)); yaw = S.yaw }
