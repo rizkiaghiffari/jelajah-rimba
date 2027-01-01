@@ -78,13 +78,28 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
 #knob{position:absolute;left:39px;top:39px;width:60px;height:60px;border-radius:50%;background:var(--sand);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 3px 8px rgba(0,0,0,.35);pointer-events:none}
 #right{display:grid;grid-template-columns:auto auto;gap:9px;pointer-events:none;justify-items:end}
 #right button{pointer-events:auto}
-#brake{grid-row:span 2;width:92px;height:105px;background:#7b2a1c;border-color:#e39a83;font-size:19px}
+#setir{--u:clamp(128px,39vw,162px);width:var(--u);height:var(--u);border-radius:50%;pointer-events:auto;touch-action:none;flex:none;cursor:grab;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45));-webkit-user-select:none;user-select:none}
+#kemudi{pointer-events:none;flex:none}
+#sein{display:flex;justify-content:space-between;margin-bottom:-12px;position:relative;z-index:1}
+#sein button{width:48px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;pointer-events:auto;border-radius:12px}
+#sein svg{width:25px;height:25px;fill:#9fb3a6}
+#sein button[aria-pressed=true]{border-color:#ffb02e}#sein button.nyala svg{fill:#ffb02e;filter:drop-shadow(0 0 5px #ffa21f)}
+#setir svg{width:100%;height:100%;display:block;pointer-events:none}
+#pedal{grid-column:1/-1;display:flex;gap:10px;align-items:flex-end;pointer-events:none}
+#pedal button{display:grid;justify-items:center;align-content:end;gap:3px;padding:7px 6px 6px;font-size:14px;line-height:1;background:rgba(16,32,24,.72)}
+#pedal svg{display:block;transform-origin:50% 100%;transition:transform .08s}
+#pedal button.tekan{background:rgba(16,32,24,.95);border-color:#ffb27a}
+#pedal button.tekan svg{transform:perspective(160px) rotateX(24deg) translateY(4px)}
+#brake{width:86px;height:112px}#brake svg{width:70px;height:66px}
+#gas{width:72px;height:138px}#gas svg{width:46px;height:100px}
+#brake.mundur{border-color:#8fc0ff}#brake.mundur .r0{display:none}#brake:not(.mundur) .r1{display:none}
+@media (max-height:420px){#setir{--u:132px}#sein{margin-bottom:-20px}#sein button{width:42px;height:35px;min-height:35px}#sein svg{width:21px;height:21px}#gas{height:118px}#gas svg{height:82px}#brake{height:98px}#brake svg{height:54px}}
 #park{grid-column:1/-1;width:100%}
 #pads #gerak,#pads #act,#pads #act2,#pads #solat{display:none}
 #gerak button{width:58px;height:58px;padding:0;place-items:center;border-radius:50%;display:grid}
 #gerak #lompat{width:70px;height:70px}
 #gerak button[hidden]{display:none}
-#pads.foot #brake,#pads.foot #park{display:none}
+#pads.foot #pedal,#pads.foot #park,#pads.foot #kemudi,#pads:not(.foot) #stick{display:none}
 #pads.foot #right{grid-template-columns:auto}
 #pads.foot #gerak{display:flex;gap:10px;align-items:flex-end}
 #pads.foot #act:not([hidden]),#pads.foot #act2:not([hidden]),#pads.foot #solat:not([hidden]){display:block}
@@ -159,10 +174,12 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
 <div id="gauge" hidden><b class="n" id="kmh">0</b> km/jam<span id="tilt">Miring 0°</span><span id="solar"></span></div>
 </div>
 <div id="pads" hidden>
-  <div id="stick" aria-label="Tuas kemudi: atas maju, bawah mundur, samping belok"><div id="knob"></div></div>
+  <div id="stick" aria-label="Tuas berjalan: geser ke arah tujuan"><div id="knob"></div></div>
+  <div id="kemudi"><div id="sein"><button id="seinL" aria-label="Sein kiri" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12 12 4V8.800H21.500V15.200H12V20Z"/></svg></button><button id="seinR" aria-label="Sein kanan" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.500 12 12 4V8.800H2.500V15.200H12V20Z"/></svg></button></div>
+  <div id="setir" role="slider" aria-label="Setir, putar untuk belok" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><svg viewBox="-80 -80 160 160" aria-hidden="true"><defs><radialGradient id="sg1" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#4c5257"/><stop offset="1" stop-color="#1b1e21"/></radialGradient></defs><circle r="78" fill="rgba(10,20,15,.28)"/><g id="roda"><circle r="67" fill="none" stroke="#15181a" stroke-width="19"/><circle r="67" fill="none" stroke="#33393e" stroke-width="14"/><circle r="70.500" fill="none" stroke="#5b636a" stroke-width="2" opacity=".8"/><circle r="60.800" fill="none" stroke="#8f979d" stroke-width=".9" stroke-dasharray="2.600 2.200" opacity=".75"/><g stroke="#15181a" stroke-width="1.500" fill="url(#sg1)"><path d="M-61-9C-44-12-34-15-24-13L-22 12C-34 11-46 9-60 8Z"/><path d="M61-9C44-12 34-15 24-13L22 12C34 11 46 9 60 8Z"/><path d="M-11 18 11 18 9 61C3 62.500-3 62.500-9 61Z"/></g><path d="M-45-3-33-5M45-3 33-5M-45 2-33 2.500M45 2 33 2.500" stroke="#aeb6bb" stroke-width="2.600" stroke-linecap="round"/><path d="M-25-17C-15-25 15-25 25-17C30-4 27 12 17 22C8 27-8 27-17 22C-27 12-30-4-25-17Z" fill="url(#sg1)" stroke="#15181a" stroke-width="1.800"/><path d="M-9-1V5H-4L3 10.500V-6.500L-4-1ZM7-3.500C9.500-1 9.500 5 7 7.500" fill="#c9d0d3" stroke="#c9d0d3" stroke-width="1.200" stroke-linecap="round" stroke-linejoin="round"/><rect x="-5.500" y="-77" width="11" height="20" rx="2.500" fill="#e8762d"/></g></svg></div></div>
   <div id="right">
     <button id="park" class="go" hidden>Parkir di sini</button>
-    <button id="brake">Rem</button>
+    <div id="pedal"><button id="brake" aria-label="Rem"><svg viewBox="0 0 70 66" aria-hidden="true"><path d="M31 44H39L41 65H29Z" fill="#6e767b"/><rect x="2" y="3" width="66" height="44" rx="8" fill="#22272a" stroke="#aab2b6" stroke-width="2.600"/><g fill="#8d969b"><rect x="9" y="10" width="52" height="5" rx="2.500"/><rect x="9" y="19" width="52" height="5" rx="2.500"/><rect x="9" y="28" width="52" height="5" rx="2.500"/><rect x="9" y="37" width="52" height="4" rx="2"/></g></svg><span class="r0">Rem</span><span class="r1">Mundur</span></button><button id="gas" aria-label="Gas"><svg viewBox="0 0 46 100" aria-hidden="true"><path d="M6 97 40 97 43 90 3 90Z" fill="#6e767b"/><path d="M11 4C18 1.500 28 1.500 35 4C38 5 39 8 39 11L42 86C42 90 40 92 36 92H10C6 92 4 90 4 86L7 11C7 8 8 5 11 4Z" fill="#22272a" stroke="#aab2b6" stroke-width="2.600"/><g fill="#8d969b"><rect x="13" y="12" width="20" height="5" rx="2.500"/><rect x="12.500" y="22" width="21" height="5" rx="2.500"/><rect x="12" y="32" width="22" height="5" rx="2.500"/><rect x="11.500" y="42" width="23" height="5" rx="2.500"/><rect x="11" y="52" width="24" height="5" rx="2.500"/><rect x="10.500" y="62" width="25" height="5" rx="2.500"/><rect x="10" y="72" width="26" height="5" rx="2.500"/><rect x="10" y="82" width="26" height="4" rx="2"/></g></svg><span>Gas</span></button></div>
     <button id="act" class="go" hidden>Duduk</button>
     <button id="act2" hidden></button>
     <button id="solat" hidden></button>
@@ -243,7 +260,7 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
   <p id="ctext">Bantu Ray menjadi anak mandiri di Kota Namlea.</p>
   <div id="load"><u></u></div>
   <div class="row"><button id="start" class="go" disabled>Memuat game</button><button id="start0" hidden>Mulai dari awal</button><button id="penuh0" aria-pressed="false" hidden>Layar penuh</button></div>
-  <p class="note" id="cnote">Di ponsel pakai tuas dan tombol. Di komputer: WASD atau panah, Spasi untuk rem atau lompat, H menyapa, I misi, C kamera, F pemotong, L lampu, V wiper, E parkir atau duduk. Geser layar untuk melihat sekeliling.</p>
+  <p class="note" id="cnote">Di ponsel: tuas untuk berjalan, setir dan pedal untuk berkendara. Di komputer: WASD atau panah, Spasi untuk rem atau lompat, H menyapa, I misi, C kamera, F pemotong, L lampu, Z dan X sein, V wiper, E parkir atau duduk. Geser layar untuk melihat sekeliling.</p>
 </div>
 
 <style>
