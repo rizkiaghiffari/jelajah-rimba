@@ -188,8 +188,11 @@ body.fitur #kiri #say{max-width:calc(100vw - 222px);padding:9px 12px}body.misi #
 button.fokus,select.fokus,input.fokus{outline:3px solid #ffd58a!important;outline-offset:2px}
 @media (max-height:500px){#atur .kotak{width:min(100%,660px);grid-template:auto minmax(0,1fr)/132px minmax(0,1fr)}#aturatas{grid-column:1/-1;padding:6px 8px 4px 16px}#atur h2{font-size:26px}#aturtab{grid-template-columns:1fr;align-content:start;border-bottom:0;border-right:1.5px solid rgba(246,239,223,.2);overflow:auto;padding:2px 8px 10px}#aturtab button{grid-template-columns:auto 1fr;justify-items:start;min-height:46px;padding:4px 8px;gap:8px}#aturisi{padding-top:6px}}
 /* Kontroler selain layar sentuh: tuas, setir, dan pedal tidak perlu tampil. */
-body:is([data-kendali=kbd],[data-kendali=pad]):not(.susun) :is(#stick,#kemudi,#pedal,#gerak){display:none!important}
+body:is([data-kendali=kbd],[data-kendali=pad]):not(.susun) :is(#stick,#pedal,#gerak){display:none!important}
+body[data-kendali=kbd]:not(.susun) #kemudi{display:none!important}
 body:is([data-kendali=kbd],[data-kendali=pad]):not(.susun) #pads{justify-content:flex-end}
+/* Dengan gamepad, setirnya tetap terlihat (lebih kecil) supaya besar putarannya terbaca. */
+body[data-kendali=pad]:not(.susun) #pads:not(.foot){justify-content:space-between}body[data-kendali=pad]:not(.susun) #kemudi{zoom:.78;pointer-events:none}body[data-kendali=pad]:not(.susun) #kemudi *{pointer-events:none}
 #right button[data-k]::after{content:attr(data-k);display:inline-block;margin-left:9px;padding:2px 7px;border:1.5px solid currentColor;border-radius:7px;font-size:13px;opacity:.85}
 body.kidal #pads{flex-direction:row-reverse}body.kidal #right{justify-items:start}body.kidal:not(.susun) #bag{left:auto;right:max(14px,env(safe-area-inset-right,0px))}
 #susun{position:fixed;inset:0;z-index:5;background:rgba(10,20,15,.6)}#susun[hidden]{display:none}
@@ -379,6 +382,8 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
       <p class="kecil" id="kdket" role="status"></p>
       <label>Kamera <select id="kammode"><option value="adaptif">Adaptif</option><option value="bebas">Bebas</option></select></label>
       <div class="gsr"><span>Kepekaan menggeser kamera</span><input id="peka" type="range" min="30" max="250" step="10" aria-label="Kepekaan menggeser kamera"><output id="pekan"></output></div>
+      <div class="gsr" id="csetir" hidden><span>Kepekaan setir di tuas kiri</span><input id="setir1" type="range" min="50" max="150" step="10" aria-label="Kepekaan setir di tuas kiri"><output id="setirn"></output></div>
+      <div class="pil" id="barisgetar"><span>Getar saat menabrak</span><button id="getar" role="switch" aria-label="Getar saat menabrak"></button></div>
       <hr>
       <div class="seg" role="group" aria-label="Susunan tombol"><button id="bw0">Susunan bawaan</button><button id="bw1">Atur sendiri</button></div>
       <div id="csentuh" hidden>
@@ -431,6 +436,7 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 <script src="rsud.js"></script>
 <script src="indomart.js"></script>
 <script src="swalayan.js"></script>
+<script src="alatmakan.js"></script>
 <script src="tempat.js"></script>
 <script src="toilet.js"></script>
 <script src="pantaimp.js"></script>
@@ -481,6 +487,7 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 <script src="berenang.js"></script>
 <script src="perahusewa.js"></script>
 <script src="cabin.js"></script>
+<script src="raymodel.js"></script>
 <script src="hero.js"></script>
 <script src="adzan.js"></script>
 <script src="jamaah.js"></script>

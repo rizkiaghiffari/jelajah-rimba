@@ -39,7 +39,7 @@ const Cabin = (() => {
 // Keran di area shower: keran putar di batang shower, pipa turun, dan cucuran setinggi tangan anak.
     part('keranshower', [[cyl(12, 12, 190, 10), '#b4b9bb', -470, -640, 2180], [cyl(26, 26, 14, 18), '#c9cecf', -470, -607, 2090, Q], [cyl(11, 11, 90, 10), '#b4b9bb', -470, -645, 2090, Q], [cyl(12, 11, 34, 10), '#b4b9bb', -470, -690, 2078], [box(64, 14, 16), '#c2412c', -470, -676, 2264], [cyl(15, 15, 40, 12), '#b4b9bb', -470, -655, 2264, Q], [box(150, 90, 8), '#8d9698', -470, -690, 1474], [box(130, 6, 4), '#3f4a4d', -470, -675, 1479], [box(130, 6, 4), '#3f4a4d', -470, -700, 1479]], [0, 0, 0]); { const m = new THREE.Mesh(cyl(8, 11, 588, 8), clear('#bfe6f0', .75)); m.position.set(...P(-470, -690, 1770)); m.visible = false; g.add(m); o.flowK = m }
     // Sendok dan garpu di samping piring sebelum dipakai.
-    part('alatmakan', [[box(9, 150, 4), '#c9cdd0', 95, 0, 3], [cyl(14, 14, 5, 12), '#c9cdd0', 95, -72, 4], [box(9, 150, 4), '#c9cdd0', -95, 0, 3], [box(18, 36, 4), '#c9cdd0', -95, -72, 3]], [800, 1040, TBL])
+    part('alatmakan', [[box(9, 150, 4), '#c9cdd0', -95, 0, 3], [cyl(14, 14, 5, 12), '#c9cdd0', -95, -72, 4], [box(9, 150, 4), '#c9cdd0', 95, 0, 3], [box(18, 36, 4), '#c9cdd0', 95, -72, 3]], [800, 1040, TBL])
     // Penanak nasi di lemari sebelah kulkas.
     part('cooker', [[cyl(118, 108, 150, 28), '#efece4', 0, 0, 82], [cyl(100, 120, 34, 28), '#dcd8cd', 0, 0, 174], [box(60, 20, 22), '#3b3f41', 0, 0, 200], [box(12, 92, 70), '#c94f2c', 112, 0, 74], [box(30, 26, 16), '#efece4', 116, 0, 128]], [...RC])
     { const m = new THREE.Mesh(new THREE.SphereGeometry(.009, 10, 8), new THREE.MeshBasicMaterial({ color: '#555' })); m.position.set(...P(RC[0] + 122, RC[1], RC[2] + 74)); g.add(m); o.lampu = m }
@@ -136,17 +136,20 @@ const Cabin = (() => {
   // ---- Letak tangan yang sebenarnya saat memasak, makan, dan minum, dalam koordinat truk.
   // Kursi: Ray duduk di (805, 1290) menghadap meja; mulutnya sekitar 48 cm di atas titik duduk.
   const MULUT = [.803, 2.386, -1.158], lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), sm = (a, b, v) => World.sm(a, b, v)
-  const cangkir = () => { const v = clamp((eat.t - eat.a) / Math.max(.01, eat.b), 0, 1), s = sm(.22, .44, v) * (1 - sm(.74, .93, v)), a = P(...TEMPAT.minum.slice(0, 2), TBL), m = [.793, 2.348, -1.092], p = lerp(a, m, s); p[1] += .03 * Math.sin(Math.PI * s); return { p, r: .7 * sm(.75, 1, s), v, s } }
+  // Letak bibir di koordinat badan truk, mengikuti ukuran dan gerak tokohnya.
+  const bibir = () => { const p = Hero.bibir(); Hero.root.updateMatrix(); p.applyMatrix4(Hero.root.matrix); return [p.x, p.y, p.z] }
+  const cangkir = () => { const v = clamp((eat.t - eat.a) / Math.max(.01, eat.b), 0, 1), s = sm(.22, .44, v) * (1 - sm(.74, .93, v)), a = P(...TEMPAT.minum.slice(0, 2), TBL), B = bibir(), m = [B[0] - .01, B[1] - .038, B[2] + .05], p = lerp(a, m, s); p[1] += .03 * Math.sin(Math.PI * s); return { p, r: .7 * sm(.75, 1, s), v, s } }
     function tanganMakan() {
     const d = eat.t < eat.a, meja2 = 2.18
     if (!d) { // minum: tangan kanan melingkari gelas, tangan kiri di tepi meja
       const q = cangkir(), g = meja.minum.r.saji == 'mug' ? .05 : .045, dekat = sm(.02, .16, q.v) * (1 - sm(.93, 1, q.v)), R = lerp([.7, meja2 + .05, -1.1], [q.p[0] - .02, q.p[1] + g + .005, q.p[2] - .012], dekat); return { duduk: true, L: [.9, meja2 + .035, -1.13], R, qL: 'paha', dR: [0, Math.cos(q.r), -Math.sin(q.r)], gR: .3 + .3 * dekat, gL: .15, cx: .1 - .06 * q.s, hx: .18 - .34 * sm(.6, 1, q.s), sR: .15 }
     }
-    const S = 3.1, n = Math.floor(eat.t / S), u = eat.t / S - n, ada = Object.keys(meja).filter(k => k != 'minum'), utama = meja.nasi ? 'nasi' : ada[0], lain = ada.filter(k => k != utama), k = n % 2 && lain.length ? lain[(n >> 1) % lain.length] : utama, [x, y] = TEMPAT[k], jauh = clamp((1040 - y) / 230, 0, 1)
-    const isi = P(x + 12, y + 8, TBL + (meja[k].r.saji == 'bowl' ? 72 : 42)), m = sm(.36, .62, u) * (1 - sm(.8, .99, u)), ambil = sm(.06, .2, u) * (1 - sm(.27, .36, u)), tip = lerp(isi, MULUT, m); tip[1] += .045 * (1 - ambil) * (1 - m) + .03 * Math.sin(Math.PI * m); tip[2] -= .02 * ambil * (1 - m)
-    const pg = lerp([-.045, .075, .068], [-.088, -.018, -.045], m), R = tip.map((v, i) => v + pg[i]), D = tip.map((v, i) => v - R[i])
-    const kiri = lerp(P(x + 45, y + 5, TBL + 62), P(x + 40, y, TBL + 34), ambil), L = [kiri[0] + .055, kiri[1] + .07, kiri[2] + .055], DL = kiri.map((v, i) => v - L[i])
-    return { duduk: true, L, R, dL: DL, dR: D, gL: .95, gR: .95, cx: .12 + .24 * jauh * (1 - m) + .05 * ambil, hx: .2 - .1 * m, hw: 0, sR: .35 * m, alat: 'sendok garpu', ujung: { sendok: tip, garpu: kiri }, suap: u > .24 && u < .68 }
+    // Mengambil sendok garpu di samping piring, menyuap bergantian dari tiap piring, lalu menaruhnya lagi.
+    const A = AlatMakan, kk = Hero.SK, S = A.LAMA, T1 = 1.3, T2 = eat.a - 1.2, t = eat.t, x0 = clamp((t - T1) / S, 0, eat.sp), n = Math.min(eat.sp - 1, Math.floor(x0)), u = t < T1 || t > T2 ? 0 : x0 - n, ada = Object.keys(meja).filter(k => k != 'minum'), utama = meja.nasi ? 'nasi' : ada[0], lain = ada.filter(k => k != utama), pk = i => i % 2 && lain.length ? lain[(i >> 1) % lain.length] : utama, ttk = i => { const k = pk(i), [x, y] = TEMPAT[k], mk = meja[k].r.saji == 'bowl'; return [P(x + 6, y + 6, TBL + (mk ? 62 : 40)), mk ? 1 : 0, clamp((1040 - y) / 230, 0, 1)] }
+    const [i1, k1, j1] = ttk(n), [i2, k2, j2] = ttk(Math.min(eat.sp - 1, n + 1)), g = sm(.74, .96, u), jauh = j1 + (j2 - j1) * g, q0 = { R: P(705, 972, TBL + 8), L: P(895, 972, TBL + 8), dR: [0, 0, 1], dL: [0, 0, 1], muat: 0, cx: .2, hx: .24, hw: 0, sR: 0 }; for (const s of 'RL') q0['g' + s] = q0[s].map((v, i) => v - q0['d' + s][i] * .1 * kk)
+    const gy = () => { const q = A.suap(u, { isi: lerp(i1, i2, g), mulut: bibir(), k: kk, t, kuah: k1 + (k2 - k1) * g }); q.cx += .2 * jauh * (1 - sm(.33, .53, u) * (1 - sm(.7, .93, u))); return q }, RL = [.9, meja2 + .035, -1.13], RR = [.7, meja2 + .05, -1.1]
+    if (t < .7 || t > eat.a - .6) { const e = t < 1 ? sm(.05, .64, t) : 1 - sm(eat.a - .58, eat.a, t), q = { ...A.kerja(q0), alat: '', ujung: null, L: lerp(RL, q0.gL, e), R: lerp(RR, q0.gR, e), gL: .15 + .78 * sm(.55, 1, e), gR: .15 + .78 * sm(.55, 1, e), cx: .1 + .1 * e, hx: .14 + .1 * e }; if (e < .3) { q.dL = q.dR = null; q.qL = q.qR = 'paha' } return q }
+    return A.kerja(t < T1 ? A.campur(q0, gy(), sm(.72, T1, t), kk) : t < T2 ? gy() : A.campur(gy(), q0, sm(T2, eat.a - .62, t), kk))
   }
   function tanganMasak() { // z: tempat berdiri di sepanjang bangku
     if (!cook) return null; const s = step(), r = cook.r, [x, y] = r.at, air = cook.busy && s.air, gerak = cook.putar > 0, t = T0 * (gerak ? 9 : 2.2)
@@ -167,7 +170,7 @@ const Cabin = (() => {
     if (s.d) { cook.busy = s.d; on() } else next()
   }
   // Makan bersama: semua makanan berkurang pelan-pelan, minuman diminum terakhir.
-  function eatIt() { const l = Object.keys(meja), m = l.filter(k => k != 'minum').length; eat = { t: 0, a: m ? 2.4 + m * 1.5 : 0, b: meja.minum ? 2.6 : 0, n: l.length }; on() }
+  function eatIt() { const l = Object.keys(meja), m = l.filter(k => k != 'minum').length; eat = { t: 0, sp: m + 1, a: m ? 2.5 + AlatMakan.LAMA * (m + 1) : 0, b: meja.minum ? 2.6 : 0, n: l.length }; on() }
 
   // ---- Kamar mandi.
   // Tokohnya anak-anak: saat toilet dipakai kamera menunggu di lorong, di luar pintu yang tertutup.
@@ -228,7 +231,7 @@ const Cabin = (() => {
         if (cook.putar > 0) { cook.putar -= dt; o.bits.rotation.y += dt * 7; o.pan.rotation.y = Math.sin(cook.putar * 25) * .06 }
       }
     }
-    tanak(dt); o.alatmakan.visible = !eat && Object.keys(meja).some(k => k != 'minum')
+    tanak(dt); o.alatmakan.visible = (!eat || eat.a && (eat.t < .7 || eat.t > eat.a - .6 && eat.t < eat.a)) && Object.keys(meja).some(k => k != 'minum')
     if (eat) {
       const sblm = eat.t; eat.t += dt; if (eat.a && sblm <= eat.a && eat.t > eat.a && eat.b) on(); const u = Math.min(1, eat.t / Math.max(.01, eat.a)); for (const k in meja) if (k != 'minum') { const d = meja[k], s = Math.max(0, 1 - u * 1.02); if (d.isi) { d.isi.scale.setScalar(Math.max(.001, r0(d, s))); d.isi.visible = s > .04 } if (d.taburan) { const n = d.taburan.geometry.attributes.position.count; d.taburan.geometry.setDrawRange(0, Math.floor(n / 3 * s) * 3) } if (d.ikan) d.ikan.visible = s > .3 }
       if (meja.minum) { const q = cangkir(); meja.minum.q.position.set(...q.p); meja.minum.q.rotation.x = -q.r; if (meja.minum.cair && q.v > .3) meja.minum.cair.scale.y = Math.max(.05, 1 - (q.v - .3) * 2) }
