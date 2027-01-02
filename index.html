@@ -271,18 +271,22 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 #slide{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#14251c}
 #slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,28,20,.08) 30%,rgba(14,28,20,.9) 74%)}
 #slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;opacity:0;animation:momen 25s linear infinite,dekat 25s linear infinite}
-#cover #momen{display:grid;font-weight:600;font-size:15px}
-#momen span{grid-area:1/1;justify-self:start;padding:5px 12px;border-radius:99px;background:rgba(14,28,20,.62);opacity:0;animation:kata 25s linear infinite}
-@keyframes kata{0%,19.6%{opacity:1}21.4%,98.2%{opacity:0}100%{opacity:1}}
-#slide picture:nth-child(1) img,#momen span:nth-child(1){animation-delay:-1s}
-#slide picture:nth-child(2) img,#momen span:nth-child(2){animation-delay:4s}
-#slide picture:nth-child(3) img,#momen span:nth-child(3){animation-delay:9s}
-#slide picture:nth-child(4) img,#momen span:nth-child(4){animation-delay:14s}
-#slide picture:nth-child(5) img,#momen span:nth-child(5){animation-delay:19s}
+#slide picture:nth-child(1) img{animation-delay:-1s}
+#slide picture:nth-child(2) img{animation-delay:4s}
+#slide picture:nth-child(3) img{animation-delay:9s}
+#slide picture:nth-child(4) img{animation-delay:14s}
+#slide picture:nth-child(5) img{animation-delay:19s}
 @keyframes momen{0%,21%{opacity:1}24%,96.5%{opacity:0}100%{opacity:1}}
 @keyframes dekat{0%{transform:scale(1.03)}24%{transform:scale(1.1)}24.1%,96%{transform:scale(1)}100%{transform:scale(1.03)}}
-#cover.tutup #slide,#cover.tutup #momen{display:none}
-@media(prefers-reduced-motion:reduce){#slide picture:first-child img,#momen span:first-child{opacity:1}}
+#cover.tutup #slide{display:none}
+@media(prefers-reduced-motion:reduce){#slide picture:first-child img{opacity:1}}
+#tips{display:grid;gap:3px;min-height:6.2em;max-width:46ch!important;align-content:start;font-size:17px;line-height:1.42;text-wrap:pretty}
+#tips b{color:#ffc27a;font-size:15px}#tips span{transition:opacity .35s}#tips.ganti span{opacity:0}
+#lagu{position:fixed;z-index:1;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:8px;min-width:56px;min-height:56px;padding:0 13px;border-radius:99px;background:rgba(20,40,30,.86);border:1.5px solid rgba(246,239,223,.3)}
+#lagu span{display:none;font-size:15px;padding-left:5px}#lagu.tunggu span{display:inline}#lagu .bisu,#lagu[aria-pressed=false] .nyala{display:none}#lagu[aria-pressed=false] .bisu{display:inline}
+#cover.tutup #tips,#cover.tutup #lagu{display:none}
+@media(max-height:500px){#cover #ctitle{font-size:44px}#tips{min-height:3.9em}#cover{gap:9px}}
+@media(prefers-reduced-motion:reduce){#tips span{transition:none}}
 #cover h1{font-size:clamp(44px,11vw,84px)}
 #cover p{margin:0;max-width:56ch}
 #cover .note{font-size:14px;opacity:.88}
@@ -305,12 +309,12 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 <div id="cerita" aria-live="polite" hidden><p id="siapa" hidden></p><p id="kata"></p><button id="lewati">Lewati cerita</button></div>
 <div id="cover">
   <div id="slide" aria-hidden="true"><picture><source media="(orientation:portrait)" srcset="slide-pantai-p.jpg"><img src="slide-pantai-l.jpg" alt="" decoding="async"></picture><picture><source media="(orientation:portrait)" srcset="slide-terrace-p.jpg"><img src="slide-terrace-l.jpg" alt="" decoding="async"></picture><picture><source media="(orientation:portrait)" srcset="slide-taman-p.jpg"><img src="slide-taman-l.jpg" alt="" decoding="async"></picture><picture><source media="(orientation:portrait)" srcset="slide-tugu-p.jpg"><img src="slide-tugu-l.jpg" alt="" decoding="async"></picture><picture><source media="(orientation:portrait)" srcset="slide-tectona-p.jpg"><img src="slide-tectona-l.jpg" alt="" decoding="async"></picture></div>
-  <p id="momen" aria-hidden="true"><span>Makan di Pantai Merah Putih</span><span>Bersantai di Pantai Pal 5</span><span>Main perosotan di Taman Al Buruuj</span><span>Berkendara di Tugu Tani</span><span>Menginap di hotel</span></p>
   <h1 id="ctitle">Jelajah Pulau Buru</h1>
   <p id="ctext">Bantu Ray menjadi anak mandiri di Kota Namlea.</p>
   <div id="load"><u></u></div>
   <div class="row"><button id="start" class="go" disabled>Memuat game</button><button id="start0" hidden>Mulai dari awal</button><button id="penuh0" aria-pressed="false" hidden>Layar penuh</button></div>
-  <p class="note" id="cnote">Di ponsel: tuas untuk berjalan, setir dan pedal untuk berkendara. Di komputer: WASD atau panah, Spasi untuk rem atau lompat, H menyapa, I misi, C kamera, F pemotong, L lampu, Z dan X sein, V wiper, E parkir atau duduk. Geser layar untuk melihat sekeliling; kamera kembali ke belakang pemain saat bergerak. Pilihan kamera bebas ada di tombol kamera dan pengaturan.</p>
+  <p id="tips"><b>Tips</b><span></span></p>
+  <button id="lagu" type="button" aria-pressed="true" aria-label="Suara"><span>Ketuk untuk memutar lagu</span><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4.500v-15L7 9z"/><g class="nyala" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15.500 8.700a4.600 4.600 0 0 1 0 6.600"/><path d="M18.200 6a8.400 8.400 0 0 1 0 12"/></g><path class="bisu" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" d="M15.800 9.300l5.400 5.400m0-5.400l-5.400 5.400"/></svg></button>
 </div>
 
 <style>
@@ -489,6 +493,7 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
 <script src="cabin.js"></script>
 <script src="raymodel.js"></script>
 <script src="hero.js"></script>
+<script src="intro.js"></script>
 <script src="adzan.js"></script>
 <script src="jamaah.js"></script>
 <script src="karakter.js"></script>
