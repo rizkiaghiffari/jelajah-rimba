@@ -6,7 +6,7 @@ const Busana = (() => {
     asli: { n: 'jaket hijau zaitun', j: 'jaket', w: '#4d4733' }, merah: { n: 'jaket merah', j: 'jaket', h: 150, w: '#a8322c', jk: ['#ece6d8', '#a8322c', '#2a1c1e'] }, biru: { n: 'jaket biru laut', j: 'jaket', h: 150, w: '#2a6496', jk: ['#dfe6ea', '#2a6496', '#172338'] }, kuning: { n: 'jaket kuning', j: 'jaket', h: 150, w: '#cf9420', jk: ['#f1ead6', '#cf9420', '#2b2a2c'] },
     hitam: { n: 'jaket hitam', j: 'jaket', h: 150, jk1: 'l', w: '#2f3237', jk: ['#d9dbdc', '#3a3e44', '#1d1f23'] },
     pink: { n: 'jaket merah muda', j: 'jaket', h: 150, jk1: 'p', w: '#d88a9c', jk: ['#f6ead9', '#d88a9c', '#5a3f52'] },
-    dino: { n: 'sweter dinosaurus', j: 'atas', g: 'sweter', pj: 1, w: '#d3d5d6', w2: '#33405a', w3: '#a5483f' },
+    dino: { n: 'sweter mobil', j: 'atas', g: 'sweter', pj: 1, w: '#ded6c6', w2: '#3f74a3', w3: '#b8403a' },
     rajut: { n: 'kaus rajut garis', j: 'atas', g: 'rajut', pj: 1, w: '#1f2742', w2: '#b5583f', w3: '#eceae4' },
     kausombak: { n: 'kaus putih ombak', j: 'atas', g: 'kaus', h: 60, w: '#f1efe8', w2: '#2a7fa8', w3: '#e0a52f' }, kausgunung: { n: 'kaus hijau gunung', j: 'atas', g: 'kaus', h: 60, w: '#3f8a63', w2: '#f3ead0', w3: '#24543c' },
     kausbunga: { n: 'kaus bunga', j: 'atas', g: 'kaus', h: 60, jk1: 'p', w: '#f3d3d8', w2: '#d8607a', w3: '#d8607a' },
