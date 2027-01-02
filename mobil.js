@@ -327,8 +327,8 @@ const Mobil = (() => {
     const c = Math.cos(-.1), s1 = Math.sin(-.1); for (let i = 0; i < o.p.length; i += 3) for (const A of [o.p, o.n]) { const x = A[i], y = A[i + 1]; A[i] = x * c - y * s1; A[i + 1] = x * s1 + y * c } return o }
   // Kilap: cat, kaca, dan krom memantulkan langit, kaki langit, dan tanah. Kekuatannya disimpan per titik (0 karet, 1 cat, 2 krom).
   const TK = { '@': .8, '#101315': .8, '#1e292f': 1, '#232f36': 1, '#2a3840': 1, '#33454e': 1, '#29323a': 1, '#eef5f7': 1, '#5d0d14': 1, '#a51c25': .8, '#ff4b42': .5, '#8fa3ad': 1.9, '#9db0ba': 1.9, '#b9bfc3': 1.8, '#c0c5c8': 1.35, '#aab0b4': 1.35, '#a9aeb1': 1.3, '#b2b7ba': 1.3, '#c9ced1': 1.6, '#9aa3a8': 1.6, '#8d9499': 1.3, '#a4aaae': 1.4 }, kilapW = w => TK[w] ?? .06
-  const kilap = m => { m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float kilap; varying float vKilap;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKilap = kilap;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vKilap;').replace('#include <specularmap_fragment>', 'float specularStrength = mix(.16, 1., smoothstep(.1, .7, vKilap * 2.008));').replace('#include <envmap_fragment>', `
-    { vec3 lihat = normalize(vViewPosition), pn = inverseTransformDirection(reflect(-lihat, normal), viewMatrix);
+  const kilap = m => { m.onBeforeCompile = s => { s.uniforms.uPt = Nature.pantul; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float kilap; varying float vKilap;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKilap = kilap;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vKilap; uniform float uPt;').replace('#include <specularmap_fragment>', 'float specularStrength = mix(.16, 1., smoothstep(.1, .7, vKilap * 2.008));').replace('#include <envmap_fragment>', `
+    if (uPt > .5) { vec3 lihat = normalize(vViewPosition), pn = inverseTransformDirection(reflect(-lihat, normal), viewMatrix);
       #ifdef USE_FOG
       vec3 langit = fogColor;
       #else

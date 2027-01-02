@@ -32,5 +32,5 @@ const Adzan = (() => {
       if (v.pan) { const e = k.kam.matrixWorld.elements, x = (q.x - k.p.x) * e[0] + (q.z - k.p.z) * e[2]; v.pan.pan.setTargetAtTime(cl(x / max(d, 25), -1, 1) * .75, T, .15) }
       let i = -1; for (let n = 0; n < L.length; n++) if (v.t >= L[n].t && v.t < L[n].t + L[n].l - .05) i = n
       if (i != v.i) { if (i >= 0) { putus(v); const s = v.src = au.C.createBufferSource(), o = max(0, v.t - L[i].t); s.buffer = B; s.playbackRate.value = q.cepat; s.connect(v.masuk); s.start(0, L[i].a + o, L[i].l - o); s.onended = () => { if (v.src == s) v.src = null } } v.i = i } } }
-  return { tick, isi, get aktif() { return [...aktif.values()].filter(v => !v.usai) }, get semua() { return semua() }, diam() { for (const v of aktif.values()) lepas(v); aktif.clear(); lalu = null }, LAMA: 27 }
+  return { tick, isi, get aktif() { return [...aktif.values()].filter(v => !v.usai) }, get semua() { return semua() }, diam() { for (const v of aktif.values()) lepas(v); aktif.clear(); lalu = null }, iqamah: () => 29, LAMA: 27 }
 })()

@@ -244,19 +244,25 @@ const Nature = (() => {
   }
 
   // ---- Air: riak bergerak, pantulan langit dan matahari, dalam dan dangkal, serta buih di tepi.
+  const pantul = { value: 1 }
   function water(rip, sky) {
     return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true,
-      uniforms: Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), { uT: time, uR: { value: rip }, a: sky.a, b: sky.b, uSun: { value: SUN }, uL: sky.l }),
+      uniforms: Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), { uPt: pantul, uT: time, uR: { value: rip }, a: sky.a, b: sky.b, uSun: { value: SUN }, uL: sky.l }),
       vertexShader: `attribute float aDepth;attribute vec2 aFlow;varying float vD;varying vec2 vF;varying vec3 vW;
 #include <fog_pars_vertex>
 void main(){vD=aDepth;vF=aFlow;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
 }`,
-      fragmentShader: `uniform sampler2D uR;uniform float uT,uL;uniform vec3 a,b,uSun;varying float vD;varying vec2 vF;varying vec3 vW;
+      fragmentShader: `uniform sampler2D uR;uniform float uT,uL,uPt;uniform vec3 a,b,uSun;varying float vD;varying vec2 vF;varying vec3 vW;
 #include <common>
 #include <fog_pars_fragment>
 void main(){
  if(vD<0.)discard;
+ // Tanpa pantulan: cukup warna air menurut dalamnya, dengan satu lapis riak.
+ if(uPt<.5){vec3 q=texture2D(uR,vW.xz*.05+vec2(uT*.012,uT*.008)).xyz;float e=1.-exp(-vD*1.5),l=uL*.85+.12,o=smoothstep(.1,.02,vD+(q.z-.5)*.13)*.7;
+  gl_FragColor=vec4(mix(mix(vec3(.36,.4,.3),mix(vec3(.07,.24,.25),b,.3),e)*(.9+.3*q.x)*l,vec3(.9,.93,.88)*l,o),clamp(.45+e*.5+o*.3,0.,.97)*smoothstep(0.,.05,vD));
+#include <fog_fragment>
+  return;}
  vec2 p=vW.xz;float sp=length(vF);
  // Dua lapis yang bergantian, supaya arus mengalir tanpa meregang.
  float c1=fract(uT*.22),c2=fract(uT*.22+.5),k=abs(c1*2.-1.);
@@ -285,5 +291,5 @@ void main(){
  float x=abs(u.x-.5+(n-.5)*.7*u.y)*2.,h=1.-u.y,e=h*(1.-x*x*1.6)+(n-.5)*1.5*u.y;e=smoothstep(.12,.62,e)*smoothstep(0.,.08,u.y+.05)*smoothstep(1.,.6,u.y);
  vec3 c=mix(vec3(.9,.16,.02),vec3(1.,.72,.25),smoothstep(.25,.9,e*h*1.3));gl_FragColor=vec4(c*e*.62,e);}` })
 
-  return { flame, flameShape, time, atlas, broad, glodokan, cemara, kayuPutih, grass, bush, rimbun, kuntum, rumpun, tajuk, leafy, depth, soil, ripple, ground, rock, water, tile, SUN, rnd, set seed(v) { seed = v } }
+  return { pantul, flame, flameShape, time, atlas, broad, glodokan, cemara, kayuPutih, grass, bush, rimbun, kuntum, rumpun, tajuk, leafy, depth, soil, ripple, ground, rock, water, tile, SUN, rnd, set seed(v) { seed = v } }
 })()
