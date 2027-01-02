@@ -1702,7 +1702,7 @@
   }
   // Saluran yang dimatikan dilepas dari rangkaian, jadi tidak dihitung lagi oleh perangkat.
   const SR = k => on && Setelan.S.suara[k][1], aturVolume = () => { $('voln').textContent = $('vol').value + '%'; if (!au) return; const t = au.C.currentTime; au.out.gain.setTargetAtTime(on ? +$('vol').value / 140 : 0, t, .1); for (const k in au.bus) { const [v, n] = Setelan.S.suara[k], b = au.bus[k]; if (!!n != !!b.pasang) { b.pasang = !!n; if (n) b.connect(au.out); else b.disconnect() } b.gain.setTargetAtTime(v / 100, t, .05) } }, senyap = v => { if (au) v || !on || document.hidden ? au.C.suspend() : au.C.resume() }
-  document.addEventListener('visibilitychange', () => senyap(dijeda()))
+  document.addEventListener('visibilitychange', () => { senyap(dijeda()); if (!document.hidden) Hero.pulihGambar() })
   $('vol').oninput = () => { aturVolume(); ingat('volume', $('vol').value) }
   const chirp = () => { const C = au.C, t = C.currentTime, o = C.createOscillator(), g = C.createGain(), night = G.dusk > .5, f = night ? 4100 + Math.random() * 300 : 2100 + Math.random() * 1500; g.gain.setValueAtTime(0, t); const n = night ? 6 : 3; for (let i = 0; i < n; i++) { const s = t + i * (night ? .06 : .13); g.gain.linearRampToValueAtTime(night ? .018 : .035, s + .015); g.gain.linearRampToValueAtTime(0, s + (night ? .045 : .1)); if (!night) { o.frequency.setValueAtTime(f, s); o.frequency.linearRampToValueAtTime(f * (Math.random() < .5 ? 1.25 : .8), s + .09) } } if (night) o.frequency.value = f; o.connect(g); g.connect(au.bus.latar); o.start(t); o.stop(t + 1) }
   // Senar gitar dipetik: nada pendek yang cepat mereda.

@@ -414,6 +414,10 @@ body.cerita #hud,body.cerita #kanan,body.cerita #pads,body.cerita #say{visibilit
   <button id="caratutup" class="go">Mengerti</button>
 </div></div>
 
+<script>
+/* Gambar tekstur dibuat di memori biasa, bukan di memori kartu grafis. Di sebagian HP, gambar di kartu grafis hilang (menjadi hitam) saat browser lama di latar belakang atau memorinya penuh. */
+{ const asli = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (jenis, o) { return jenis == '2d' && !this.isConnected ? asli.call(this, jenis, { ...o, willReadFrequently: true }) : asli.apply(this, arguments) } }
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="nature.js"></script>
 <script src="potan.js"></script>
